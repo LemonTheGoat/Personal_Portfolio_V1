@@ -1,0 +1,49 @@
+---
+import Container from "@/components/tui/commons/container.astro";
+import Content from "@/components/tui/commons/content.astro";
+import Label from "@/components/tui/commons/label.astro";
+
+export interface Mail {
+	selected?: boolean;
+	from: string;
+	label?: string;
+	date: string;
+	href: string;
+}
+
+export interface Props {
+	mails: Mail[];
+}
+
+const { mails } = Astro.props;
+---
+
+<Container>
+	<Label>contact [mutt]</Label>
+	<Content class="px-2.5 pt-3.5 pb-2">
+		<div class="font-mono divide-y divide-border/40 text-xs">
+			{mails.map(({ from, label, date, href }) => (
+				<a
+					class="flex items-center justify-between gap-2 py-1.5 px-1.5 group hover:bg-c1/25 transition-colors"
+					href={href}
+					target={href.startsWith("mailto:") ? undefined : "_blank"}
+					rel={href.startsWith("mailto:") ? undefined : "noopener"}
+				>
+					<span class="min-w-0 flex flex-col">
+						{label && (
+							<span class="text-[10px] uppercase tracking-wider text-dim leading-tight">
+								{label}
+							</span>
+						)}
+						<span class="truncate text-c2 group-hover:text-accent font-medium">
+							{from}
+						</span>
+					</span>
+					<span class="text-[11px] text-dim shrink-0 tabular-nums">
+						→ {date}
+					</span>
+				</a>
+			))}
+		</div>
+	</Content>
+</Container>

@@ -1,0 +1,291 @@
+---
+import DistroLogo from "@/components/logos/distro-logo.astro";
+import ClockWidget from "@/components/rio/clock-widget.astro";
+import RioWindow from "@/components/rio/window.astro";
+import Btop from "@/components/tui/btop/index.astro";
+import Lazygit from "@/components/tui/lazygit/index.astro";
+import Mutt from "@/components/tui/mutt/index.astro";
+import Ranger from "@/components/tui/ranger/index.astro";
+import config from "@/config.json";
+import Layout from "@/layouts/default.astro";
+
+const { current, site, systems: distros } = config;
+type System = (typeof distros)[number];
+
+const displayName =
+	"display_name" in site && site.display_name ? site.display_name : site.title;
+
+const info: {
+	k: string;
+	v?: string;
+	dim?: boolean;
+	perDistro?: (system: System) => string;
+}[] = [
+	{ k: "os", perDistro: (s) => s.os },
+	{ k: "init", perDistro: (s) => s.init },
+	{ k: "wm", perDistro: (s) => s.wm },
+	{ k: "shell", perDistro: (s) => s.shell },
+	{ k: "kernel", perDistro: (s) => s.kernel },
+	{ k: "pkgs", perDistro: (s) => `${s.pkgs} (${s.pkg})` },
+	{ k: "cpu", v: current.cpu },
+	{ k: "gpu", v: current.gpu },
+	{ k: "ram", v: current.memory },
+	{ k: "font", perDistro: (s) => s.font },
+];
+---
+
+<Layout
+	title={`${displayName} — gentoo + rio`}
+	description={site.description}
+>
+	<!-- Compact Plan 9 acme-style top navigation strip (Home, About, Projects, Contact) -->
+	<nav
+		aria-label="Portfolio sections"
+		class="mb-4 border-2 border-border bg-panel px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+	>
+		<div class="flex items-center gap-2 min-w-0">
+			<span class="inline-block w-2.5 h-2.5 bg-accent shrink-0" aria-hidden="true" />
+			<span class="font-bold text-fg truncate">
+				{site.author}<span class="text-dim">@</span><span class="text-accent">{site.handle_suffix}</span>
+			</span>
+			<span class="hidden sm:inline text-border">|</span>
+			<span class="hidden sm:inline text-dim truncate">{site.job_title}</span>
+		</div>
+
+		<div class="flex items-center gap-3 sm:gap-4 text-xs">
+			<a href="#home" data-rio-focus="hero" class="text-fg hover:text-accent transition-colors">
+				Home
+			</a>
+			<a href="#about" data-rio-focus="about" class="text-fg hover:text-accent transition-colors">
+				About
+			</a>
+			<a href="#projects" data-rio-focus="projects" class="text-fg hover:text-accent transition-colors">
+				Projects
+			</a>
+			<a href="#contact" data-rio-focus="contact" class="text-fg hover:text-accent transition-colors">
+				Contact
+			</a>
+			<span data-clock-digital class="lg:hidden text-accent font-medium tabular-nums border-l border-border pl-2.5">--:--</span>
+		</div>
+	</nav>
+
+	<!--
+		Desktop: Overlapping thick-bordered Plan 9 rio window composition.
+		- Row 1: gfetch Home Terminal Pane + edge-to-edge Portrait Viewer.
+		- Row 2 Left: About & Skills (/usr/dev/about.md) + Uses (/usr/dev/uses.conf).
+		- Row 2 Right: Analog Clock + compact Contact (/usr/dev/contact) directly above Projects (/usr/dev/projects).
+		Mobile (< lg): Clean single vertical column stack with zero overlap.
+	-->
+	<div id="home" class="flex flex-col gap-4 lg:gap-0">
+		<!-- ROW 1: gfetch Home Terminal Pane + Edge-to-Edge Portrait Viewer -->
+		<div class="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:items-start lg:gap-0 relative">
+			<RioWindow
+				id="hero"
+				path="term% gfetch"
+				variant="terminal"
+				focused={true}
+				zIndex={25}
+				class="lg:col-span-8 lg:pr-2"
+				bodyClass="p-3.5 sm:p-5"
+			>
+				<div class="text-xs text-dim mb-3 flex items-center justify-between gap-2 border-b border-border/50 pb-2">
+					<div>
+						<span class="text-accent font-bold">liamneosalcedo@gentoo</span>{" "}
+						<span class="text-dim">%</span>{" "}
+						<span class="text-fg">gfetch</span>
+					</div>
+					<span class="text-[11px] text-dim hidden sm:inline">
+						/dev/cons · click any pane to focus
+					</span>
+				</div>
+
+				<div class="flex flex-col sm:flex-row items-start gap-5 sm:gap-7">
+					<div class="shrink-0 overflow-x-auto max-w-full">
+						<DistroLogo />
+					</div>
+
+					<div class="min-w-0 flex-1 text-xs sm:text-[13px] leading-snug">
+						<div class="font-bold text-accent">
+							<h1 class="inline text-sm sm:text-base font-bold tracking-tight">
+								{site.author}
+								{site.handle_suffix && (
+									<>
+										<span class="text-dim">@</span>
+										<span>{site.handle_suffix}</span>
+									</>
+								)}
+							</h1>
+						</div>
+						<div class="text-fg font-medium mt-0.5">
+							{displayName}
+							<span class="text-border mx-1.5">·</span>
+							<span class="text-c2">{site.job_title}</span>
+						</div>
+						<div class="text-border my-2 select-none" aria-hidden="true">
+							------------------------------------
+						</div>
+
+						{info.map(({ k, v, dim, perDistro }) => (
+							<div class="mb-[2px] flex items-baseline gap-2">
+								<span class="inline-block font-medium text-accent min-w-[60px] shrink-0">
+									{k}:
+								</span>
+								{perDistro ? (
+									distros.map((distro) => (
+										<span data-distro={distro.slug} class="text-fg break-words">
+											{perDistro(distro)}
+										</span>
+									))
+								) : (
+									<span class:list={["break-words", dim ? "text-dim" : "text-fg"]}>
+										{v}
+									</span>
+								)}
+							</div>
+						))}
+
+						<div class="mb-[2px] flex items-baseline gap-2">
+							<span class="inline-block font-medium text-accent min-w-[60px] shrink-0">
+								uptime:
+							</span>
+							<span data-uptime class="text-dim">—</span>
+						</div>
+
+						<!-- Gentoo color palette swatches -->
+						<div class="mt-3 flex items-center gap-1" aria-label="Gentoo rio color palette">
+							<span class="w-4 h-3 bg-[#0D0C14] border border-border" title="#0D0C14" />
+							<span class="w-4 h-3 bg-[#151320] border border-border" title="#151320" />
+							<span class="w-4 h-3 bg-[#54487A]" title="#54487A" />
+							<span class="w-4 h-3 bg-[#6E56AF]" title="#6E56AF" />
+							<span class="w-4 h-3 bg-[#9B87F5]" title="#9B87F5" />
+							<span class="w-4 h-3 bg-[#8882A6]" title="#8882A6" />
+							<span class="w-4 h-3 bg-[#EAE8F5]" title="#EAE8F5" />
+						</div>
+					</div>
+				</div>
+
+				<div class="mt-4 pt-2 border-t border-border/40 text-xs text-dim">
+					<span class="text-accent font-bold">liamneosalcedo@gentoo</span>{" "}
+					<span class="text-dim">%</span>{" "}
+					<span class="text-fg/80">rc-status --runlevel default &amp;&amp; rio</span>
+				</div>
+				<div class="mt-1 text-xs">
+					<span class="text-accent font-bold">liamneosalcedo@gentoo</span>{" "}
+					<span class="text-dim">%</span>{" "}
+					<span class="rio-cursor" aria-hidden="true" />
+				</div>
+			</RioWindow>
+
+			<!-- Edge-to-edge Portrait Viewer Pane (no dark sidebars) -->
+			<div class="lg:col-span-4 lg:-ml-3 lg:mt-3 relative">
+				<RioWindow
+					id="portrait"
+					path="/usr/dev/portrait.png"
+					variant="acme"
+					zIndex={28}
+					showColBar={false}
+					tagCommands={["Look"]}
+					bodyClass="p-0 overflow-hidden bg-panel"
+				>
+					<img
+						id="rio-portrait-img"
+						src="/portrait.png"
+						alt={`${displayName} dithered developer portrait`}
+						width="1024"
+						height="1024"
+						class="portrait-pixel block w-full aspect-square object-cover"
+					/>
+				</RioWindow>
+			</div>
+		</div>
+
+		<!-- ROW 2: 2-Column Overlapping Rio Workspace (zero empty gap under clock) -->
+		<div class="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:items-start lg:gap-0 lg:mt-4 relative">
+			<!-- Left Column: About & Skills + Daily Stack / Hardware -->
+			<div class="flex flex-col gap-4 lg:col-span-6 lg:pr-2">
+				<RioWindow
+					id="about"
+					path="/usr/dev/about.md"
+					variant="acme"
+					zIndex={20}
+					class="lg:-mt-2"
+					bodyClass="p-4 sm:p-5 lg:pr-6"
+				>
+					<Lazygit />
+				</RioWindow>
+
+				<RioWindow
+					id="uses"
+					path="/usr/dev/uses.conf"
+					variant="acme"
+					zIndex={18}
+					bodyClass="p-4 sm:p-5 lg:pr-6"
+				>
+					<Btop />
+				</RioWindow>
+			</div>
+
+			<!-- Right Column: Analog Clock + Compact Contact Pane -> Projects Pane -->
+			<div class="flex flex-col gap-4 lg:col-span-6 lg:-ml-3 lg:mt-1">
+				<!-- Clock + Contact row closes the space cleanly above ranger Projects -->
+				<div class="flex flex-col gap-4 lg:flex-row lg:items-stretch lg:gap-3">
+					<ClockWidget
+						zIndex={34}
+						class="hidden lg:flex w-[134px] shrink-0 lg:-mt-6 self-start"
+					/>
+
+					<RioWindow
+						id="contact"
+						path="/usr/dev/contact"
+						variant="acme"
+						zIndex={26}
+						showColBar={false}
+						tagCommands={["Snarf", "|", "Look"]}
+						class="flex-1 min-w-0"
+						bodyClass="p-3.5 sm:p-4"
+					>
+						<Mutt />
+					</RioWindow>
+				</div>
+
+				<RioWindow
+					id="projects"
+					path="/usr/dev/projects"
+					variant="acme"
+					zIndex={22}
+					bodyClass="p-4 sm:p-5"
+				>
+					<Ranger />
+				</RioWindow>
+			</div>
+		</div>
+	</div>
+</Layout>
+
+<script is:inline define:vars={{ bootedAt: current.booted_at }}>
+	const start = new Date(bootedAt).getTime();
+
+	function formatUptime(ms) {
+		const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+		const days = Math.floor(totalSeconds / 86400);
+		const hours = Math.floor((totalSeconds % 86400) / 3600);
+		const minutes = Math.floor((totalSeconds % 3600) / 60);
+		const seconds = totalSeconds % 60;
+
+		const parts = [];
+		if (days > 0) parts.push(`${days}d`);
+		if (hours > 0) parts.push(`${hours}h`);
+		if (minutes > 0) parts.push(`${minutes}m`);
+		if (parts.length === 0) parts.push(`${seconds}s`);
+		return parts.join(" ");
+	}
+
+	const update = () => {
+		const el = document.querySelector("[data-uptime]");
+		if (!el) return;
+		el.textContent = formatUptime(Date.now() - start);
+	};
+
+	update();
+	setInterval(update, 1000);
+</script>
