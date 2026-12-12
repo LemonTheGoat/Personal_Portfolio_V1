@@ -1,0 +1,15 @@
+---
+import { cn } from "@/lib/cn";
+
+interface Props {
+	/** comando que se muestra tras el prompt */
+	cmd: string;
+	class?: string;
+}
+
+const { cmd, class: className } = Astro.props;
+---
+
+<h3 class={cn("text-dim text-xs sm:text-[13px]", className ?? "mb-3")}>
+	<span class="text-accent font-bold">term%</span>{" "}<span class="text-fg">{cmd}</span>
+</h3>

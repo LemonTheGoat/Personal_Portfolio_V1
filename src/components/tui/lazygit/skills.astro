@@ -1,0 +1,24 @@
+---
+import Container from "@/components/tui/commons/container.astro";
+import Content from "@/components/tui/commons/content.astro";
+import Label from "@/components/tui/commons/label.astro";
+
+export interface Props {
+	skills: string[];
+}
+
+const { skills } = Astro.props;
+---
+
+<Container>
+	<Label>skills [tech stack]</Label>
+	<Content>
+		<ul class="flex flex-wrap gap-1.5 text-xs">
+			{skills.map((skill) => (
+				<li class="border border-border bg-panel px-2 py-0.5 text-fg hover:border-accent hover:text-accent transition-colors">
+					<span class="text-accent mr-1">+</span>{skill}
+				</li>
+			))}
+		</ul>
+	</Content>
+</Container>

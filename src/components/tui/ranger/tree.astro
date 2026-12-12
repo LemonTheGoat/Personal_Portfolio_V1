@@ -1,0 +1,53 @@
+---
+import Container from "@/components/tui/commons/container.astro";
+import Label from "@/components/tui/commons/label.astro";
+
+export interface Props {
+	root?: string;
+	projects: { name: string; size: string; date: string }[];
+	selectedIndex?: number;
+}
+
+const { root = "/home/astro", projects, selectedIndex = 0 } = Astro.props;
+---
+
+<Container>
+	<Label>tree</Label>
+	<pre class="m-0 overflow-x-auto px-3 pt-4 pb-3 flex flex-col w-full text-xs leading-relaxed" data-tree>
+		<span class="text-dim">{root}</span>
+		<span data-tree class="inline-flex gap-2">projects/<span class="text-dim">({projects.length} items)</span></span>
+		{projects.map((project, i) => (
+			<div
+				data-tree-item={i}
+				class="flex items-center gap-2 ml-6"
+				aria-last={i === projects.length - 1 ? "true" : "false"}
+			>
+				<button
+					type="button"
+					data-tree-item={i}
+					class={`cursor-pointer px-1 hover:text-accent ${i === selectedIndex ? "text-accent bg-c1/25" : ""}`}
+				>{project.name}</button>
+				<div class="flex gap-3 w-full justify-end tabular-nums">
+					<span class="text-dim">{project.size}</span>
+					<span class="text-dim">{project.date}</span>
+				</div>
+			</div>
+		))}
+	</pre>
+</Container>
+
+<style>
+	span[data-tree]::before {
+		content: "└── ";
+		color: var(--color-border);
+	}
+
+	div[data-tree-item]::before {
+		content: "├──";
+		color: var(--color-border);
+	}
+
+	div[data-tree-item][aria-last="true"]::before {
+		content: "└──";
+	}
+</style>

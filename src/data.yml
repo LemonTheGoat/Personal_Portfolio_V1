@@ -1,0 +1,162 @@
+site:
+  title: Liam Neo C. Salcedo
+  display_name: Liam Neo C. Salcedo
+  description: Portfolio of Liam Neo C. Salcedo — 3rd-Year BSIT Student into Linux, frontend & full-stack web development, and cybersecurity.
+  url: https://lemonthegoat.github.io/Personal_Portfolio_V1
+  author: liamneosalcedo
+  handle_suffix: gentoo
+  image: /portrait.png
+  image_width: 1024
+  image_height: 1024
+  theme_color: '#6E56AF'
+  job_title: 3rd-Year BSIT Student
+  social:
+    github: LemonTheGoat
+    # Optional: add your LinkedIn or Twitter/X username below
+    linkedin: ''
+    twitter: ''
+  twitter: ''
+  locale: en
+  type: profile
+  default_theme: gentoo
+  footer:
+    status: OpenRC · rio session active
+    errors: 0
+    warnings: 0
+    uptime: 3y BSIT
+
+current: gentoo
+booted_at: '2026-08-20T10:00:00Z'
+host:
+  name: gentoo
+  cpu: AMD Ryzen 5 5600GT
+  gpu: NVIDIA GeForce GTX 970
+  memory: 16 GB DDR4
+  resolution: 1920x1080
+
+about:
+  command: lazygit --view bio
+  status:
+    branch: main
+    since: 2024
+    ahead: 3
+    behind: 0
+    modified: 4
+    untracked: 0
+  bio:
+    - icon: M
+      text: Enthusiastic 3rd-Year BSIT student building clean, practical software from the terminal up.
+    - icon: M
+      text: Passionate about Linux systems, minimalist window managers, and customizing daily workflows.
+    - icon: M
+      text: Focused on frontend and full-stack web development with modern JavaScript, Vue/Nuxt, Astro, and SQL.
+    - icon: M
+      text: Actively learning cybersecurity fundamentals, networking, and secure systems administration.
+    - icon: '??'
+      text: Always open to collaborating on open-source projects, Linux ricing, and student dev builds.
+  skills:
+    - C
+    - Python
+    - SQL / PostgreSQL
+    - Node.js / Express
+    - Nuxt / Vue
+    - Astro / Tailwind CSS
+    - Linux / Bash
+  paths:
+    - name: main
+      current: true
+    - name: focus/linux-systems
+    - name: focus/frontend-fullstack
+    - name: focus/cybersecurity
+    - name: degree/bsit-3rd-year
+
+uses:
+  command: btop --view stack — daily usage && hardware
+  cpu:
+    label: CPU [daily usage]
+    usage:
+      - label: os
+        percent: 100
+        detail: Gentoo Linux (rolling)
+        note: (OpenRC)
+      - label: wm
+        percent: 85
+        detail: rio / Window Maker
+      - label: shell
+        percent: 80
+        detail: fish + Bash scripting
+      - label: frontend
+        percent: 90
+        detail: Astro, Nuxt / Vue, Tailwind CSS
+      - label: backend
+        percent: 75
+        detail: Node.js / Express, PostgreSQL
+      - label: systems
+        percent: 70
+        detail: C, Python, Linux CLI
+      - label: font
+        percent: 60
+        detail: JetBrains Mono
+  memory:
+    used: 7
+    total: 16
+    theme: gentoo-rio
+    themePercent: 44
+  hardware:
+    label: hardware
+    device: gentoo
+    ram: 16 GB DDR4
+    os: Gentoo Linux (OpenRC)
+  peripherals:
+    label: workstation
+    cpu: AMD Ryzen 5 5600GT
+    gpu: NVIDIA GeForce GTX 970
+    ram: 16 GB DDR4
+    shell: fish
+    wm: rio / Window Maker
+
+contact:
+  command: mutt -f /usr/dev/contact
+  # Replace the placeholder email below with your real email address
+  email: your.email@example.com
+  inbox:
+    - from: github.com/LemonTheGoat
+      label: GitHub
+      date: active
+      href: https://github.com/LemonTheGoat
+    # Replace placeholder email below with your real mailto: link
+    - from: your.email@example.com
+      label: Email (placeholder)
+      date: inbox
+      href: mailto:your.email@example.com
+    # Replace placeholder social link below with your LinkedIn / social profile URL
+    - from: linkedin.com/in/your-handle
+      label: Social (placeholder)
+      date: connect
+      href: https://linkedin.com
+  hints:
+    - key: enter
+      action: open
+    - key: click
+      action: focus
+    - key: q
+      action: fold
+
+projects_ui:
+  command: ranger /home/liamneosalcedo/projects
+  root: /home/liamneosalcedo
+
+projects:
+  - url: https://github.com/Caeilanlightwood77/it109_emfv1/tree/emfv1-error404-fullcrud
+    name: it109_emfv1
+    branch: emfv1-error404-fullcrud
+    description: Full-stack CRUD web application built for IT 109 on the emfv1-error404-fullcrud branch, implementing create, read, update, and delete workflows with structured backend integration.
+  - url: https://github.com/LemonTheGoat/bank-frontend
+    name: bank-frontend
+    description: Modern banking web interface focused on responsive account dashboards, transaction views, and clean component-driven frontend architecture.
+  - url: https://github.com/LemonTheGoat/firstnuxtapplication
+    name: firstnuxtapplication
+    description: Introductory Nuxt and Vue web application exploring file-based routing, reusable components, and reactive state management.
+  - url: https://github.com/LemonTheGoat/devuan-xfce-rice
+    name: devuan-xfce-rice
+    description: Minimalist Devuan Linux + XFCE desktop rice featuring curated dotfiles, custom theming, and a lightweight systemd-free configuration.

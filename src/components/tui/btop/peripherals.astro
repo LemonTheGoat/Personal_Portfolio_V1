@@ -1,0 +1,32 @@
+---
+import Container from "@/components/tui/commons/container.astro";
+import Content from "@/components/tui/commons/content.astro";
+import Label from "@/components/tui/commons/label.astro";
+
+export interface Props {
+	peripherals: Record<string, string | undefined>;
+}
+
+const { peripherals } = Astro.props;
+
+const items = Object.entries(peripherals)
+	.filter(([key, value]) => key !== "label" && Boolean(value))
+	.map(([key, value]) => ({ key, value: value as string }));
+---
+
+<Container>
+	<Label>{peripherals.label ?? "workstation"}</Label>
+	<Content>
+		<div class="font-mono flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+			{items.map(({ key, value }, i) => (
+				<Fragment>
+					{i > 0 && <span class="text-dim">·</span>}
+					<span>
+						<span class="text-fg">{key}</span>:
+						<span class="text-accent"> {value}</span>
+					</span>
+				</Fragment>
+			))}
+		</div>
+	</Content>
+</Container>

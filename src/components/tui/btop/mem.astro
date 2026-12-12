@@ -1,0 +1,42 @@
+---
+import Container from "@/components/tui/commons/container.astro";
+import Content from "@/components/tui/commons/content.astro";
+import Label from "@/components/tui/commons/label.astro";
+
+export interface Props {
+	mem: {
+		used: number;
+		total: number;
+		theme: string;
+		themePercent: number;
+	};
+}
+
+const { mem } = Astro.props;
+const usedPercent = (mem.used / mem.total) * 100;
+---
+
+<Container>
+	<Label>MEM</Label>
+	<Content class="pt-4">
+		<div class="font-mono grid grid-cols-12 items-center gap-x-2.5 gap-y-1.5 text-xs">
+			<span class="col-span-3 sm:col-span-2 text-fg">RAM</span>
+			<span class="col-span-9 sm:col-span-5 flex items-center gap-2">
+				<span class="flex-1 h-3.5 bg-bg border border-border/70">
+					<span
+						class="block h-full bg-c1"
+						style={`width: ${usedPercent}%`}
+					/>
+				</span>
+				<span class="text-dim tabular-nums w-9 text-right shrink-0">
+					{usedPercent.toFixed(0)}%
+				</span>
+			</span>
+			<span class="col-span-12 sm:col-span-5 text-accent flex flex-wrap gap-x-2">
+				<span class="text-dim">{mem.used}/{mem.total} GB</span>
+				<span>{mem.theme}</span>
+				<span class="text-dim">{mem.themePercent}%</span>
+			</span>
+		</div>
+	</Content>
+</Container>

@@ -1,0 +1,18 @@
+---
+import Prompt from "@/components/tui/commons/prompt.astro";
+import config from "@/config.json";
+import Bio from "./bio.astro";
+import Paths from "./paths.astro";
+import Skills from "./skills.astro";
+import Status from "./status.astro";
+
+const about = config.sections.about;
+---
+
+<Prompt cmd={about.command} class="mb-4" />
+<div class="grid grid-cols-1 gap-4">
+	<Status status={about.status} />
+	<Bio items={about.bio} />
+	<Skills skills={about.skills} />
+	<Paths paths={about.paths} />
+</div>
