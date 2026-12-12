@@ -1,0 +1,111 @@
+---
+import { cn } from "@/lib/cn";
+
+interface Props {
+	id: string;
+	path: string;
+	variant?: "acme" | "terminal";
+	focused?: boolean;
+	colCommands?: string[];
+	tagCommands?: string[];
+	class?: string;
+	bodyClass?: string;
+	zIndex?: number;
+	showColBar?: boolean;
+}
+
+const {
+	id,
+	path,
+	variant = "acme",
+	focused = false,
+	colCommands = ["Newcol", "Tile", "Reset"],
+	tagCommands = ["Del", "Snarf", "|", "Look"],
+	class: className,
+	bodyClass,
+	zIndex = 10,
+	showColBar = true,
+} = Astro.props;
+---
+
+<section
+	id={id}
+	data-rio-window={id}
+	data-focused={focused ? "true" : "false"}
+	style={`z-index: ${zIndex};`}
+	class={cn("rio-window flex flex-col min-w-0", className)}
+>
+	{variant === "acme" && (
+		<header class="select-none shrink-0">
+			{showColBar && (
+				<div
+					data-rio-drag-handle
+					class="flex items-center justify-between gap-2 bg-[var(--color-acme-bar)] border-b border-border px-2 py-0.5 text-[11px] leading-tight text-dim lg:cursor-grab lg:active:cursor-grabbing"
+				>
+					<div class="flex items-center gap-2.5 overflow-x-auto whitespace-nowrap">
+						<span class="inline-block w-2.5 h-2.5 border border-border bg-panel shrink-0" aria-hidden="true" />
+						{colCommands.map((cmd) => (
+							<button
+								type="button"
+								data-acme-action={cmd.toLowerCase()}
+								class="cursor-pointer hover:text-accent transition-colors"
+							>
+								{cmd}
+							</button>
+						))}
+					</div>
+					<span class="hidden sm:inline text-[10px] text-dim/80 shrink-0">rio</span>
+				</div>
+			)}
+			<div
+				data-rio-drag-handle
+				class="acme-tag-row flex items-center justify-between gap-2 bg-[var(--color-acme-tag)] border-b-2 border-border px-2 py-1 text-xs leading-tight transition-colors lg:cursor-grab lg:active:cursor-grabbing"
+			>
+				<div class="flex items-center gap-2 min-w-0">
+					<span
+						class="acme-colbox inline-block w-3 h-3 border border-border bg-panel shrink-0 transition-colors"
+						aria-hidden="true"
+					/>
+					<span class="rio-title-path truncate font-medium text-fg/90">{path}</span>
+				</div>
+				<div class="flex items-center gap-2 text-[11px] text-dim shrink-0">
+					<slot name="tag-extra" />
+					{tagCommands.map((cmd) =>
+						cmd === "|" ? (
+							<span class="text-border" aria-hidden="true">|</span>
+						) : (
+							<button
+								type="button"
+								data-acme-action={cmd.toLowerCase()}
+								class="cursor-pointer hover:text-accent transition-colors"
+							>
+								{cmd}
+							</button>
+						),
+					)}
+				</div>
+			</div>
+		</header>
+	)}
+
+	{variant === "terminal" ? (
+		<div class="flex flex-1 min-h-0">
+			{/* Authentic Plan 9 rio/9term left-edge scrollbar rail */}
+			<div
+				data-rio-drag-handle
+				title={`rio :: ${path} (drag on desktop)`}
+				class="w-3.5 shrink-0 border-r-2 border-border bg-bg/80 flex flex-col p-[2px] select-none lg:cursor-grab lg:active:cursor-grabbing"
+				aria-hidden="true"
+			>
+				<div class="rio-scroll-thumb w-full h-14 bg-border transition-colors" />
+			</div>
+			<div class={cn("flex-1 min-w-0 p-4 sm:p-5", bodyClass)}>
+				<slot />
+			</div>
+		</div>
+	) : (
+		<div class={cn("flex-1 min-w-0 p-4 sm:p-5", bodyClass)}>
+			<slot />
+		</div>
+	)}
+</section>

@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   Gentoo Linux + Plan 9 rio base design tokens.
+   Strictly 0px border-radius, zero drop shadows, JetBrains Mono.
+   ───────────────────────────────────────────────────────────── */
+@theme static {
+	--font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Monaco, monospace;
+
+	/* Gentoo obsidian-indigo & violet palette */
+	--color-bg: #0d0c14;
+	--color-panel: #151320;
+	--color-border: #54487a;
+	--color-fg: #eae8f5;
+	--color-dim: #8882a6;
+	--color-accent: #9b87f5;
+
+	/* Gentoo accent tiers */
+	--color-c1: #6e56af;
+	--color-c2: #9b87f5;
+	--color-c3: #54487a;
+
+	/* Plan 9 rio / acme chrome tokens */
+	--color-rio-active: #9b87f5;
+	--color-rio-active-mid: #6e56af;
+	--color-rio-inactive: #54487a;
+	--color-acme-bar: #1c182c;
+	--color-acme-tag: #241e38;
+	--color-acme-tag-active: #342958;
+
+	--text-2xs: 0.625rem;
+	--text-3xs: 0.5rem;
+}
+
+/* Strictly 0px geometry and zero drop shadows everywhere */
+*,
+*::before,
+*::after {
+	border-radius: 0 !important;
+	box-shadow: none !important;
+}
+
+html,
+body {
+	font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Monaco, monospace;
+	background-color: var(--color-bg);
+	color: var(--color-fg);
+}
+
+/* Crisp themed Plan 9-style square scrollbars */
+* {
+	scrollbar-width: thin;
+	scrollbar-color: var(--color-border) var(--color-bg);
+}
+
+*::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+	background: var(--color-bg);
+}
+
+*::-webkit-scrollbar-thumb {
+	background-color: var(--color-border);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+	background-color: var(--color-accent);
+}
+
+/* Plan 9 rio window focus & interactive states */
+.rio-window {
+	position: relative;
+	background-color: var(--color-panel);
+	border: 3px solid var(--color-border);
+	transition: border-color 120ms linear;
+}
+
+.rio-window[data-focused="true"] {
+	border-color: var(--color-accent);
+}
+
+.rio-window[data-focused="true"] .acme-tag-row {
+	background-color: var(--color-acme-tag-active);
+	border-bottom-color: var(--color-accent);
+}
+
+.rio-window[data-focused="true"] .acme-colbox {
+	background-color: var(--color-accent);
+	border-color: var(--color-accent);
+}
+
+.rio-window[data-focused="true"] .rio-scroll-thumb {
+	background-color: var(--color-accent);
+}
+
+.rio-window[data-focused="true"] .rio-title-path {
+	color: var(--color-fg);
+}
+
+.rio-window:hover:not([data-focused="true"]) {
+	border-color: var(--color-c1);
+}
+
+/* Plan 9 blinking block cursor */
+@keyframes rio-blink {
+	0%,
+	49% {
+		opacity: 1;
+	}
+	50%,
+	100% {
+		opacity: 0;
+	}
+}
+
+.rio-cursor {
+	display: inline-block;
+	width: 0.55em;
+	height: 1.05em;
+	background-color: var(--color-accent);
+	vertical-align: text-bottom;
+	animation: rio-blink 1.05s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.rio-cursor {
+		animation: none;
+	}
+}
+
+/* Portrait crisp dithering + optional Gentoo violet tint */
+.portrait-pixel {
+	image-rendering: pixelated;
+}
+
+.portrait-tinted {
+	filter: hue-rotate(138deg) saturate(1.1) brightness(1.05) contrast(1.05);
+}
+
+h1 {
+	@apply text-lg;
+}
+
+h2 {
+	@apply text-base;
+}
+
+h3 {
+	@apply text-sm;
+}

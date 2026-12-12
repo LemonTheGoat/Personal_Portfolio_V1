@@ -1,0 +1,230 @@
+---
+// Plan 9 rio window manager controller: click-to-focus z-index stacking,
+// desktop drag-by-tagbar, acme command actions, and authentic right-click rio menu.
+---
+
+<!-- Authentic Plan 9 rio desktop right-click menu (ref-rio.png) -->
+<nav
+	id="rio-context-menu"
+	hidden
+	aria-label="rio window manager menu"
+	class="fixed z-[9999] w-36 bg-panel border-2 border-accent text-xs text-fg select-none"
+>
+	<div class="border-b border-border bg-[var(--color-acme-bar)] px-2.5 py-1 text-[10px] text-dim uppercase tracking-wider">
+		rio menu
+	</div>
+	<button type="button" data-rio-menu="focus:hero" class="block w-full text-left px-2.5 py-1 hover:bg-c1 hover:text-fg cursor-pointer">
+		gfetch
+	</button>
+	<button type="button" data-rio-menu="focus:about" class="block w-full text-left px-2.5 py-1 hover:bg-c1 hover:text-fg cursor-pointer">
+		about
+	</button>
+	<button type="button" data-rio-menu="focus:projects" class="block w-full text-left px-2.5 py-1 hover:bg-c1 hover:text-fg cursor-pointer">
+		projects
+	</button>
+	<button type="button" data-rio-menu="focus:uses" class="block w-full text-left px-2.5 py-1 hover:bg-c1 hover:text-fg cursor-pointer">
+		uses
+	</button>
+	<button type="button" data-rio-menu="focus:contact" class="block w-full text-left px-2.5 py-1 hover:bg-c1 hover:text-fg cursor-pointer">
+		contact
+	</button>
+	<div class="border-t border-border">
+		<button type="button" data-rio-menu="reset" class="block w-full text-left px-2.5 py-1 text-accent hover:bg-c1 hover:text-fg cursor-pointer">
+			reset layout
+		</button>
+	</div>
+</nav>
+
+<script>
+	const windows = Array.from(document.querySelectorAll<HTMLElement>("[data-rio-window]"));
+	const statusFlash = document.querySelector<HTMLElement>("[data-rio-status]");
+	const contextMenu = document.getElementById("rio-context-menu");
+
+	let topZ = 50;
+	const offsets = new Map<HTMLElement, { x: number; y: number }>();
+
+	function flashStatus(msg: string) {
+		if (!statusFlash) return;
+		const original = statusFlash.dataset.original || statusFlash.textContent || "rio session active";
+		statusFlash.dataset.original = original;
+		statusFlash.textContent = msg;
+		window.setTimeout(() => {
+			if (statusFlash.textContent === msg) {
+				statusFlash.textContent = original;
+			}
+		}, 1800);
+	}
+
+	function focusWindow(win: HTMLElement) {
+		topZ += 1;
+		for (const w of windows) {
+			w.dataset.focused = w === win ? "true" : "false";
+		}
+		// Keep stats rail from overlapping dragged windows when not focused
+		win.style.zIndex = String(topZ);
+	}
+
+	function resetLayout() {
+		for (const w of windows) {
+			offsets.set(w, { x: 0, y: 0 });
+			w.style.transform = "";
+			const body = w.querySelector<HTMLElement>(":scope > div:last-child");
+			if (body) body.hidden = false;
+		}
+		flashStatus("layout reset");
+	}
+
+	// Click anywhere on a window to bring it to focus
+	for (const win of windows) {
+		win.addEventListener("pointerdown", () => {
+			focusWindow(win);
+		});
+
+		// Desktop dragging via tag bar / scrollbar handle
+		const handles = win.querySelectorAll<HTMLElement>("[data-rio-drag-handle]");
+		for (const handle of handles) {
+			handle.addEventListener("pointerdown", (e) => {
+				if (window.innerWidth < 1024) return;
+				if ((e.target as HTMLElement).closest("button, a")) return;
+
+				e.preventDefault();
+				focusWindow(win);
+
+				const cur = offsets.get(win) ?? { x: 0, y: 0 };
+				const startX = e.clientX - cur.x;
+				const startY = e.clientY - cur.y;
+
+				const onMove = (ev: PointerEvent) => {
+					const nx = ev.clientX - startX;
+					const ny = ev.clientY - startY;
+					offsets.set(win, { x: nx, y: ny });
+					win.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
+				};
+
+				const onUp = () => {
+					window.removeEventListener("pointermove", onMove);
+					window.removeEventListener("pointerup", onUp);
+				};
+
+				window.addEventListener("pointermove", onMove);
+				window.addEventListener("pointerup", onUp);
+			});
+		}
+
+		// Acme tag bar buttons
+		const actionBtns = win.querySelectorAll<HTMLButtonElement>("[data-acme-action]");
+		for (const btn of actionBtns) {
+			btn.addEventListener("click", async (e) => {
+				e.stopPropagation();
+				const action = btn.dataset.acmeAction;
+				focusWindow(win);
+
+				if (action === "reset" || action === "tile") {
+					resetLayout();
+				} else if (action === "snarf") {
+					const text = win.innerText.trim().slice(0, 600);
+					try {
+						await navigator.clipboard.writeText(text);
+						flashStatus(`snarfed ${win.dataset.rioWindow}`);
+					} catch {
+						flashStatus("snarf buffer updated");
+					}
+				} else if (action === "look") {
+					win.scrollIntoView({ behavior: "smooth", block: "center" });
+					flashStatus(`look ${win.dataset.rioWindow}`);
+				} else if (action === "del") {
+					const body = win.querySelector<HTMLElement>(":scope > div:last-child");
+					if (body) {
+						body.hidden = !body.hidden;
+						flashStatus(body.hidden ? `folded ${win.dataset.rioWindow}` : `restored ${win.dataset.rioWindow}`);
+					}
+				} else if (action === "newcol") {
+					const idx = windows.indexOf(win);
+					const next = windows[(idx + 1) % windows.length];
+					if (next) {
+						focusWindow(next);
+						next.scrollIntoView({ behavior: "smooth", block: "nearest" });
+					}
+				}
+			});
+		}
+	}
+
+	// Footer reset trigger
+	document.querySelectorAll<HTMLButtonElement>("[data-rio-reset]").forEach((btn) => {
+		btn.addEventListener("click", resetLayout);
+	});
+
+	// Top nav quick-focus triggers
+	document.querySelectorAll<HTMLAnchorElement>("[data-rio-focus]").forEach((link) => {
+		link.addEventListener("click", () => {
+			const id = link.dataset.rioFocus;
+			if (!id) return;
+			const targetWin = document.querySelector<HTMLElement>(`[data-rio-window="${id}"]`);
+			if (targetWin) focusWindow(targetWin);
+		});
+	});
+
+	// Portrait Gentoo violet tint toggle
+	document.querySelectorAll<HTMLButtonElement>("[data-portrait-tint]").forEach((btn) => {
+		btn.addEventListener("click", (e) => {
+			e.stopPropagation();
+			const img = document.getElementById("rio-portrait-img");
+			if (!img) return;
+			const tinted = img.classList.toggle("portrait-tinted");
+			btn.textContent = tinted ? "Raw" : "Tint";
+			flashStatus(tinted ? "portrait: gentoo violet" : "portrait: raw phosphor");
+		});
+	});
+
+	// Clear desktop offsets when resizing to mobile so vertical stack stays clean
+	window.addEventListener("resize", () => {
+		if (window.innerWidth < 1024) {
+			for (const w of windows) {
+				w.style.transform = "";
+			}
+		}
+	});
+
+	// Right-click Plan 9 rio context menu on desktop backdrop
+	if (contextMenu) {
+		document.addEventListener("contextmenu", (e) => {
+			if (window.innerWidth < 1024) return;
+			const target = e.target as HTMLElement;
+			// Only trigger on desktop backdrop outside interactive text/links
+			if (target.closest("[data-rio-window], a, button, pre")) return;
+			e.preventDefault();
+			const maxX = window.innerWidth - 156;
+			const maxY = window.innerHeight - 210;
+			contextMenu.style.left = `${Math.max(8, Math.min(e.clientX, maxX))}px`;
+			contextMenu.style.top = `${Math.max(8, Math.min(e.clientY, maxY))}px`;
+			contextMenu.hidden = false;
+		});
+
+		contextMenu.querySelectorAll<HTMLButtonElement>("[data-rio-menu]").forEach((item) => {
+			item.addEventListener("click", () => {
+				const cmd = item.dataset.rioMenu || "";
+				contextMenu.hidden = true;
+				if (cmd === "reset") {
+					resetLayout();
+					return;
+				}
+				if (cmd.startsWith("focus:")) {
+					const id = cmd.slice(6);
+					const targetWin = document.querySelector<HTMLElement>(`[data-rio-window="${id}"]`);
+					if (targetWin) {
+						focusWindow(targetWin);
+						targetWin.scrollIntoView({ behavior: "smooth", block: "center" });
+					}
+				}
+			});
+		});
+
+		document.addEventListener("click", () => {
+			contextMenu.hidden = true;
+		});
+		document.addEventListener("keydown", (e) => {
+			if (e.key === "Escape") contextMenu.hidden = true;
+		});
+	}
+</script>

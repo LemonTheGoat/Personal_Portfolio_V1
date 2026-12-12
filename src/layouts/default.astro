@@ -1,0 +1,99 @@
+---
+import DistroToggle from "@/components/distro-toggle.astro";
+import StatsRail from "@/components/rio/stats-rail.astro";
+import WindowManager from "@/components/rio/window-manager.astro";
+import Seo from "@/components/seo.astro";
+import config from "@/config.json";
+import { fontStack } from "@/lib/fonts";
+import { DEFAULT_THEME, STORAGE_KEY, themes } from "@/lib/themes";
+import "../styles/global.css";
+
+interface Props {
+	title: string;
+	description?: string;
+	/** slug de un sistema en `src/config.json` */
+	theme?: string;
+	lang?: string;
+}
+
+const { title, description, theme = DEFAULT_THEME, lang = "en" } = Astro.props;
+
+const distroVisibilityCss = [
+	"[data-distro]{display:none}",
+	...themes.map(
+		(slug) => `[data-theme="${slug}"] [data-distro="${slug}"]{display:revert}`,
+	),
+].join("");
+
+const themeColorsCss = config.systems
+	.map(
+		(s) =>
+			`[data-theme="${s.slug}"]{--color-bg:${s.colors.bg};--color-panel:${s.colors.panel};--color-border:${s.colors.border};--color-fg:${s.colors.fg};--color-dim:${s.colors.dim};--color-accent:${s.colors.accent};--color-c1:${s.colors.c1};--color-c2:${s.colors.c2};--color-c3:${s.colors.c3};--font-mono:${fontStack("JetBrains Mono")};}`,
+	)
+	.join("");
+---
+
+<!doctype html>
+<html lang={lang} data-theme={theme} class="scroll-smooth">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="generator" content={Astro.generator} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<Seo title={title} description={description} />
+		<script is:inline define:vars={{ themes, storageKey: STORAGE_KEY }}>
+			const stored = localStorage.getItem(storageKey);
+			if (stored && themes.includes(stored)) {
+				document.documentElement.dataset.theme = stored;
+			}
+		</script>
+		<style is:global set:html={distroVisibilityCss}></style>
+		<style is:global set:html={themeColorsCss}></style>
+	</head>
+	<body
+		class="min-h-screen bg-bg p-3 sm:p-4 lg:p-5 font-mono text-[13px] sm:text-sm leading-normal text-fg antialiased selection:bg-accent selection:text-bg"
+	>
+		<div class="mx-auto max-w-[1440px] flex flex-col lg:flex-row items-start gap-4 lg:gap-5">
+			<!-- Far-left Plan 9 stats sparkline telemetry rail (desktop only) -->
+			<StatsRail />
+
+			<!-- Main Plan 9 rio desktop workspace -->
+			<div class="flex-1 min-w-0 w-full flex flex-col">
+				<main class="w-full">
+					<slot />
+				</main>
+
+				<!-- Bottom rio session status bar -->
+				<footer class="mt-6 lg:mt-8 border-2 border-border bg-panel px-3 py-2 text-dim">
+					<div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+						<div class="flex flex-wrap items-center gap-2">
+							<span class="inline-block w-2 h-2 bg-accent" aria-hidden="true" />
+							<span data-rio-status class="text-fg">
+								{config.site.footer?.status ?? "rio session active"}
+							</span>
+							<span class="text-border">|</span>
+							<span>{config.site.footer?.errors ?? 0} errors</span>
+							<span class="text-border">|</span>
+							<span>{config.site.footer?.warnings ?? 0} warnings</span>
+							<span class="text-border">|</span>
+							<span>uptime {config.site.footer?.uptime ?? "5y"}</span>
+						</div>
+
+						<div class="flex flex-wrap items-center gap-2">
+							<button
+								type="button"
+								data-rio-reset
+								class="hidden lg:inline-block cursor-pointer border border-border bg-bg px-2 py-1 text-dim hover:border-accent hover:text-accent transition-colors"
+							>
+								reset rio
+							</button>
+							<DistroToggle />
+						</div>
+					</div>
+				</footer>
+			</div>
+		</div>
+
+		<WindowManager />
+	</body>
+</html>

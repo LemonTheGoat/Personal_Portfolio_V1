@@ -1,0 +1,35 @@
+---
+import RioWindow from "@/components/rio/window.astro";
+import Layout from "@/layouts/default.astro";
+---
+
+<Layout title="404 — rc: not found">
+	<RioWindow
+		id="notfound"
+		path="term% rc"
+		variant="terminal"
+		focused={true}
+		class="max-w-2xl"
+	>
+		<div class="font-mono leading-relaxed text-sm">
+			<p>
+				<span class="text-accent font-bold">term%</span>{" "}
+				cd <span class="text-c2">/usr/dev/this-page</span>
+			</p>
+			<p class="text-dim">
+				rc: /usr/dev/this-page: file does not exist
+			</p>
+			<p>&nbsp;</p>
+			<p>
+				<span class="text-accent font-bold">term%</span>{" "}
+				<a href="/" class="text-accent hover:underline">cd /</a>
+			</p>
+			<p class="text-dim">→ return to rio desktop</p>
+			<p>&nbsp;</p>
+			<p>
+				<span class="text-accent font-bold">term%</span>{" "}
+				<span class="rio-cursor" aria-hidden="true" />
+			</p>
+		</div>
+	</RioWindow>
+</Layout>

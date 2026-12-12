@@ -1,0 +1,128 @@
+---
+import { cn } from "@/lib/cn";
+
+interface Props {
+	class?: string;
+	zIndex?: number;
+}
+
+const { class: className, zIndex = 35 } = Astro.props;
+
+// 12 perimeter hour dots matching Plan 9 clock (plan9rice.png & ref-rio.png)
+const dots = Array.from({ length: 12 }, (_, i) => {
+	const angle = (i * 30 - 90) * (Math.PI / 180);
+	const r = 40;
+	return {
+		x: Number((50 + r * Math.cos(angle)).toFixed(2)),
+		y: Number((50 + r * Math.sin(angle)).toFixed(2)),
+		major: i % 3 === 0,
+	};
+});
+---
+
+<div
+	id="rio-clock"
+	data-rio-window="clock"
+	data-focused="false"
+	style={`z-index: ${zIndex};`}
+	title="Plan 9 clock"
+	class={cn(
+		"rio-window select-none bg-panel flex flex-col items-center justify-center p-2",
+		className,
+	)}
+>
+	<div
+		data-rio-drag-handle
+		class="w-full flex items-center justify-between text-[9px] text-dim leading-none mb-1 px-0.5 lg:cursor-grab lg:active:cursor-grabbing"
+	>
+		<span>clock</span>
+		<span data-clock-digital class="text-accent tabular-nums">--:--</span>
+	</div>
+	<svg
+		viewBox="0 0 100 100"
+		class="w-[96px] h-[96px] sm:w-[104px] sm:h-[104px] block"
+		role="img"
+		aria-label="Minimal Plan 9 analog clock"
+	>
+		{dots.map((d) => (
+			<rect
+				x={d.x - (d.major ? 2.1 : 1.4)}
+				y={d.y - (d.major ? 2.1 : 1.4)}
+				width={d.major ? 4.2 : 2.8}
+				height={d.major ? 4.2 : 2.8}
+				fill={d.major ? "var(--color-accent)" : "var(--color-dim)"}
+			/>
+		))}
+
+		<!-- Hour hand -->
+		<line
+			data-clock-hour
+			x1="50"
+			y1="50"
+			x2="50"
+			y2="27"
+			stroke="var(--color-fg)"
+			stroke-width="2.6"
+			stroke-linecap="square"
+		/>
+
+		<!-- Minute hand -->
+		<line
+			data-clock-minute
+			x1="50"
+			y1="50"
+			x2="50"
+			y2="16"
+			stroke="var(--color-accent)"
+			stroke-width="1.9"
+			stroke-linecap="square"
+		/>
+
+		<!-- Subtle second hand -->
+		<line
+			data-clock-second
+			x1="50"
+			y1="50"
+			x2="50"
+			y2="13"
+			stroke="var(--color-c1)"
+			stroke-width="1"
+			stroke-linecap="square"
+		/>
+
+		<!-- Center square pivot -->
+		<rect x="47.5" y="47.5" width="5" height="5" fill="var(--color-fg)" />
+	</svg>
+</div>
+
+<script>
+	function updateClocks() {
+		const now = new Date();
+		const seconds = now.getSeconds();
+		const minutes = now.getMinutes() + seconds / 60;
+		const hours = (now.getHours() % 12) + minutes / 60;
+
+		const hourDeg = hours * 30;
+		const minDeg = minutes * 6;
+		const secDeg = seconds * 6;
+
+		const hh = String(now.getHours()).padStart(2, "0");
+		const mm = String(now.getMinutes()).padStart(2, "0");
+
+		document.querySelectorAll<SVGLineElement>("[data-clock-hour]").forEach((el) => {
+			el.setAttribute("transform", `rotate(${hourDeg} 50 50)`);
+		});
+		document.querySelectorAll<SVGLineElement>("[data-clock-minute]").forEach((el) => {
+			el.setAttribute("transform", `rotate(${minDeg} 50 50)`);
+		});
+		document.querySelectorAll<SVGLineElement>("[data-clock-second]").forEach((el) => {
+			el.setAttribute("transform", `rotate(${secDeg} 50 50)`);
+		});
+		document.querySelectorAll<HTMLElement>("[data-clock-digital]").forEach((el) => {
+			el.textContent = `${hh}:${mm}`;
+		});
+	}
+
+	updateClocks();
+	setInterval(updateClocks, 1000);
+</script>

@@ -1,0 +1,267 @@
+---
+interface Metric {
+	id: string;
+	label: string;
+	initial: string;
+	mode: "load" | "mem" | "intr" | "syscall" | "context" | "etherin" | "etherou";
+}
+
+const metrics: Metric[] = [
+	{ id: "load", label: "load", initial: "1336", mode: "load" },
+	{ id: "mem", label: "mem", initial: "50%", mode: "mem" },
+	{ id: "intr", label: "intr", initial: "2184", mode: "intr" },
+	{ id: "syscall", label: "syscall", initial: "2638", mode: "syscall" },
+	{ id: "context", label: "context", initial: "46420", mode: "context" },
+	{ id: "etherin", label: "etherin", initial: "16754", mode: "etherin" },
+	{ id: "etherou", label: "etherou", initial: "16720", mode: "etherou" },
+];
+---
+
+<aside
+	id="rio-stats-rail"
+	data-rio-window="stats"
+	data-focused="false"
+	aria-label="Plan 9 stats system telemetry"
+	class="rio-window hidden lg:flex flex-col w-[148px] shrink-0 sticky top-4 h-[calc(100vh-2rem)] select-none z-30 overflow-hidden"
+>
+	<!-- Dual column Plan 9 stats header matching plan9rice.png -->
+	<div class="grid grid-cols-2 border-b-2 border-border bg-[var(--color-acme-bar)] text-[10px] font-bold tracking-tight text-fg">
+		<div class="px-1.5 py-1 border-r border-border truncate">gentoo</div>
+		<div class="px-1.5 py-1 text-accent truncate">rio9</div>
+	</div>
+
+	<!-- Stacked telemetry sparkline cells -->
+	<div class="flex-1 flex flex-col divide-y divide-border min-h-0">
+		{metrics.map((m) => (
+			<div class="flex-1 flex min-h-[68px] relative bg-panel">
+				{/* Vertical stacked letter gutter (Plan 9 stats signature) */}
+				<div
+					class="w-[15px] shrink-0 border-r border-border bg-[var(--color-acme-bar)] flex flex-col items-center justify-center py-0.5 text-[9px] leading-[1.02] font-bold text-dim uppercase"
+					aria-hidden="true"
+				>
+					{m.label.split("").map((ch) => (
+						<span>{ch}</span>
+					))}
+				</div>
+
+				{/* Dual sub-pane sparkline graph area */}
+				<div class="flex-1 relative min-w-0 grid grid-cols-2">
+					<div class="border-r border-border/60 bg-bg/35" />
+					<div class="bg-panel" />
+					<span
+						data-stat-value={m.id}
+						class="absolute top-0.5 left-1 text-[10px] font-medium text-fg/90 z-10 pointer-events-none"
+					>
+						{m.initial}
+					</span>
+					<canvas
+						data-stat-canvas={m.id}
+						data-stat-mode={m.mode}
+						class="absolute inset-0 w-full h-full block"
+					/>
+				</div>
+			</div>
+		))}
+	</div>
+
+	<!-- Bottom telemetry tick status -->
+	<div class="border-t-2 border-border bg-[var(--color-acme-bar)] px-1.5 py-1 flex items-center justify-between text-[9px] text-dim">
+		<span>stats -lmisce</span>
+		<span class="text-accent">1Hz</span>
+	</div>
+</aside>
+
+<script>
+	interface SeriesState {
+		canvas: HTMLCanvasElement;
+		ctx: CanvasRenderingContext2D;
+		valueEl: HTMLElement | null;
+		mode: string;
+		data: number[];
+		baseline: number;
+		counter: number;
+	}
+
+	const rail = document.getElementById("rio-stats-rail");
+	if (rail) {
+		const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		const canvases = Array.from(
+			rail.querySelectorAll<HTMLCanvasElement>("canvas[data-stat-canvas]"),
+		);
+
+		const POINTS = 52;
+		const states: SeriesState[] = [];
+
+		function nextSample(mode: string, prev: number): { y: number; display: string } {
+			switch (mode) {
+				case "load": {
+					const v = Math.max(0.08, Math.min(0.88, prev + (Math.random() - 0.49) * 0.22));
+					const n = Math.round(900 + v * 950);
+					return { y: v, display: String(n) };
+				}
+				case "mem": {
+					const v = Math.max(0.42, Math.min(0.62, prev + (Math.random() - 0.5) * 0.03));
+					return { y: v, display: `${Math.round(v * 100)}%` };
+				}
+				case "intr": {
+					const spike = Math.random() > 0.84 ? 0.35 + Math.random() * 0.4 : 0;
+					const v = Math.max(0.18, Math.min(0.92, 0.32 + (Math.random() - 0.5) * 0.14 + spike));
+					return { y: v, display: String(Math.round(1400 + v * 1900)) };
+				}
+				case "syscall": {
+					const burst = Math.random() > 0.78 ? 0.42 * Math.random() : 0;
+					const v = Math.max(0.1, Math.min(0.92, 0.2 + Math.random() * 0.15 + burst));
+					return { y: v, display: String(Math.round(1800 + v * 2800)) };
+				}
+				case "context": {
+					const burst = Math.random() > 0.82 ? 0.35 * Math.random() : 0;
+					const v = Math.max(0.14, Math.min(0.9, 0.24 + Math.random() * 0.14 + burst));
+					return { y: v, display: String(Math.round(38000 + v * 18500)) };
+				}
+				case "etherin": {
+					const burst = Math.random() > 0.75 ? 0.52 * Math.random() : 0;
+					const v = Math.max(0.05, Math.min(0.95, 0.12 + Math.random() * 0.12 + burst));
+					return { y: v, display: String(Math.round(12000 + v * 9400)) };
+				}
+				default: {
+					const burst = Math.random() > 0.78 ? 0.48 * Math.random() : 0;
+					const v = Math.max(0.05, Math.min(0.92, 0.1 + Math.random() * 0.12 + burst));
+					return { y: v, display: String(Math.round(11500 + v * 9200)) };
+				}
+			}
+		}
+
+		function getColors() {
+			const cs = getComputedStyle(document.documentElement);
+			return {
+				line: cs.getPropertyValue("--color-accent").trim() || "#9B87F5",
+				fill: cs.getPropertyValue("--color-c1").trim() || "#6E56AF",
+				grid: cs.getPropertyValue("--color-border").trim() || "#54487A",
+			};
+		}
+
+		function drawSeries(s: SeriesState) {
+			const rect = s.canvas.getBoundingClientRect();
+			if (rect.width === 0 || rect.height === 0) return;
+
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+			const w = Math.floor(rect.width * dpr);
+			const h = Math.floor(rect.height * dpr);
+			if (s.canvas.width !== w || s.canvas.height !== h) {
+				s.canvas.width = w;
+				s.canvas.height = h;
+			}
+
+			const ctx = s.ctx;
+			ctx.clearRect(0, 0, w, h);
+
+			const { line, fill, grid } = getColors();
+
+			// Subtle horizontal reference rule
+			ctx.strokeStyle = grid;
+			ctx.globalAlpha = 0.35;
+			ctx.lineWidth = Math.max(1, Math.floor(dpr));
+			ctx.beginPath();
+			const midY = Math.round(h * 0.5) + 0.5;
+			ctx.moveTo(0, midY);
+			ctx.lineTo(w, midY);
+			ctx.stroke();
+
+			const step = w / (s.data.length - 1);
+			const padTop = h * 0.22;
+			const usableH = h - padTop - 2 * dpr;
+
+			if (s.mode === "mem") {
+				// Solid stepped level band like Plan 9 stats mem cell
+				const latest = s.data[s.data.length - 1];
+				const yLevel = h - latest * usableH;
+				ctx.globalAlpha = 0.28;
+				ctx.fillStyle = fill;
+				ctx.fillRect(0, yLevel, w, h - yLevel);
+
+				ctx.globalAlpha = 1;
+				ctx.strokeStyle = line;
+				ctx.lineWidth = Math.max(1.5, 1.5 * dpr);
+				ctx.beginPath();
+				ctx.moveTo(0, yLevel);
+				ctx.lineTo(w, yLevel);
+				ctx.stroke();
+				return;
+			}
+
+			// Area fill under sparkline
+			ctx.beginPath();
+			ctx.moveTo(0, h);
+			for (let i = 0; i < s.data.length; i++) {
+				const x = i * step;
+				const y = h - s.data[i] * usableH;
+				ctx.lineTo(x, y);
+			}
+			ctx.lineTo(w, h);
+			ctx.closePath();
+			ctx.fillStyle = fill;
+			ctx.globalAlpha = 0.28;
+			ctx.fill();
+
+			// Crisp sparkline stroke
+			ctx.beginPath();
+			for (let i = 0; i < s.data.length; i++) {
+				const x = i * step;
+				const y = h - s.data[i] * usableH;
+				if (i === 0) ctx.moveTo(x, y);
+				else ctx.lineTo(x, y);
+			}
+			ctx.strokeStyle = line;
+			ctx.globalAlpha = 1;
+			ctx.lineWidth = Math.max(1.25, 1.25 * dpr);
+			ctx.stroke();
+		}
+
+		for (const canvas of canvases) {
+			const ctx = canvas.getContext("2d");
+			if (!ctx) continue;
+			const id = canvas.dataset.statCanvas || "";
+			const mode = canvas.dataset.statMode || "load";
+			const valueEl = rail.querySelector<HTMLElement>(`[data-stat-value="${id}"]`);
+
+			const seed: number[] = [];
+			let cur = mode === "mem" ? 0.5 : 0.28;
+			for (let i = 0; i < POINTS; i++) {
+				cur = nextSample(mode, cur).y;
+				seed.push(cur);
+			}
+
+			const state: SeriesState = {
+				canvas,
+				ctx,
+				valueEl,
+				mode,
+				data: seed,
+				baseline: cur,
+				counter: 0,
+			};
+			states.push(state);
+			drawSeries(state);
+		}
+
+		window.addEventListener("resize", () => {
+			for (const s of states) drawSeries(s);
+		});
+
+		if (!reducedMotion) {
+			setInterval(() => {
+				for (const s of states) {
+					const last = s.data[s.data.length - 1];
+					const sample = nextSample(s.mode, last);
+					s.data.shift();
+					s.data.push(sample.y);
+					s.counter++;
+					if (s.valueEl && s.counter % 2 === 0) {
+						s.valueEl.textContent = sample.display;
+					}
+					drawSeries(s);
+				}
+			}, 450);
+		}
+	}
+</script>
