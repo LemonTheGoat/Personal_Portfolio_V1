@@ -67,7 +67,27 @@
 	let fsAnimating = false;
 	let activePaneId: string | null = null;
 	let activeSourceTile: HTMLElement | null = null;
-	let restoreTimer: number | null = null;
+	let activeModalAnim: Animation | null = null;
+	let activeBackdropAnim: Animation | null = null;
+	let activeBodyAnim: Animation | null = null;
+
+	function cancelActiveAnimations() {
+		if (activeModalAnim) {
+			activeModalAnim.onfinish = null;
+			activeModalAnim.cancel();
+			activeModalAnim = null;
+		}
+		if (activeBackdropAnim) {
+			activeBackdropAnim.onfinish = null;
+			activeBackdropAnim.cancel();
+			activeBackdropAnim = null;
+		}
+		if (activeBodyAnim) {
+			activeBodyAnim.onfinish = null;
+			activeBodyAnim.cancel();
+			activeBodyAnim = null;
+		}
+	}
 
 	function flashStatus(msg: string) {
 		if (!statusFlash) return;
@@ -129,114 +149,128 @@
 		}
 	}
 
-	// ── Windows 11-Style True FLIP Maximize Animation ─────────────────────
+	// ── Smooth Windows 11-Style WAAPI FLIP Maximize Animation ─────────────
 	function maximizeWindow(paneId: string, explicitSource?: HTMLElement | null) {
 		if (!fsWindow || !fsBackdrop || !EXPANDABLE_IDS.has(paneId)) return;
 
-		if (restoreTimer !== null) {
-			window.clearTimeout(restoreTimer);
-			restoreTimer = null;
-		}
-
-		// Restore previous dimmed source tile if switching panes while open
-		if (activeSourceTile) {
-			activeSourceTile.style.opacity = "";
-		}
+		cancelActiveAnimations();
 
 		const srcTile =
 			explicitSource ??
 			document.querySelector<HTMLElement>(`[data-rio-window="${paneId}"]`);
 
+		// If already open in fullscreen, crossfade cleanly between tabs
+		if (fsOpen && !fsWindow.hidden) {
+			if (activeSourceTile && activeSourceTile !== srcTile) {
+				activeSourceTile.style.opacity = "";
+			}
+			if (srcTile) {
+				focusWindow(srcTile);
+				srcTile.style.opacity = "0";
+			}
+			activeSourceTile = srcTile;
+			setActiveFsContent(paneId);
+			if (fsBody) {
+				activeBodyAnim = fsBody.animate(
+					[{ opacity: 0.35 }, { opacity: 1 }],
+					{ duration: 220, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+				);
+			}
+			flashStatus(`fullscreen :: ${paneId}`);
+			return;
+		}
+
+		// 1. First: measure source window's exact bounds BEFORE altering scroll/layout
+		const srcRect = srcTile ? srcTile.getBoundingClientRect() : null;
+
 		if (srcTile) {
 			focusWindow(srcTile);
+			// Lift source window cleanly off the desktop
+			srcTile.style.transition = "none";
+			srcTile.style.opacity = "0";
 		}
 
 		activeSourceTile = srcTile;
 		setActiveFsContent(paneId);
 
-		// If already open in fullscreen, just switch active view cleanly
-		if (fsOpen && !fsWindow.hidden) {
-			if (activeSourceTile) activeSourceTile.style.opacity = "0.25";
-			flashStatus(`fullscreen :: ${paneId}`);
-			return;
-		}
-
-		// First: measure source pane's exact viewport coordinates BEFORE locking scroll
-		const srcRect = srcTile ? srcTile.getBoundingClientRect() : null;
-
 		fsOpen = true;
 		fsAnimating = true;
 
+		// 2. Last: mount fullscreen modal at inset: 0 (100vw x 100vh)
 		fsBackdrop.hidden = false;
 		fsWindow.hidden = false;
 		document.body.style.overflow = "hidden";
 
-		if (srcTile) {
-			srcTile.style.opacity = "0.25";
-		}
+		const targetW = Math.max(1, fsWindow.offsetWidth || window.innerWidth);
+		const targetH = Math.max(1, fsWindow.offsetHeight || window.innerHeight);
 
-		fsBackdrop.style.transition = "none";
-		fsBackdrop.style.opacity = "0";
+		// 3. Invert: compute exact top-left transform from source bounds to fullscreen
+		const invLeft = srcRect && srcRect.width > 0 ? srcRect.left : targetW * 0.1;
+		const invTop = srcRect && srcRect.height > 0 ? srcRect.top : targetH * 0.1;
+		const invScaleX =
+			srcRect && srcRect.width > 0 ? srcRect.width / targetW : 0.8;
+		const invScaleY =
+			srcRect && srcRect.height > 0 ? srcRect.height / targetH : 0.8;
+		const invertedTransform = `translate(${invLeft}px, ${invTop}px) scale(${invScaleX}, ${invScaleY})`;
 
-		// Invert: place fullscreen window at exact source pane rect (left, top, width, height)
-		fsWindow.style.transition = "none";
-		fsWindow.style.transform = "";
-		fsWindow.style.transformOrigin = "";
-		fsWindow.style.right = "auto";
-		fsWindow.style.bottom = "auto";
+		fsWindow.style.transformOrigin = "0 0";
+		fsWindow.style.willChange = "transform, opacity";
+		fsWindow.style.transform = invertedTransform;
 
-		if (srcRect && srcRect.width > 0 && srcRect.height > 0) {
-			fsWindow.style.left = `${srcRect.left.toFixed(1)}px`;
-			fsWindow.style.top = `${srcRect.top.toFixed(1)}px`;
-			fsWindow.style.width = `${srcRect.width.toFixed(1)}px`;
-			fsWindow.style.height = `${srcRect.height.toFixed(1)}px`;
-		} else {
-			fsWindow.style.left = "10vw";
-			fsWindow.style.top = "10vh";
-			fsWindow.style.width = "80vw";
-			fsWindow.style.height = "80vh";
-		}
-		fsWindow.style.opacity = "0.88";
-
-		if (fsBody) {
-			fsBody.style.transition = "none";
-			fsBody.style.opacity = "0";
-		}
-
-		// Force layout flush before playing Windows 11-style FLIP transition
-		void fsWindow.offsetWidth;
-
-		const flipEase = "260ms cubic-bezier(0.2, 0.9, 0.2, 1)";
-		fsBackdrop.style.transition = `opacity ${flipEase}`;
-		fsBackdrop.style.opacity = "1";
-
-		// Play: smoothly expand to full viewport (left: 0, top: 0, width: 100vw, height: 100vh)
-		fsWindow.style.transition =
-			`left ${flipEase}, top ${flipEase}, width ${flipEase}, height ${flipEase}, opacity 200ms cubic-bezier(0.2, 0.9, 0.2, 1)`;
-		fsWindow.style.left = "0px";
-		fsWindow.style.top = "0px";
-		fsWindow.style.width = "100vw";
-		fsWindow.style.height = "100vh";
-		fsWindow.style.opacity = "1";
+		// 4. Play: smooth 420ms Web Animations API spring-deceleration glide
+		activeBackdropAnim = fsBackdrop.animate(
+			[{ opacity: 0 }, { opacity: 1 }],
+			{
+				duration: 380,
+				easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+				fill: "forwards",
+			},
+		);
 
 		if (fsBody) {
-			fsBody.style.transition = "opacity 200ms ease 90ms";
-			fsBody.style.opacity = "1";
+			activeBodyAnim = fsBody.animate(
+				[{ opacity: 0.12 }, { opacity: 1 }],
+				{
+					duration: 320,
+					easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+					fill: "forwards",
+				},
+			);
 		}
+
+		activeModalAnim = fsWindow.animate(
+			[
+				{ transform: invertedTransform, opacity: 0.95 },
+				{ transform: "translate(0px, 0px) scale(1, 1)", opacity: 1 },
+			],
+			{
+				duration: 420,
+				easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+				fill: "forwards",
+			},
+		);
+
+		activeModalAnim.onfinish = () => {
+			cancelActiveAnimations();
+			fsBackdrop.style.opacity = "1";
+			if (fsBody) fsBody.style.opacity = "1";
+			fsWindow.style.transform = "";
+			fsWindow.style.transformOrigin = "";
+			fsWindow.style.willChange = "";
+			fsAnimating = false;
+		};
 
 		fsWindow.focus({ preventScroll: true });
 		flashStatus(`maximized ${paneId}`);
-
-		window.setTimeout(() => {
-			fsAnimating = false;
-		}, 270);
 	}
 
-	// ── Windows 11-Style True FLIP Restore Back to Source Pane Rect ───────
+	// ── Smooth Windows 11-Style WAAPI FLIP Restore Animation ──────────────
 	function restoreWindow() {
 		if (!fsOpen || !fsWindow || !fsBackdrop) return;
 		fsOpen = false;
 		fsAnimating = true;
+
+		cancelActiveAnimations();
 
 		const srcTile =
 			activeSourceTile ??
@@ -244,58 +278,79 @@
 				? document.querySelector<HTMLElement>(`[data-rio-window="${activePaneId}"]`)
 				: null);
 
-		// Re-measure source pane's live coordinates before reversing FLIP
+		// Keep source window hidden until morph lands so there is zero double-render or pop
+		if (srcTile) {
+			srcTile.style.transition = "none";
+			srcTile.style.opacity = "0";
+		}
+
+		// 1. Re-measure source window's live desktop bounds
 		const srcRect = srcTile ? srcTile.getBoundingClientRect() : null;
+		const currentW = Math.max(1, fsWindow.offsetWidth || window.innerWidth);
+		const currentH = Math.max(1, fsWindow.offsetHeight || window.innerHeight);
+
+		const targetLeft = srcRect && srcRect.width > 0 ? srcRect.left : currentW * 0.1;
+		const targetTop = srcRect && srcRect.height > 0 ? srcRect.top : currentH * 0.1;
+		const targetScaleX =
+			srcRect && srcRect.width > 0 ? srcRect.width / currentW : 0.8;
+		const targetScaleY =
+			srcRect && srcRect.height > 0 ? srcRect.height / currentH : 0.8;
+		const targetTransform = `translate(${targetLeft}px, ${targetTop}px) scale(${targetScaleX}, ${targetScaleY})`;
+
+		fsWindow.style.transformOrigin = "0 0";
+		fsWindow.style.willChange = "transform, opacity";
+
+		// 2. Smoothly shrink fullscreen window back into exact desktop tile over 380ms
+		activeBackdropAnim = fsBackdrop.animate(
+			[{ opacity: 1 }, { opacity: 0 }],
+			{
+				duration: 360,
+				easing: "cubic-bezier(0.2, 0.9, 0.2, 1)",
+				fill: "forwards",
+			},
+		);
 
 		if (fsBody) {
-			fsBody.style.transition = "opacity 110ms ease";
-			fsBody.style.opacity = "0";
+			activeBodyAnim = fsBody.animate(
+				[{ opacity: 1 }, { opacity: 0.15 }],
+				{
+					duration: 240,
+					easing: "cubic-bezier(0.2, 0.9, 0.2, 1)",
+					fill: "forwards",
+				},
+			);
 		}
 
-		const flipEase = "250ms cubic-bezier(0.2, 0.9, 0.2, 1)";
-		fsWindow.style.transition =
-			`left ${flipEase}, top ${flipEase}, width ${flipEase}, height ${flipEase}, opacity 210ms ease`;
+		activeModalAnim = fsWindow.animate(
+			[
+				{ transform: "translate(0px, 0px) scale(1, 1)", opacity: 1 },
+				{ transform: targetTransform, opacity: 0.94 },
+			],
+			{
+				duration: 380,
+				easing: "cubic-bezier(0.2, 0.9, 0.2, 1)",
+				fill: "forwards",
+			},
+		);
 
-		if (srcRect && srcRect.width > 0 && srcRect.height > 0) {
-			fsWindow.style.left = `${srcRect.left.toFixed(1)}px`;
-			fsWindow.style.top = `${srcRect.top.toFixed(1)}px`;
-			fsWindow.style.width = `${srcRect.width.toFixed(1)}px`;
-			fsWindow.style.height = `${srcRect.height.toFixed(1)}px`;
-		} else {
-			fsWindow.style.left = "10vw";
-			fsWindow.style.top = "10vh";
-			fsWindow.style.width = "80vw";
-			fsWindow.style.height = "80vh";
-		}
-		fsWindow.style.opacity = "0";
-
-		fsBackdrop.style.transition = `opacity ${flipEase}`;
-		fsBackdrop.style.opacity = "0";
-
-		if (srcTile) {
-			srcTile.style.opacity = "";
-		}
-		document.body.style.overflow = "";
-
-		restoreTimer = window.setTimeout(() => {
+		// 3. Only hide modal and restore source window opacity inside onfinish
+		activeModalAnim.onfinish = () => {
+			cancelActiveAnimations();
 			fsWindow.hidden = true;
 			fsBackdrop.hidden = true;
-			fsWindow.style.transition = "none";
-			fsWindow.style.left = "";
-			fsWindow.style.top = "";
-			fsWindow.style.width = "";
-			fsWindow.style.height = "";
-			fsWindow.style.right = "";
-			fsWindow.style.bottom = "";
-			fsWindow.style.opacity = "";
-			if (fsBody) {
-				fsBody.style.transition = "none";
-				fsBody.style.opacity = "";
+			fsWindow.style.transform = "";
+			fsWindow.style.transformOrigin = "";
+			fsWindow.style.willChange = "";
+			fsBackdrop.style.opacity = "0";
+			if (fsBody) fsBody.style.opacity = "";
+
+			if (srcTile) {
+				srcTile.style.opacity = "";
 			}
+			document.body.style.overflow = "";
 			fsAnimating = false;
-			restoreTimer = null;
 			flashStatus("restored rio tile");
-		}, 260);
+		};
 	}
 
 	// ── Tiled Desktop Window Interactions (Focus, Drag, Double-Click) ─────
@@ -402,17 +457,58 @@
 		});
 	});
 
-	// Resizable rio windows (ncmpcpp): [ ⛶ Max ] toggle & bottom-right resize grip (desktop only)
+	// Smooth WAAPI FLIP toggle for in-place resizable rio windows (ncmpcpp)
+	function toggleInPlaceFullscreen(win: HTMLElement) {
+		focusWindow(win);
+		const firstRect = win.getBoundingClientRect();
+		const maximize = win.dataset.maximized !== "true";
+		win.dataset.maximized = maximize ? "true" : "false";
+		const lastRect = win.getBoundingClientRect();
+
+		if (firstRect.width > 0 && lastRect.width > 0) {
+			const dx = firstRect.left - lastRect.left;
+			const dy = firstRect.top - lastRect.top;
+			const sx = firstRect.width / lastRect.width;
+			const sy = firstRect.height / lastRect.height;
+
+			win.style.transformOrigin = "0 0";
+			const anim = win.animate(
+				[
+					{ transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+					{ transform: "translate(0px, 0px) scale(1, 1)" },
+				],
+				{
+					duration: maximize ? 420 : 380,
+					easing: maximize
+						? "cubic-bezier(0.16, 1, 0.3, 1)"
+						: "cubic-bezier(0.2, 0.9, 0.2, 1)",
+				},
+			);
+			anim.onfinish = () => {
+				win.style.transformOrigin = "";
+			};
+		}
+		flashStatus(`${maximize ? "maximized" : "restored"} ${win.dataset.rioWindow}`);
+	}
+
 	document.querySelectorAll<HTMLButtonElement>("[data-rio-fullscreen]").forEach((btn) => {
 		btn.addEventListener("click", (e) => {
 			e.preventDefault();
 			e.stopPropagation();
 			const win = btn.closest<HTMLElement>("[data-rio-window]");
 			if (!win) return;
-			focusWindow(win);
-			const maximize = win.dataset.maximized !== "true";
-			win.dataset.maximized = maximize ? "true" : "false";
-			flashStatus(`${maximize ? "maximized" : "restored"} ${win.dataset.rioWindow}`);
+			toggleInPlaceFullscreen(win);
+		});
+	});
+
+	// Double-click header of in-place resizable windows (ncmpcpp) also smoothly maximizes/restores
+	document.querySelectorAll<HTMLElement>("[data-rio-resizable]").forEach((win) => {
+		const hdr = win.querySelector("header");
+		hdr?.addEventListener("dblclick", (e) => {
+			if ((e.target as HTMLElement).closest("button")) return;
+			e.preventDefault();
+			window.getSelection()?.removeAllRanges();
+			toggleInPlaceFullscreen(win);
 		});
 	});
 
@@ -763,7 +859,7 @@
 		if (e.key === "Escape") {
 			if (contextMenu) contextMenu.hidden = true;
 			const maximized = document.querySelector<HTMLElement>('[data-maximized="true"]');
-			if (maximized && !fsOpen) maximized.dataset.maximized = "false";
+			if (maximized && !fsOpen) toggleInPlaceFullscreen(maximized);
 			const bootEl = document.getElementById("openrc-boot");
 			const bootVisible = bootEl && getComputedStyle(bootEl).display !== "none";
 			if (!bootVisible && fsOpen) {

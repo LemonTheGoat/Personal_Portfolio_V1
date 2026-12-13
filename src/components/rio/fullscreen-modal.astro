@@ -104,15 +104,15 @@ const contact = sections.contact;
 const uses = sections.uses;
 ---
 
-<!-- Dimmed & Frosted KWin Desktop Backdrop -->
+<!-- Dimmed & Frosted Desktop Backdrop -->
 <div
 	id="rio-fs-backdrop"
 	hidden
 	aria-hidden="true"
-	class="fixed inset-0 z-[900] bg-[#0D0C14]/85 backdrop-blur-md opacity-0 transition-opacity duration-250"
+	class="fixed inset-0 z-[900] bg-[#0D0C14]/85 backdrop-blur-md opacity-0"
 ></div>
 
-<!-- Plan 9 rio Fullscreen Window with Windows 11-Style FLIP Morph -->
+<!-- Plan 9 rio Fullscreen Window with Smooth WAAPI FLIP Morph -->
 <div
 	id="rio-fs-window"
 	hidden
@@ -120,7 +120,7 @@ const uses = sections.uses;
 	aria-modal="true"
 	aria-labelledby="rio-fs-path"
 	tabindex="-1"
-	class="fixed left-0 top-0 w-screen h-screen z-[910] bg-[#151320] border-2 border-[#9B87F5] rio-kwin-glow flex flex-col overflow-hidden focus:outline-none"
+	class="fixed inset-0 z-[910] bg-[#151320] border-2 border-[#9B87F5] rio-kwin-glow flex flex-col overflow-hidden focus:outline-none"
 >
 	<!-- Two-tier Plan 9 acme Fullscreen Window Chrome -->
 	<header id="rio-fs-header" class="select-none shrink-0">

@@ -1,6 +1,6 @@
 ---
 // Plan 9 rio window: /usr/bin/ncmpcpp — audio player.
-// Playlist is read from public/music at build time; "lilacs" is always index 0.
+// Playlist is read from public/music at build time; "Xtal" is always index 0.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -16,10 +16,10 @@ interface Props {
 const { zIndex = 24 } = Astro.props;
 
 const MUSIC_DIR = path.join(process.cwd(), "public", "music");
-const FEATURED_TITLE = "lilacs";
+const FEATURED_TITLE = "xtal";
 
 const titleOf = (file: string) => file.replace(/\.mp3$/i, "");
-const isFeatured = (file: string) => titleOf(file).trim().toLowerCase() === FEATURED_TITLE;
+const isFeatured = (file: string) => titleOf(file).trim().toLowerCase().includes(FEATURED_TITLE);
 
 const files = fs.existsSync(MUSIC_DIR)
 	? fs.readdirSync(MUSIC_DIR).filter((file) => file.toLowerCase().endsWith(".mp3"))
@@ -179,11 +179,11 @@ const BTN =
 <style>
 	#ncmpcpp[data-maximized="true"] {
 		position: fixed !important;
-		inset: 1rem !important;
+		inset: 0 !important;
 		z-index: 905 !important;
-		width: auto !important;
-		height: auto !important;
-		transform: none !important;
+		width: 100vw !important;
+		height: 100vh !important;
+		transform: none;
 	}
 </style>
 
