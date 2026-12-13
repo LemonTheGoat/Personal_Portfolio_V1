@@ -70,9 +70,13 @@
 	let activeModalAnim: Animation | null = null;
 	let activeBackdropAnim: Animation | null = null;
 	let activeBodyAnim: Animation | null = null;
-	let activeSourceAnim: Animation | null = null;
+	let bodyFadeTimer: number | null = null;
 
 	function cancelActiveAnimations() {
+		if (bodyFadeTimer !== null) {
+			window.clearTimeout(bodyFadeTimer);
+			bodyFadeTimer = null;
+		}
 		if (activeModalAnim) {
 			activeModalAnim.onfinish = null;
 			activeModalAnim.cancel();
@@ -87,11 +91,6 @@
 			activeBodyAnim.onfinish = null;
 			activeBodyAnim.cancel();
 			activeBodyAnim = null;
-		}
-		if (activeSourceAnim) {
-			activeSourceAnim.onfinish = null;
-			activeSourceAnim.cancel();
-			activeSourceAnim = null;
 		}
 	}
 
@@ -155,7 +154,7 @@
 		}
 	}
 
-	// ── Seamless Cross-Fade Window Maximize Morph ────────────────────────
+	// ── Smooth Windows 11-Style WAAPI FLIP Maximize Animation ─────────────
 	function maximizeWindow(paneId: string, explicitSource?: HTMLElement | null) {
 		if (!fsWindow || !fsBackdrop || !EXPANDABLE_IDS.has(paneId)) return;
 
@@ -186,21 +185,14 @@
 			return;
 		}
 
-		// 1. Measure source window's exact bounds BEFORE altering scroll/layout
+		// 1. First: measure source window's exact bounds BEFORE altering scroll/layout
 		const srcRect = srcTile ? srcTile.getBoundingClientRect() : null;
 
 		if (srcTile) {
 			focusWindow(srcTile);
-			// Smoothly fade the source desktop window out (opacity: 1 -> 0)
+			// Lift source window cleanly off the desktop
 			srcTile.style.transition = "none";
-			activeSourceAnim = srcTile.animate(
-				[{ opacity: 1 }, { opacity: 0 }],
-				{
-					duration: 180,
-					easing: "ease-out",
-					fill: "forwards",
-				},
-			);
+			srcTile.style.opacity = "0";
 		}
 
 		activeSourceTile = srcTile;
@@ -209,73 +201,56 @@
 		fsOpen = true;
 		fsAnimating = true;
 
-		// 2. Mount fullscreen modal and compute exact start/end frame dimensions
+		// 2. Last: mount fullscreen modal at inset: 0 (100vw x 100vh)
 		fsBackdrop.hidden = false;
 		fsWindow.hidden = false;
 		document.body.style.overflow = "hidden";
 
-		const targetW = Math.max(1, window.innerWidth);
-		const targetH = Math.max(1, window.innerHeight);
+		const targetW = Math.max(1, fsWindow.offsetWidth || window.innerWidth);
+		const targetH = Math.max(1, fsWindow.offsetHeight || window.innerHeight);
 
-		const startLeft = srcRect && srcRect.width > 0 ? srcRect.left : targetW * 0.1;
-		const startTop = srcRect && srcRect.height > 0 ? srcRect.top : targetH * 0.1;
-		const startW = srcRect && srcRect.width > 0 ? srcRect.width : targetW * 0.8;
-		const startH = srcRect && srcRect.height > 0 ? srcRect.height : targetH * 0.8;
+		// 3. Invert: compute exact top-left transform from source bounds to fullscreen
+		const invLeft = srcRect && srcRect.width > 0 ? srcRect.left : targetW * 0.1;
+		const invTop = srcRect && srcRect.height > 0 ? srcRect.top : targetH * 0.1;
+		const invScaleX =
+			srcRect && srcRect.width > 0 ? srcRect.width / targetW : 0.8;
+		const invScaleY =
+			srcRect && srcRect.height > 0 ? srcRect.height / targetH : 0.8;
+		const invertedTransform = `translate(${invLeft}px, ${invTop}px) scale(${invScaleX}, ${invScaleY})`;
 
-		// Animate frame box coordinates/dimensions directly so inner content never stretches/squishes
-		fsWindow.style.inset = "auto";
-		fsWindow.style.right = "auto";
-		fsWindow.style.bottom = "auto";
-		fsWindow.style.willChange = "left, top, width, height, opacity";
+		fsWindow.style.transformOrigin = "0 0";
+		fsWindow.style.willChange = "transform";
+		fsWindow.style.transform = invertedTransform;
+
+		// Start interior hidden and fade in cleanly via CSS transition (opacity 160ms ease) as the frame settles
 		if (fsBody) {
+			fsBody.style.transition = "none";
 			fsBody.style.opacity = "0";
+			void fsBody.offsetHeight;
+			fsBody.style.transition = "";
+			bodyFadeTimer = window.setTimeout(() => {
+				bodyFadeTimer = null;
+				if (fsBody) fsBody.style.opacity = "1";
+			}, 230);
 		}
 
+		// 4. Play: original 420ms WAAPI outer FLIP glide with solid rio border & background
 		activeBackdropAnim = fsBackdrop.animate(
 			[{ opacity: 0 }, { opacity: 1 }],
 			{
-				duration: 360,
+				duration: 380,
 				easing: "cubic-bezier(0.16, 1, 0.3, 1)",
 				fill: "forwards",
 			},
 		);
 
-		// Fade fullscreen inner body content in (opacity: 0 -> 1) over the second half of the expansion
-		if (fsBody) {
-			activeBodyAnim = fsBody.animate(
-				[
-					{ opacity: 0, offset: 0 },
-					{ opacity: 0, offset: 0.48 },
-					{ opacity: 1, offset: 1 },
-				],
-				{
-					duration: 400,
-					easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-					fill: "forwards",
-				},
-			);
-		}
-
-		// Morph outer rio frame from exact source rect to 100vw x 100vh over 400ms
 		activeModalAnim = fsWindow.animate(
 			[
-				{
-					left: `${startLeft}px`,
-					top: `${startTop}px`,
-					width: `${startW}px`,
-					height: `${startH}px`,
-					opacity: 0.92,
-				},
-				{
-					left: "0px",
-					top: "0px",
-					width: `${targetW}px`,
-					height: `${targetH}px`,
-					opacity: 1,
-				},
+				{ transform: invertedTransform },
+				{ transform: "translate(0px, 0px) scale(1, 1)" },
 			],
 			{
-				duration: 400,
+				duration: 420,
 				easing: "cubic-bezier(0.16, 1, 0.3, 1)",
 				fill: "forwards",
 			},
@@ -283,17 +258,10 @@
 
 		activeModalAnim.onfinish = () => {
 			cancelActiveAnimations();
-			if (srcTile) srcTile.style.opacity = "0";
 			fsBackdrop.style.opacity = "1";
 			if (fsBody) fsBody.style.opacity = "1";
-			fsWindow.style.inset = "";
-			fsWindow.style.left = "";
-			fsWindow.style.top = "";
-			fsWindow.style.right = "";
-			fsWindow.style.bottom = "";
-			fsWindow.style.width = "";
-			fsWindow.style.height = "";
-			fsWindow.style.opacity = "";
+			fsWindow.style.transform = "";
+			fsWindow.style.transformOrigin = "";
 			fsWindow.style.willChange = "";
 			fsAnimating = false;
 		};
@@ -302,7 +270,7 @@
 		flashStatus(`maximized ${paneId}`);
 	}
 
-	// ── Seamless Cross-Fade Window Restore Morph ─────────────────────────
+	// ── Smooth Windows 11-Style WAAPI FLIP Restore Animation ──────────────
 	function restoreWindow() {
 		if (!fsOpen || !fsWindow || !fsBackdrop) return;
 		fsOpen = false;
@@ -316,83 +284,47 @@
 				? document.querySelector<HTMLElement>(`[data-rio-window="${activePaneId}"]`)
 				: null);
 
-		// Re-measure source window's live desktop bounds
-		const srcRect = srcTile ? srcTile.getBoundingClientRect() : null;
-		const currentW = Math.max(1, window.innerWidth);
-		const currentH = Math.max(1, window.innerHeight);
-
-		const targetLeft = srcRect && srcRect.width > 0 ? srcRect.left : currentW * 0.1;
-		const targetTop = srcRect && srcRect.height > 0 ? srcRect.top : currentH * 0.1;
-		const targetW = srcRect && srcRect.width > 0 ? srcRect.width : currentW * 0.8;
-		const targetH = srcRect && srcRect.height > 0 ? srcRect.height : currentH * 0.8;
-
-		fsWindow.style.inset = "auto";
-		fsWindow.style.right = "auto";
-		fsWindow.style.bottom = "auto";
-		fsWindow.style.willChange = "left, top, width, height, opacity";
-
-		// 1. Immediately fade fullscreen inner body content out (opacity: 1 -> 0 over first 140ms)
-		if (fsBody) {
-			activeBodyAnim = fsBody.animate(
-				[{ opacity: 1 }, { opacity: 0 }],
-				{
-					duration: 140,
-					easing: "ease-out",
-					fill: "forwards",
-				},
-			);
-		}
-
-		// 2. Smoothly fade the un-squished regular desktop window underneath back in (opacity: 0 -> 1)
+		// Keep source window hidden until morph lands so there is zero double-render or pop
 		if (srcTile) {
 			srcTile.style.transition = "none";
 			srcTile.style.opacity = "0";
-			activeSourceAnim = srcTile.animate(
-				[
-					{ opacity: 0, offset: 0 },
-					{ opacity: 0, offset: 0.3 },
-					{ opacity: 1, offset: 1 },
-				],
-				{
-					duration: 380,
-					easing: "cubic-bezier(0.2, 0.9, 0.2, 1)",
-					fill: "forwards",
-				},
-			);
 		}
 
+		// 1. Re-measure source window's live desktop bounds
+		const srcRect = srcTile ? srcTile.getBoundingClientRect() : null;
+		const currentW = Math.max(1, fsWindow.offsetWidth || window.innerWidth);
+		const currentH = Math.max(1, fsWindow.offsetHeight || window.innerHeight);
+
+		const targetLeft = srcRect && srcRect.width > 0 ? srcRect.left : currentW * 0.1;
+		const targetTop = srcRect && srcRect.height > 0 ? srcRect.top : currentH * 0.1;
+		const targetScaleX =
+			srcRect && srcRect.width > 0 ? srcRect.width / currentW : 0.8;
+		const targetScaleY =
+			srcRect && srcRect.height > 0 ? srcRect.height / currentH : 0.8;
+		const targetTransform = `translate(${targetLeft}px, ${targetTop}px) scale(${targetScaleX}, ${targetScaleY})`;
+
+		fsWindow.style.transformOrigin = "0 0";
+		fsWindow.style.willChange = "transform";
+
+		// Fade outgoing interior content out cleanly (160ms ease) as the outer frame starts shrinking
+		if (fsBody) {
+			fsBody.style.opacity = "0";
+		}
+
+		// 2. Smoothly shrink solid outer rio window frame back into exact desktop tile over 380ms
 		activeBackdropAnim = fsBackdrop.animate(
 			[{ opacity: 1 }, { opacity: 0 }],
 			{
-				duration: 340,
+				duration: 360,
 				easing: "cubic-bezier(0.2, 0.9, 0.2, 1)",
 				fill: "forwards",
 			},
 		);
 
-		// 3. Morph outer rio window frame back to source window's exact bounds over 380ms
 		activeModalAnim = fsWindow.animate(
 			[
-				{
-					left: "0px",
-					top: "0px",
-					width: `${currentW}px`,
-					height: `${currentH}px`,
-					opacity: 1,
-					offset: 0,
-				},
-				{
-					opacity: 0.88,
-					offset: 0.7,
-				},
-				{
-					left: `${targetLeft}px`,
-					top: `${targetTop}px`,
-					width: `${targetW}px`,
-					height: `${targetH}px`,
-					opacity: 0,
-					offset: 1,
-				},
+				{ transform: "translate(0px, 0px) scale(1, 1)" },
+				{ transform: targetTransform },
 			],
 			{
 				duration: 380,
@@ -401,21 +333,21 @@
 			},
 		);
 
+		// 3. Only hide modal and restore source window opacity inside onfinish
 		activeModalAnim.onfinish = () => {
 			cancelActiveAnimations();
 			fsWindow.hidden = true;
 			fsBackdrop.hidden = true;
-			fsWindow.style.inset = "";
-			fsWindow.style.left = "";
-			fsWindow.style.top = "";
-			fsWindow.style.right = "";
-			fsWindow.style.bottom = "";
-			fsWindow.style.width = "";
-			fsWindow.style.height = "";
-			fsWindow.style.opacity = "";
+			fsWindow.style.transform = "";
+			fsWindow.style.transformOrigin = "";
 			fsWindow.style.willChange = "";
 			fsBackdrop.style.opacity = "0";
-			if (fsBody) fsBody.style.opacity = "";
+			if (fsBody) {
+				fsBody.style.transition = "none";
+				fsBody.style.opacity = "";
+				void fsBody.offsetHeight;
+				fsBody.style.transition = "";
+			}
 
 			if (srcTile) {
 				srcTile.style.opacity = "";
