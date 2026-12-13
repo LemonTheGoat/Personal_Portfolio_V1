@@ -187,7 +187,7 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 	</header>
 
 	<!-- Fullscreen Workspace with Static Cartesian Coordinate Drafting Grid -->
-	<div class="relative flex-1 min-h-0 overflow-hidden bg-[#0D0C14]">
+	<div id="rio-fs-workspace" class="relative flex-1 min-h-0 overflow-hidden bg-[#0D0C14]">
 		<div
 			id="rio-fs-grid-backdrop"
 			aria-hidden="true"
@@ -211,8 +211,16 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 			))}
 		</div>
 
-		<!-- Scrollable Fullscreen Viewport Body: full-height flex wrapper, content centered -->
-		<div id="rio-fs-body" class="relative z-10 h-full w-full flex items-center justify-center overflow-y-auto p-6 sm:p-10">
+		<!-- Layer A: Small Desktop Window Snapshot Overlay for Simultaneous Cross-Dissolve -->
+		<div
+			id="rio-fs-snapshot"
+			hidden
+			aria-hidden="true"
+			class="absolute inset-0 z-20 pointer-events-none overflow-hidden bg-[#0D0C14]"
+		></div>
+
+		<!-- Layer B: Scrollable Fullscreen Viewport Body -->
+		<div id="rio-fs-body" class="absolute inset-0 z-10 flex items-center justify-center overflow-y-auto p-6 sm:p-10">
 		<!-- ═══════════════════════════════════════════════════════════════
 		     1. PORTRAIT PANE -> Personal fastfetch Developer Card (proportionally scaled)
 		     ═══════════════════════════════════════════════════════════════ -->
@@ -894,10 +902,6 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 </div>
 
 <style is:global>
-	#rio-fs-body {
-		transition: opacity 160ms ease;
-	}
-
 	#rio-fs-grid-backdrop {
 		background-color: #0d0c14;
 		background-image:

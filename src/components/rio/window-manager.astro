@@ -45,6 +45,8 @@
 	const fsWindow = document.getElementById("rio-fs-window");
 	const fsHeader = document.getElementById("rio-fs-header");
 	const fsPath = document.getElementById("rio-fs-path");
+	const fsWorkspace = document.getElementById("rio-fs-workspace");
+	const fsSnapshot = document.getElementById("rio-fs-snapshot");
 	const fsBody = document.getElementById("rio-fs-body");
 	const fsPanes = Array.from(document.querySelectorAll<HTMLElement>("[data-fs-pane]"));
 	const fsSwitchBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-fs-switch]"));
@@ -70,13 +72,9 @@
 	let activeModalAnim: Animation | null = null;
 	let activeBackdropAnim: Animation | null = null;
 	let activeBodyAnim: Animation | null = null;
-	let bodyFadeTimer: number | null = null;
+	let activeSnapshotAnim: Animation | null = null;
 
 	function cancelActiveAnimations() {
-		if (bodyFadeTimer !== null) {
-			window.clearTimeout(bodyFadeTimer);
-			bodyFadeTimer = null;
-		}
 		if (activeModalAnim) {
 			activeModalAnim.onfinish = null;
 			activeModalAnim.cancel();
@@ -92,6 +90,49 @@
 			activeBodyAnim.cancel();
 			activeBodyAnim = null;
 		}
+		if (activeSnapshotAnim) {
+			activeSnapshotAnim.onfinish = null;
+			activeSnapshotAnim.cancel();
+			activeSnapshotAnim = null;
+		}
+	}
+
+	function clearSnapshotLayer() {
+		if (!fsSnapshot) return;
+		fsSnapshot.hidden = true;
+		fsSnapshot.style.opacity = "";
+		fsSnapshot.innerHTML = "";
+	}
+
+	function mountSnapshotLayer(srcTile: HTMLElement | null): boolean {
+		if (!fsSnapshot || !fsWorkspace || !srcTile) return false;
+		const srcBody = srcTile.querySelector<HTMLElement>(":scope > div:last-child");
+		if (!srcBody) return false;
+
+		const bodyW = Math.max(1, srcBody.offsetWidth);
+		const bodyH = Math.max(1, srcBody.offsetHeight);
+		const wsW = Math.max(1, fsWorkspace.clientWidth || window.innerWidth);
+		const wsH = Math.max(1, fsWorkspace.clientHeight || window.innerHeight);
+
+		const clone = srcBody.cloneNode(true) as HTMLElement;
+		clone.removeAttribute("id");
+		clone.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+
+		clone.style.width = `${bodyW}px`;
+		clone.style.height = `${bodyH}px`;
+		clone.style.minHeight = `${bodyH}px`;
+		clone.style.maxWidth = "none";
+		clone.style.margin = "0";
+		clone.style.boxSizing = "border-box";
+		clone.style.overflow = "hidden";
+		clone.style.backgroundColor = "#0D0C14";
+		clone.style.transformOrigin = "0 0";
+		clone.style.transform = `scale(${wsW / bodyW}, ${wsH / bodyH})`;
+
+		fsSnapshot.innerHTML = "";
+		fsSnapshot.appendChild(clone);
+		fsSnapshot.hidden = false;
+		return true;
 	}
 
 	function flashStatus(msg: string) {
@@ -154,7 +195,7 @@
 		}
 	}
 
-	// ── Smooth Windows 11-Style WAAPI FLIP Maximize Animation ─────────────
+	// ── Smooth Windows 11-Style WAAPI FLIP Maximize + Dual-Layer Cross-Dissolve ──
 	function maximizeWindow(paneId: string, explicitSource?: HTMLElement | null) {
 		if (!fsWindow || !fsBackdrop || !EXPANDABLE_IDS.has(paneId)) return;
 
@@ -166,6 +207,7 @@
 
 		// If already open in fullscreen, crossfade cleanly between tabs
 		if (fsOpen && !fsWindow.hidden) {
+			clearSnapshotLayer();
 			if (activeSourceTile && activeSourceTile !== srcTile) {
 				activeSourceTile.style.opacity = "";
 			}
@@ -176,6 +218,7 @@
 			activeSourceTile = srcTile;
 			setActiveFsContent(paneId);
 			if (fsBody) {
+				fsBody.style.opacity = "1";
 				activeBodyAnim = fsBody.animate(
 					[{ opacity: 0.35 }, { opacity: 1 }],
 					{ duration: 220, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
@@ -206,6 +249,15 @@
 		fsWindow.hidden = false;
 		document.body.style.overflow = "hidden";
 
+		// Mount Layer A (cloned small window interior) on top of Layer B (fullscreen interior)
+		const hasSnapshot = mountSnapshotLayer(srcTile);
+		if (hasSnapshot && fsSnapshot) {
+			fsSnapshot.style.opacity = "1";
+		}
+		if (fsBody) {
+			fsBody.style.opacity = hasSnapshot ? "0" : "1";
+		}
+
 		const targetW = Math.max(1, fsWindow.offsetWidth || window.innerWidth);
 		const targetH = Math.max(1, fsWindow.offsetHeight || window.innerHeight);
 
@@ -222,16 +274,24 @@
 		fsWindow.style.willChange = "transform";
 		fsWindow.style.transform = invertedTransform;
 
-		// Start interior hidden and fade in cleanly via CSS transition (opacity 160ms ease) as the frame settles
+		const crossDissolveTiming: KeyframeAnimationOptions = {
+			duration: 360,
+			easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+			fill: "forwards",
+		};
+
+		// Simultaneous dual-layer cross-dissolve at t = 0: Layer A (1 -> 0) & Layer B (0 -> 1)
+		if (hasSnapshot && fsSnapshot) {
+			activeSnapshotAnim = fsSnapshot.animate(
+				[{ opacity: 1 }, { opacity: 0 }],
+				crossDissolveTiming,
+			);
+		}
 		if (fsBody) {
-			fsBody.style.transition = "none";
-			fsBody.style.opacity = "0";
-			void fsBody.offsetHeight;
-			fsBody.style.transition = "";
-			bodyFadeTimer = window.setTimeout(() => {
-				bodyFadeTimer = null;
-				if (fsBody) fsBody.style.opacity = "1";
-			}, 230);
+			activeBodyAnim = fsBody.animate(
+				[{ opacity: hasSnapshot ? 0 : 1 }, { opacity: 1 }],
+				crossDissolveTiming,
+			);
 		}
 
 		// 4. Play: original 420ms WAAPI outer FLIP glide with solid rio border & background
@@ -258,6 +318,7 @@
 
 		activeModalAnim.onfinish = () => {
 			cancelActiveAnimations();
+			clearSnapshotLayer();
 			fsBackdrop.style.opacity = "1";
 			if (fsBody) fsBody.style.opacity = "1";
 			fsWindow.style.transform = "";
@@ -270,7 +331,7 @@
 		flashStatus(`maximized ${paneId}`);
 	}
 
-	// ── Smooth Windows 11-Style WAAPI FLIP Restore Animation ──────────────
+	// ── Smooth Windows 11-Style WAAPI FLIP Restore + Dual-Layer Cross-Dissolve ──
 	function restoreWindow() {
 		if (!fsOpen || !fsWindow || !fsBackdrop) return;
 		fsOpen = false;
@@ -290,6 +351,15 @@
 			srcTile.style.opacity = "0";
 		}
 
+		// Mount Layer A (cloned small window interior) at opacity 0 before shrinking
+		const hasSnapshot = mountSnapshotLayer(srcTile);
+		if (hasSnapshot && fsSnapshot) {
+			fsSnapshot.style.opacity = "0";
+		}
+		if (fsBody) {
+			fsBody.style.opacity = "1";
+		}
+
 		// 1. Re-measure source window's live desktop bounds
 		const srcRect = srcTile ? srcTile.getBoundingClientRect() : null;
 		const currentW = Math.max(1, fsWindow.offsetWidth || window.innerWidth);
@@ -306,9 +376,24 @@
 		fsWindow.style.transformOrigin = "0 0";
 		fsWindow.style.willChange = "transform";
 
-		// Fade outgoing interior content out cleanly (160ms ease) as the outer frame starts shrinking
+		const crossDissolveTiming: KeyframeAnimationOptions = {
+			duration: 360,
+			easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+			fill: "forwards",
+		};
+
+		// Simultaneous dual-layer cross-dissolve at t = 0: Layer B (1 -> 0) & Layer A (0 -> 1)
 		if (fsBody) {
-			fsBody.style.opacity = "0";
+			activeBodyAnim = fsBody.animate(
+				[{ opacity: 1 }, { opacity: 0 }],
+				crossDissolveTiming,
+			);
+		}
+		if (hasSnapshot && fsSnapshot) {
+			activeSnapshotAnim = fsSnapshot.animate(
+				[{ opacity: 0 }, { opacity: 1 }],
+				crossDissolveTiming,
+			);
 		}
 
 		// 2. Smoothly shrink solid outer rio window frame back into exact desktop tile over 380ms
@@ -333,20 +418,18 @@
 			},
 		);
 
-		// 3. Only hide modal and restore source window opacity inside onfinish
+		// 3. Once settled on the desktop pane, reveal the real desktop window and remove overlay
 		activeModalAnim.onfinish = () => {
 			cancelActiveAnimations();
 			fsWindow.hidden = true;
 			fsBackdrop.hidden = true;
+			clearSnapshotLayer();
 			fsWindow.style.transform = "";
 			fsWindow.style.transformOrigin = "";
 			fsWindow.style.willChange = "";
 			fsBackdrop.style.opacity = "0";
 			if (fsBody) {
-				fsBody.style.transition = "none";
 				fsBody.style.opacity = "";
-				void fsBody.offsetHeight;
-				fsBody.style.transition = "";
 			}
 
 			if (srcTile) {
