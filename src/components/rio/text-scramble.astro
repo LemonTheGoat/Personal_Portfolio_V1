@@ -132,6 +132,7 @@
 	}
 
 	function scheduleScramble(el: HTMLElement, duration: number, delayMs: number) {
+		if (el.closest(".rio-title-path, #rio-fs-path, #rio-fs-header")) return;
 		const original = cacheOriginal(el);
 		if (!original.trim()) return;
 		const now = performance.now();
@@ -153,13 +154,11 @@
 		});
 	}
 
-	// Bind snappy 550ms hover re-scramble on links, project titles, and window tags
+	// Bind snappy 550ms hover re-scramble on links and project titles (titlebars stay static)
 	function bindHoverTriggers() {
 		const hoverSelectors = [
 			'nav[aria-label="Portfolio sections"] a',
 			'nav[aria-label="Portfolio sections"] button',
-			".rio-window .rio-title-path",
-			".rio-window [data-acme-action]",
 			"#projects button[data-tree-item]",
 			"#projects a",
 			"#contact a",

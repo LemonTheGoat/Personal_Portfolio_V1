@@ -32,11 +32,15 @@
 	--text-3xs: 0.5rem;
 }
 
-/* Strictly 0px geometry everywhere; zero drop shadows except KWin active fullscreen glow */
-*,
-*::before,
-*::after {
+/* Strictly 0px geometry everywhere (except circular vinyl player elements); zero drop shadows except KWin active fullscreen glow */
+*:not(.vinyl-round),
+*:not(.vinyl-round)::before,
+*:not(.vinyl-round)::after {
 	border-radius: 0 !important;
+}
+
+.vinyl-round {
+	border-radius: 9999px !important;
 }
 
 *:not(.rio-kwin-glow),

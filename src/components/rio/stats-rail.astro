@@ -47,17 +47,16 @@ const metrics: Metric[] = [
 	data-rio-window="stats"
 	data-focused="false"
 	aria-label="Plan 9 stats system telemetry"
-	data-rail-align="uses"
-	class="rio-window hidden lg:flex flex-col w-[148px] shrink-0 self-start select-none z-30 overflow-hidden"
+	class="rio-window hidden lg:flex flex-col w-[148px] h-auto shrink-0 self-start select-none z-30"
 >
 	<!-- Dual column Plan 9 stats header matching plan9rice.png -->
-	<div class="grid grid-cols-2 border-b-2 border-border bg-[var(--color-acme-bar)] text-[10px] font-bold tracking-tight text-fg">
+	<div class="shrink-0 grid grid-cols-2 border-b-2 border-border bg-[var(--color-acme-bar)] text-[10px] font-bold tracking-tight text-fg">
 		<div class="px-1.5 py-1 border-r border-border truncate">gentoo</div>
 		<div class="px-1.5 py-1 text-accent truncate">rio9</div>
 	</div>
 
 	<!-- Stacked telemetry sparkline cells -->
-	<div class="flex-1 flex flex-col divide-y divide-border min-h-0">
+	<div class="flex flex-col divide-y divide-border">
 		{metrics.map((m) => (
 			<div class="flex h-[120px] shrink-0 relative bg-panel">
 				{/* Vertical stacked letter gutter (Plan 9 stats signature) */}
@@ -91,7 +90,7 @@ const metrics: Metric[] = [
 	</div>
 
 	<!-- Bottom telemetry tick status -->
-	<div class="border-t-2 border-border bg-[var(--color-acme-bar)] px-1.5 py-1 flex items-center justify-between text-[9px] text-dim">
+	<div class="shrink-0 border-t-2 border-border bg-[var(--color-acme-bar)] px-1.5 py-1 flex items-center justify-between text-[9px] text-dim">
 		<span>stats -lmisce</span>
 		<span class="text-accent">1Hz</span>
 	</div>
@@ -303,27 +302,6 @@ const metrics: Metric[] = [
 		window.addEventListener("resize", () => {
 			for (const s of states) drawSeries(s);
 		});
-
-		// Stretch the rail from the top of the page down to the bottom of the
-		// window it is aligned to (uses.conf, flush with ncmpcpp), above cava.
-		const railEl: HTMLElement = rail;
-		const alignTarget = document.getElementById(railEl.dataset.railAlign || "");
-		function alignRailHeight() {
-			if (!alignTarget || railEl.offsetParent === null) {
-				railEl.style.height = "";
-				return;
-			}
-			const bottom = alignTarget.getBoundingClientRect().bottom;
-			const top = railEl.getBoundingClientRect().top;
-			railEl.style.height = `${Math.max(0, bottom - top)}px`;
-		}
-		if (alignTarget) {
-			alignRailHeight();
-			window.addEventListener("resize", alignRailHeight);
-			const observer = new ResizeObserver(alignRailHeight);
-			observer.observe(alignTarget);
-			observer.observe(document.body);
-		}
 
 		if (!reducedMotion) {
 			setInterval(() => {

@@ -7,6 +7,7 @@ import path from "node:path";
 interface Track {
 	title: string;
 	src: string;
+	cover: string | null;
 }
 
 interface Props {
@@ -18,8 +19,20 @@ const { zIndex = 24 } = Astro.props;
 const MUSIC_DIR = path.join(process.cwd(), "public", "music");
 const FEATURED_TITLE = "xtal";
 
+const COVER_MAP: [string, string][] = [
+	["xtal", "/music/covers/xtal-album-cover.png"],
+	["lilacs", "/music/covers/lilacs-album-cover.png"],
+	["fantastic", "/music/covers/fantastic_life-album-cover.png"],
+	["oxmy", "/music/covers/oxmy-album-cover.png"],
+];
+
 const titleOf = (file: string) => file.replace(/\.mp3$/i, "");
 const isFeatured = (file: string) => titleOf(file).trim().toLowerCase().includes(FEATURED_TITLE);
+const coverOf = (file: string): string | null => {
+	const lower = titleOf(file).toLowerCase();
+	const match = COVER_MAP.find(([keyword]) => lower.includes(keyword));
+	return match ? match[1] : null;
+};
 
 const files = fs.existsSync(MUSIC_DIR)
 	? fs.readdirSync(MUSIC_DIR).filter((file) => file.toLowerCase().endsWith(".mp3"))
@@ -30,7 +43,11 @@ const playlist: Track[] = [...files]
 		const rank = Number(!isFeatured(a)) - Number(!isFeatured(b));
 		return rank !== 0 ? rank : titleOf(a).localeCompare(titleOf(b), "en", { sensitivity: "base" });
 	})
-	.map((file) => ({ title: titleOf(file), src: `/music/${encodeURIComponent(file)}` }));
+	.map((file) => ({
+		title: titleOf(file),
+		src: `/music/${encodeURIComponent(file)}`,
+		cover: coverOf(file),
+	}));
 
 const BTN =
 	"cursor-pointer border border-[#54487A] bg-[#0D0C14] px-2 py-1 text-[#9B87F5] hover:border-[#9B87F5] hover:text-[#EAE8F5] transition-colors";
@@ -104,67 +121,105 @@ const BTN =
 		>
 			<div class="rio-scroll-thumb w-full h-14 bg-border transition-colors" />
 		</div>
-		<div class="flex-1 min-w-0 flex flex-col gap-3 bg-[#151320] p-3 sm:p-4 text-xs sm:text-[13px] leading-snug text-[#EAE8F5]">
-		<div class="flex flex-wrap items-baseline justify-between gap-2 text-[#8882A6]">
-			<span class="min-w-0 truncate">
-				ncmpcpp :: <span data-np-title class="font-bold text-[#EAE8F5]">{playlist[0]?.title ?? "no tracks"}</span>
-			</span>
-			<span data-np-count class="shrink-0 tabular-nums">[{playlist.length ? 1 : 0}/{playlist.length}]</span>
-		</div>
+		<div class="flex-1 min-w-0 flex flex-col sm:flex-row items-center sm:items-stretch gap-3.5 bg-[#151320] p-3 sm:p-4 text-xs sm:text-[13px] leading-snug text-[#EAE8F5]">
+			<!-- Left: 116px Spinning Obsidian Vinyl Disc -->
+			<div class="shrink-0 flex items-center justify-center self-center">
+				<div
+					data-vinyl-disc
+					data-playing="false"
+					class="ncmpcpp-vinyl vinyl-round relative w-[116px] h-[116px] flex items-center justify-center border border-[#54487A] select-none overflow-hidden"
+				>
+					<div
+						data-vinyl-label
+						class="ncmpcpp-vinyl-fallback vinyl-round relative w-[60px] h-[60px] border-2 border-[#6E56AF] overflow-hidden flex items-center justify-center"
+					>
+						<img
+							data-vinyl-cover
+							src={playlist[0]?.cover ?? ""}
+							alt={playlist[0] ? `${playlist[0].title} album cover` : "Album cover"}
+							hidden={!playlist[0]?.cover}
+							class="vinyl-round w-full h-full object-cover block"
+						/>
+						<span
+							data-vinyl-fallback-glyph
+							hidden={Boolean(playlist[0]?.cover)}
+							class="text-[11px] font-bold text-[#9B87F5]/80 select-none"
+							aria-hidden="true"
+						>
+							♪
+						</span>
+					</div>
+					<!-- Center spindle hole -->
+					<span
+						class="vinyl-round pointer-events-none absolute w-[10px] h-[10px] bg-[#0D0C14] border border-[#54487A]"
+						aria-hidden="true"
+					></span>
+				</div>
+			</div>
 
-		<ol aria-label="Playlist" class="border border-[#2A2640] bg-[#0D0C14]">
-			{playlist.map((track, i) => (
-				<li class="border-b border-[#2A2640] last:border-b-0">
+			<!-- Right: Track header, playlist, transport controls, and vol/seek bars -->
+			<div class="flex-1 min-w-0 w-full flex flex-col gap-3">
+				<div class="flex flex-wrap items-baseline justify-between gap-2 text-[#8882A6]">
+					<span class="min-w-0 truncate">
+						ncmpcpp :: <span data-np-title class="font-bold text-[#EAE8F5]">{playlist[0]?.title ?? "no tracks"}</span>
+					</span>
+					<span data-np-count class="shrink-0 tabular-nums">[{playlist.length ? 1 : 0}/{playlist.length}]</span>
+				</div>
+
+				<ol aria-label="Playlist" class="border border-[#2A2640] bg-[#0D0C14]">
+					{playlist.map((track, i) => (
+						<li class="border-b border-[#2A2640] last:border-b-0">
+							<button
+								type="button"
+								data-track-row
+								data-track-index={i}
+								class="w-full flex items-center gap-2 px-2.5 py-1.5 text-left cursor-pointer text-[#8882A6] hover:text-[#EAE8F5] hover:bg-[#241E38] transition-colors"
+							>
+								<span data-track-marker class="w-3 shrink-0 font-bold text-[#9B87F5]" aria-hidden="true">{i === 0 ? "▶" : ""}</span>
+								<span class="shrink-0 tabular-nums">{String(i + 1).padStart(2, "0")}.</span>
+								<span data-track-title class="min-w-0 truncate">{track.title}</span>
+							</button>
+						</li>
+					))}
+					{playlist.length === 0 && (
+						<li class="px-2.5 py-1.5 text-[#8882A6]">no .mp3 files in /public/music</li>
+					)}
+				</ol>
+
+				<div class="flex flex-wrap items-center gap-2">
+					<button type="button" data-transport="prev" class={BTN} aria-label="Previous track">{"[ |< ]"}</button>
+					<button type="button" data-transport="play" aria-pressed="false" class={BTN} aria-label="Play or pause">{"[ ▶ / || ]"}</button>
+					<button type="button" data-transport="next" class={BTN} aria-label="Next track">{"[ >| ]"}</button>
+					<button type="button" data-transport="repeat" aria-pressed="true" class={BTN} aria-label="Toggle repeat playlist">{"[ ↻ ]"}</button>
+					<button type="button" data-audio-mute class={`${BTN} ml-auto`} aria-pressed="false">[ 🔊 mute ]</button>
+				</div>
+
+				<div class="flex items-center gap-2">
+					<span class="shrink-0 text-[#8882A6]">vol</span>
 					<button
 						type="button"
-						data-track-row
-						data-track-index={i}
-						class="w-full flex items-center gap-2 px-2.5 py-1.5 text-left cursor-pointer text-[#8882A6] hover:text-[#EAE8F5] hover:bg-[#241E38] transition-colors"
+						data-volume-bar
+						aria-label="Set volume"
+						class="relative flex-1 h-3.5 bg-[#0D0C14] border border-[#2A2640] cursor-pointer"
 					>
-						<span data-track-marker class="w-3 shrink-0 font-bold text-[#9B87F5]" aria-hidden="true">{i === 0 ? "▶" : ""}</span>
-						<span class="shrink-0 tabular-nums">{String(i + 1).padStart(2, "0")}.</span>
-						<span data-track-title class="min-w-0 truncate">{track.title}</span>
+						<span data-volume-fill class="absolute inset-y-0 left-0 bg-[#6E56AF]" style="width: 80%;"></span>
 					</button>
-				</li>
-			))}
-			{playlist.length === 0 && (
-				<li class="px-2.5 py-1.5 text-[#8882A6]">no .mp3 files in /public/music</li>
-			)}
-		</ol>
+					<span data-volume-label class="w-14 shrink-0 text-right tabular-nums">80%</span>
+				</div>
 
-		<div class="flex flex-wrap items-center gap-2">
-			<button type="button" data-transport="prev" class={BTN} aria-label="Previous track">{"[ |< ]"}</button>
-			<button type="button" data-transport="play" aria-pressed="false" class={BTN} aria-label="Play or pause">{"[ ▶ / || ]"}</button>
-			<button type="button" data-transport="next" class={BTN} aria-label="Next track">{"[ >| ]"}</button>
-			<button type="button" data-transport="repeat" aria-pressed="true" class={BTN} aria-label="Toggle repeat playlist">{"[ ↻ ]"}</button>
-			<button type="button" data-audio-mute class={`${BTN} ml-auto`} aria-pressed="false">[ 🔊 mute ]</button>
-		</div>
-
-		<div class="flex items-center gap-2">
-			<span class="shrink-0 text-[#8882A6]">vol</span>
-			<button
-				type="button"
-				data-volume-bar
-				aria-label="Set volume"
-				class="relative flex-1 h-3.5 bg-[#0D0C14] border border-[#2A2640] cursor-pointer"
-			>
-				<span data-volume-fill class="absolute inset-y-0 left-0 bg-[#6E56AF]" style="width: 80%;"></span>
-			</button>
-			<span data-volume-label class="w-14 shrink-0 text-right tabular-nums">80%</span>
-		</div>
-
-		<div class="flex items-center gap-2">
-			<span class="shrink-0 text-[#8882A6]">seek</span>
-			<button
-				type="button"
-				data-progress-bar
-				aria-label="Seek within track"
-				class="relative flex-1 h-3.5 bg-[#0D0C14] border border-[#2A2640] cursor-pointer"
-			>
-				<span data-progress-fill class="absolute inset-y-0 left-0 bg-[#9B87F5]" style="width: 0%;"></span>
-			</button>
-			<span data-time class="shrink-0 tabular-nums text-[#EAE8F5]">00:00 / 00:00</span>
-		</div>
+				<div class="flex items-center gap-2">
+					<span class="shrink-0 text-[#8882A6]">seek</span>
+					<button
+						type="button"
+						data-progress-bar
+						aria-label="Seek within track"
+						class="relative flex-1 h-3.5 bg-[#0D0C14] border border-[#2A2640] cursor-pointer"
+					>
+						<span data-progress-fill class="absolute inset-y-0 left-0 bg-[#9B87F5]" style="width: 0%;"></span>
+					</button>
+					<span data-time class="shrink-0 tabular-nums text-[#EAE8F5]">00:00 / 00:00</span>
+				</div>
+			</div>
 		</div>
 	</div>
 
@@ -185,6 +240,34 @@ const BTN =
 		height: 100vh !important;
 		transform: none;
 	}
+
+	@keyframes spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	.ncmpcpp-vinyl {
+		background:
+			repeating-radial-gradient(
+				circle at center,
+				#0d0c14 0px,
+				#0d0c14 2px,
+				#151320 2.5px,
+				#1d1930 3px,
+				#0d0c14 4px
+			);
+		animation: spin 8s linear infinite;
+		animation-play-state: paused;
+	}
+
+	.ncmpcpp-vinyl[data-playing="true"] {
+		animation-play-state: running;
+	}
+
+	.ncmpcpp-vinyl-fallback {
+		background: radial-gradient(circle at center, #241e38 0%, #151320 68%, #0d0c14 100%);
+	}
 </style>
 
 <script>
@@ -202,6 +285,7 @@ const BTN =
 	interface Track {
 		title: string;
 		src: string;
+		cover: string | null;
 	}
 
 	const root = document.getElementById("ncmpcpp") as HTMLElement;
@@ -214,6 +298,9 @@ const BTN =
 		const titleEl = root.querySelector<HTMLElement>("[data-np-title]");
 		const countEl = root.querySelector<HTMLElement>("[data-np-count]");
 		const stateEl = root.querySelector<HTMLElement>("[data-ncmpcpp-state]");
+		const vinylDisc = root.querySelector<HTMLElement>("[data-vinyl-disc]");
+		const vinylCover = root.querySelector<HTMLImageElement>("[data-vinyl-cover]");
+		const vinylFallback = root.querySelector<HTMLElement>("[data-vinyl-fallback-glyph]");
 		const timeEl = root.querySelector<HTMLElement>("[data-time]");
 		const progressBar = root.querySelector<HTMLButtonElement>("[data-progress-bar]");
 		const progressFill = root.querySelector<HTMLElement>("[data-progress-fill]");
@@ -249,17 +336,37 @@ const BTN =
 		}
 
 		function renderHeader() {
-			if (titleEl) titleEl.textContent = tracks[index]?.title ?? "no tracks";
+			const track = tracks[index];
+			if (titleEl) titleEl.textContent = track?.title ?? "no tracks";
 			if (countEl) countEl.textContent = `[${count ? index + 1 : 0}/${count}]`;
+			if (vinylCover) {
+				if (track?.cover) {
+					vinylCover.src = track.cover;
+					vinylCover.alt = `${track.title} album cover`;
+					vinylCover.hidden = false;
+					if (vinylFallback) vinylFallback.hidden = true;
+				} else {
+					vinylCover.removeAttribute("src");
+					vinylCover.hidden = true;
+					if (vinylFallback) vinylFallback.hidden = false;
+				}
+			}
 		}
 
 		function renderState() {
+			const playing = !audio.paused;
 			const stopped = audio.paused && audio.currentTime === 0;
 			if (stateEl) {
 				stateEl.textContent = stopped ? "stopped" : audio.paused ? "paused" : "playing";
 			}
-			if (playBtn) playBtn.setAttribute("aria-pressed", String(!audio.paused));
+			if (playBtn) playBtn.setAttribute("aria-pressed", String(playing));
+			if (vinylDisc) vinylDisc.dataset.playing = String(playing);
 		}
+
+		vinylCover?.addEventListener("error", () => {
+			vinylCover.hidden = true;
+			if (vinylFallback) vinylFallback.hidden = false;
+		});
 
 		function renderProgress() {
 			const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
