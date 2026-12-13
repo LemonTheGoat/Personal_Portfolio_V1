@@ -235,13 +235,12 @@ const info: {
 		<!-- ROW 2: 2-Column Overlapping Rio Workspace (zero empty gap under clock) -->
 		<div class="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-0 lg:mt-4 relative">
 			<!-- Left Column: About & Skills + Daily Stack / Hardware -->
-			<div class="flex flex-col gap-4 lg:col-span-6 lg:pr-2">
+			<div class="flex flex-col gap-4 lg:col-span-6 lg:pr-1.5">
 				<RioWindow
 					id="about"
 					path="/usr/dev/about.md"
 					variant="acme"
 					zIndex={20}
-					class="lg:-mt-2"
 					bodyClass="p-4 sm:p-5 lg:pr-6"
 				>
 					<Lazygit />
@@ -260,12 +259,12 @@ const info: {
 			</div>
 
 			<!-- Right Column: Analog Clock + Compact Contact Pane -> Projects Pane -->
-			<div class="flex flex-col gap-4 lg:col-span-6 lg:-ml-3 lg:mt-1">
+			<div class="flex flex-col gap-4 lg:col-span-6 lg:pl-1.5">
 				<!-- Clock + Contact row closes the space cleanly above ranger Projects -->
 				<div class="flex flex-col gap-4 lg:flex-row lg:items-stretch lg:gap-3">
 					<ClockWidget
 						zIndex={34}
-						class="hidden lg:flex w-[134px] shrink-0 lg:-mt-6 self-start"
+						class="hidden lg:flex w-[134px] shrink-0 self-start"
 					/>
 
 					<RioWindow
