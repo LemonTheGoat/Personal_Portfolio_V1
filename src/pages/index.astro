@@ -95,8 +95,8 @@ const info: {
 		Mobile (< lg): Clean single vertical column stack with zero overlap.
 	-->
 	<div id="home" class="flex flex-col gap-4 lg:gap-0">
-		<!-- ROW 1: gfetch Home Terminal Pane + Edge-to-Edge Portrait Viewer (62/38 compact split) -->
-		<div class="flex flex-col gap-4 lg:grid lg:grid-cols-[1.65fr_1fr] lg:items-stretch lg:gap-3 relative">
+		<!-- ROW 1: gfetch Home Terminal Pane + Edge-to-Edge Portrait Viewer (1.88fr / 1fr split) -->
+		<div class="flex flex-col gap-4 lg:grid lg:grid-cols-[1.88fr_1fr] lg:items-stretch lg:gap-3 relative">
 			<RioWindow
 				id="hero"
 				path="term% gfetch"
@@ -221,7 +221,7 @@ const info: {
 					showColBar={false}
 					tagCommands={["Look"]}
 					class="lg:h-full"
-					bodyClass="relative p-0 overflow-hidden bg-[#0B0A12] flex-1 min-h-0"
+					bodyClass="relative p-0 overflow-hidden bg-panel flex-1 min-h-0"
 				>
 					<img
 						id="rio-portrait-img"
@@ -229,7 +229,7 @@ const info: {
 						alt={`${displayName} dithered developer portrait`}
 						width="1024"
 						height="1024"
-						class="portrait-pixel block w-full aspect-square lg:aspect-auto lg:absolute lg:inset-0 lg:w-full lg:h-full object-contain object-center bg-[#0B0A12]"
+						class="portrait-pixel block w-full aspect-square lg:aspect-auto lg:absolute lg:inset-0 lg:w-full lg:h-full object-cover object-top"
 					/>
 				</RioWindow>
 			</div>
