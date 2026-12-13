@@ -4,9 +4,10 @@ import Logo from "./logo.astro";
 
 interface Props {
   class?: string;
+  style?: string;
 }
 
-const { class: className } = Astro.props;
+const { class: className, style } = Astro.props;
 ---
 
 <!-- los 7 logos se renderizan en build; el visible lo decide el data-theme del <html> -->
@@ -15,5 +16,6 @@ const { class: className } = Astro.props;
 			data-distro={distro.slug}
 			logo={distro.logo}
 			class={className}
+			style={style}
 		/>
 	))}

@@ -95,16 +95,15 @@ const info: {
 		Mobile (< lg): Clean single vertical column stack with zero overlap.
 	-->
 	<div id="home" class="flex flex-col gap-4 lg:gap-0">
-		<!-- ROW 1: gfetch Home Terminal Pane + Edge-to-Edge Portrait Viewer -->
-		<div class="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:items-start lg:gap-3 relative">
+		<!-- ROW 1: gfetch Home Terminal Pane + Edge-to-Edge Portrait Viewer (50/50 split) -->
+		<div class="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-3 relative">
 			<RioWindow
 				id="hero"
 				path="term% gfetch"
 				variant="terminal"
 				focused={true}
 				zIndex={25}
-				class="lg:col-span-8"
-				bodyClass="p-3.5 sm:p-5"
+				bodyClass="p-3.5 sm:p-5 flex flex-col justify-between"
 			>
 				<div class="text-xs text-dim mb-3 flex items-center justify-between gap-2 border-b border-border/50 pb-2">
 					<div>
@@ -129,16 +128,19 @@ const info: {
 					</div>
 				</div>
 
-				<div class="flex flex-col sm:flex-row items-start gap-4 sm:gap-5">
+				<div class="flex flex-col sm:flex-row items-start gap-4">
 					<div class="shrink-0 overflow-x-auto max-w-full">
-						<DistroLogo class="gfetch-ascii-logo" />
+						<DistroLogo
+							class="gfetch-ascii-logo !text-[14px] !leading-[1.15]"
+							style="font-size: 14px; line-height: 1.15;"
+						/>
 					</div>
 
-					<div class="min-w-0 flex-1 text-xs sm:text-[13px] leading-snug">
+					<div class="min-w-0 flex-1 text-[11px] leading-[1.35]">
 						<div class="font-bold text-accent">
 							<h1
 								data-hero-scramble={`${site.author}${site.handle_suffix ? `@${site.handle_suffix}` : ""}`}
-								class="inline text-sm sm:text-base font-bold tracking-tight"
+								class="inline text-xs sm:text-[13px] font-bold tracking-tight"
 							>
 								{site.author}
 								{site.handle_suffix && (
@@ -149,18 +151,18 @@ const info: {
 								)}
 							</h1>
 						</div>
-						<div class="text-fg font-medium mt-0.5">
+						<div class="text-fg font-medium mt-0.5 text-[11px] leading-[1.35]">
 							<span data-hero-scramble={displayName}>{displayName}</span>
-							<span class="text-border mx-1.5">·</span>
+							<span class="text-border mx-1">·</span>
 							<span class="text-c2">{site.job_title}</span>
 						</div>
-						<div class="text-border my-2 select-none" aria-hidden="true">
-							------------------------------------
+						<div class="text-border my-1.5 select-none" aria-hidden="true">
+							----------------------------
 						</div>
 
 						{info.map(({ k, v, dim, perDistro }) => (
-							<div class="mb-[2px] flex items-baseline gap-2">
-								<span class="inline-block font-medium text-accent min-w-[60px] shrink-0">
+							<div class="mb-[2px] flex items-baseline gap-1.5">
+								<span class="inline-block font-medium text-accent min-w-[50px] shrink-0">
 									{k}:
 								</span>
 								{perDistro ? (
@@ -177,15 +179,15 @@ const info: {
 							</div>
 						))}
 
-						<div class="mb-[2px] flex items-baseline gap-2">
-							<span class="inline-block font-medium text-accent min-w-[60px] shrink-0">
+						<div class="mb-[2px] flex items-baseline gap-1.5">
+							<span class="inline-block font-medium text-accent min-w-[50px] shrink-0">
 								uptime:
 							</span>
 							<span data-uptime class="text-dim">—</span>
 						</div>
 
 						<!-- Gentoo color palette swatches -->
-						<div class="mt-3 flex items-center gap-1" aria-label="Gentoo rio color palette">
+						<div class="mt-2.5 flex items-center gap-1" aria-label="Gentoo rio color palette">
 							<span class="w-4 h-3 bg-[#0D0C14] border border-border" title="#0D0C14" />
 							<span class="w-4 h-3 bg-[#151320] border border-border" title="#151320" />
 							<span class="w-4 h-3 bg-[#54487A]" title="#54487A" />
@@ -197,20 +199,22 @@ const info: {
 					</div>
 				</div>
 
-				<div class="mt-4 pt-2 border-t border-border/40 text-xs text-dim">
-					<span class="text-accent font-bold">liamneosalcedo@gentoo</span>{" "}
-					<span class="text-dim">%</span>{" "}
-					<span class="text-fg/80">rc-status --runlevel default &amp;&amp; rio</span>
-				</div>
-				<div class="mt-1 text-xs">
-					<span class="text-accent font-bold">liamneosalcedo@gentoo</span>{" "}
-					<span class="text-dim">%</span>{" "}
-					<span class="rio-cursor" aria-hidden="true" />
+				<div>
+					<div class="mt-4 pt-2 border-t border-border/40 text-xs text-dim">
+						<span class="text-accent font-bold">liamneosalcedo@gentoo</span>{" "}
+						<span class="text-dim">%</span>{" "}
+						<span class="text-fg/80">rc-status --runlevel default &amp;&amp; rio</span>
+					</div>
+					<div class="mt-1 text-xs">
+						<span class="text-accent font-bold">liamneosalcedo@gentoo</span>{" "}
+						<span class="text-dim">%</span>{" "}
+						<span class="rio-cursor" aria-hidden="true" />
+					</div>
 				</div>
 			</RioWindow>
 
 			<!-- Edge-to-edge Portrait Viewer Pane (no dark sidebars) -->
-			<div class="lg:col-span-4 relative">
+			<div class="relative">
 				<RioWindow
 					id="portrait"
 					path="/usr/dev/portrait.png"
@@ -329,13 +333,9 @@ const info: {
 	setInterval(update, 1000);
 </script>
 
-<style>
+<style is:global>
 	.gfetch-ascii-logo {
-		line-height: 1.15;
-	}
-
-	.gfetch-ascii-logo > :global(span) {
-		font-size: 13.5px;
-		line-height: 1.15;
+		font-size: 14px !important;
+		line-height: 1.15 !important;
 	}
 </style>
