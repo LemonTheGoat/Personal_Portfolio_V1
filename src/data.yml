@@ -129,10 +129,10 @@ contact:
       date: active
       href: https://github.com/LemonTheGoat
     # Replace placeholder email below with your real mailto: link
-    - from: your.email@example.com
-      label: Email (placeholder)
+    - from: salcedoliamneo@gmail.com
+      label: Email
       date: inbox
-      href: mailto:your.email@example.com
+      href: mailto:salcedoliamneo@gmail.com
     # Replace placeholder social link below with your LinkedIn / social profile URL
     - from: linkedin.com/in/liam-salcedo-351557410
       label: LinkedIn
