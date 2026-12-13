@@ -1,7 +1,8 @@
 ---
 // Slim, full-width Plan 9 rio / cava 60fps HTML5 Canvas spectrum visualizer.
-// Runs a smooth rhythmic synth spectrum by default (zero permission popups),
-// with optional live Web Audio API FFT capture from browser tab / system / mic audio.
+// Reads real FFT data from the shared player graph (mode: internal) while a track plays,
+// falls back to a rhythmic synth spectrum (mode: synth) when paused, and can capture
+// tab audio via getDisplayMedia. There is no microphone path.
 ---
 
 <section
@@ -32,9 +33,11 @@
 			<button
 				id="cava-audio-btn"
 				type="button"
+				aria-pressed="false"
+				title="Toggle between the internal player and captured tab audio"
 				class="cursor-pointer border border-[#54487A] bg-[#0D0C14] px-2 py-0.5 text-[#9B87F5] hover:border-[#9B87F5] hover:text-[#EAE8F5] transition-colors"
 			>
-				[ ♫ listen: tab audio ]
+				[ ♫ source: internal ]
 			</button>
 		</div>
 	</header>
@@ -50,8 +53,18 @@
 </section>
 
 <script>
-	const canvas = document.getElementById("cava-canvas") as HTMLCanvasElement | null;
-	const audioBtn = document.getElementById("cava-audio-btn") as HTMLButtonElement | null;
+	import {
+		getCaptureMode,
+		getLiveAnalyser,
+		getState,
+		startTabCapture,
+		stopTabCapture,
+		subscribe,
+		type AudioState,
+	} from "../../lib/audio";
+
+	const canvas = document.getElementById("cava-canvas") as HTMLCanvasElement;
+	const audioBtn = document.getElementById("cava-audio-btn") as HTMLButtonElement;
 	const modeBadge = document.getElementById("cava-mode-badge");
 	const indicator = document.getElementById("cava-indicator");
 
@@ -63,13 +76,9 @@
 		let levels = new Float32Array(barCount);
 		let peaks = new Float32Array(barCount);
 		let peakVel = new Float32Array(barCount);
-
-		// Live Web Audio state
-		let audioCtx: AudioContext | null = null;
-		let analyser: AnalyserNode | null = null;
-		let mediaStream: MediaStream | null = null;
 		let freqData: Uint8Array<ArrayBuffer> | null = null;
-		let liveMode: "synth" | "tab" | "mic" = "synth";
+		let hint: string | null = null;
+		let captureBusy = false;
 
 		function resizeCanvas() {
 			const rect = canvas.getBoundingClientRect();
@@ -87,113 +96,49 @@
 			}
 		}
 
-		function setModeUI(mode: "synth" | "tab" | "mic", hint?: string) {
-			liveMode = mode;
-			if (mode === "synth") {
-				audioBtn.textContent = "[ ♫ listen: tab audio ]";
-				audioBtn.classList.remove("bg-[#6E56AF]/30", "border-[#9B87F5]", "text-[#EAE8F5]");
-				if (modeBadge) modeBadge.textContent = hint ?? "mode: synth";
-				if (indicator) indicator.style.backgroundColor = "#9B87F5";
-			} else {
-				audioBtn.textContent = "[ ■ stop audio ]";
-				audioBtn.classList.add("bg-[#6E56AF]/30", "border-[#9B87F5]", "text-[#EAE8F5]");
-				if (modeBadge) {
-					modeBadge.textContent =
-						mode === "tab" ? "mode: live tab FFT" : "mode: live mic FFT";
+		function renderSource(state: AudioState) {
+			const tab = state.captureMode === "tab";
+			audioBtn.textContent = tab ? "[ ♫ capture tab audio ]" : "[ ♫ source: internal ]";
+			audioBtn.setAttribute("aria-pressed", String(tab));
+			audioBtn.classList.toggle("bg-[#6E56AF]/30", tab);
+			audioBtn.classList.toggle("border-[#9B87F5]", tab);
+			audioBtn.classList.toggle("text-[#EAE8F5]", tab);
+
+			if (modeBadge) {
+				if (state.live) {
+					modeBadge.textContent = tab ? "mode: tab audio" : "mode: internal";
+				} else {
+					modeBadge.textContent = hint ?? "mode: synth";
 				}
-				if (indicator) indicator.style.backgroundColor = "#4ADE80";
+			}
+			if (indicator) {
+				indicator.style.backgroundColor = state.live ? "#4ADE80" : "#9B87F5";
 			}
 		}
 
-		function disconnectLiveAudio(hint?: string) {
-			if (mediaStream) {
-				mediaStream.getTracks().forEach((t) => t.stop());
-				mediaStream = null;
-			}
-			if (audioCtx) {
-				audioCtx.close().catch(() => {});
-				audioCtx = null;
-			}
-			analyser = null;
-			freqData = null;
-			setModeUI("synth", hint);
-		}
+		audioBtn.addEventListener("click", async () => {
+			if (captureBusy) return;
+			hint = null;
 
-		async function connectLiveAudio() {
-			if (liveMode !== "synth") {
-				disconnectLiveAudio();
+			if (getCaptureMode() === "tab") {
+				stopTabCapture();
 				return;
 			}
 
-			if (!navigator.mediaDevices) {
-				setModeUI("synth", "mode: synth (audio API unavailable)");
-				return;
+			captureBusy = true;
+			const ok = await startTabCapture();
+			captureBusy = false;
+			if (!ok) {
+				hint = "mode: synth (capture cancelled)";
 			}
-
-			let stream: MediaStream | null = null;
-			let sourceMode: "tab" | "mic" = "tab";
-
-			// Primary: capture browser tab / system audio via getDisplayMedia
-			if (typeof navigator.mediaDevices.getDisplayMedia === "function") {
-				try {
-					const displayStream = await navigator.mediaDevices.getDisplayMedia({
-						video: true,
-						audio: true,
-					});
-					// Immediately stop video track; keep only audio
-					displayStream.getVideoTracks().forEach((t) => t.stop());
-					if (displayStream.getAudioTracks().length > 0) {
-						stream = displayStream;
-						sourceMode = "tab";
-					} else {
-						displayStream.getTracks().forEach((t) => t.stop());
-					}
-				} catch {
-					// User cancelled or browser lacks tab audio capture -> try mic fallback
-				}
-			}
-
-			// Fallback: microphone audio via getUserMedia
-			if (!stream && typeof navigator.mediaDevices.getUserMedia === "function") {
-				try {
-					stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-					sourceMode = "mic";
-				} catch {
-					setModeUI("synth", "mode: synth (capture cancelled)");
-					return;
-				}
-			}
-
-			if (!stream || stream.getAudioTracks().length === 0) {
-				setModeUI("synth", "mode: synth (no audio track)");
-				return;
-			}
-
-			try {
-				const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-				audioCtx = new AudioCtx();
-				const source = audioCtx.createMediaStreamSource(stream);
-				analyser = audioCtx.createAnalyser();
-				analyser.fftSize = 256;
-				analyser.smoothingTimeConstant = 0.78;
-				source.connect(analyser);
-
-				mediaStream = stream;
-				freqData = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
-
-				stream.getAudioTracks()[0].addEventListener("ended", () => {
-					disconnectLiveAudio();
-				});
-
-				setModeUI(sourceMode);
-			} catch {
-				disconnectLiveAudio("mode: synth (audio init error)");
-			}
-		}
-
-		audioBtn.addEventListener("click", () => {
-			void connectLiveAudio();
+			renderSource(getState());
 		});
+
+		subscribe((state) => {
+			if (state.live || state.captureMode === "tab") hint = null;
+			renderSource(state);
+		});
+		renderSource(getState());
 
 		function computeSynthTarget(i: number, n: number, t: number): number {
 			const norm = i / Math.max(1, n - 1);
@@ -221,8 +166,12 @@
 
 			const dpr = Math.min(window.devicePixelRatio || 1, 2);
 			const t = now * 0.001;
+			const analyser = getLiveAnalyser();
 
-			if (analyser && freqData && liveMode !== "synth") {
+			if (analyser) {
+				if (!freqData || freqData.length !== analyser.frequencyBinCount) {
+					freqData = new Uint8Array(analyser.frequencyBinCount);
+				}
 				analyser.getByteFrequencyData(freqData);
 				const usableBins = Math.floor(freqData.length * 0.78);
 				for (let i = 0; i < barCount; i++) {

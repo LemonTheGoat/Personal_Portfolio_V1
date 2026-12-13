@@ -720,6 +720,9 @@
 		function executeGrubEntry(idx) {
 			const btn = grubEntries[idx];
 			const action = btn ? btn.dataset.grubAction : "boot";
+			if (action !== "uefi") {
+				window.dispatchEvent(new CustomEvent("portfolio:audio-unlock"));
+			}
 			if (action === "direct") {
 				gateEl.classList.add("hidden");
 				startWelcomeStage();
@@ -1029,6 +1032,7 @@
 		// Immediate escape hatch skip (works in Stage 1, Prompt, Stage 2, and Stage 3 Welcome)
 		function skipAllNow() {
 			if (stage === "done" || stage === "idle") return;
+			window.dispatchEvent(new CustomEvent("portfolio:audio-unlock"));
 			stage = "done";
 			stopTimers();
 			try {
@@ -1050,6 +1054,11 @@
 
 		ttyLayer.addEventListener("click", () => {
 			// Gate interactions are handled directly by GRUB menu items & keyboard
+		});
+
+		overlay.addEventListener("pointerdown", () => {
+			if (stage !== "gate") return;
+			window.dispatchEvent(new CustomEvent("portfolio:audio-unlock"));
 		});
 
 		document.addEventListener(

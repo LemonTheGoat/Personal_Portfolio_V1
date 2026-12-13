@@ -183,57 +183,57 @@ const uses = sections.uses;
 		</div>
 	</header>
 
-	<!-- Scrollable Fullscreen Viewport Body -->
-	<div id="rio-fs-body" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[#151320]">
+	<!-- Scrollable Fullscreen Viewport Body: full-height flex wrapper, content centered -->
+	<div id="rio-fs-body" class="flex-1 min-h-0 flex items-center justify-center overflow-y-auto p-6 sm:p-10 bg-[#151320]">
 		<!-- ═══════════════════════════════════════════════════════════════
 		     1. PORTRAIT PANE -> Personal fastfetch Developer Card
 		     ═══════════════════════════════════════════════════════════════ -->
-		<div data-fs-pane="portrait" hidden class="h-full">
-			<div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+		<div data-fs-pane="portrait" hidden class="w-full my-auto">
+			<div class="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
 				<!-- Left: Clear visible /portrait2.png inside 2px Gentoo-purple frame -->
-				<div class="lg:col-span-5 flex flex-col">
-					<div class="border-2 border-[#9B87F5] bg-[#08070C] overflow-hidden">
+				<div class="lg:col-span-5 flex flex-col items-center lg:items-start justify-center">
+					<div class="w-64 sm:w-80 lg:w-96 aspect-square border-2 border-[#9B87F5] bg-[#08070C] overflow-hidden">
 						<img
 							id="rio-fs-portrait2"
 							src="/portrait2.png"
 							alt={`${displayName} full-color dithered portrait`}
 							width="1024"
 							height="1024"
-							class="portrait-pixel block w-full aspect-square object-cover"
+							class="portrait-pixel block w-full h-full aspect-square object-cover"
 						/>
 					</div>
-					<div class="mt-2 border border-[#54487A] bg-[#0D0C14] px-3 py-1.5 flex items-center justify-between text-[11px] text-dim">
-						<span>page /public/portrait2.png</span>
-						<span class="text-accent">1024×1024 · object-cover</span>
+					<div class="w-64 sm:w-80 lg:w-96 mt-3 border border-[#54487A] bg-[#0D0C14] px-4 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs sm:text-sm text-dim">
+						<span class="whitespace-nowrap">page /public/portrait2.png</span>
+						<span class="text-accent whitespace-nowrap">1024×1024 · object-cover</span>
 					</div>
 				</div>
 
 				<!-- Right: Personal fastfetch Readout about Liam Neo C. Salcedo -->
-				<div class="lg:col-span-7 flex flex-col justify-between border-2 border-[#54487A] bg-[#0D0C14]/75 p-4 sm:p-6">
+				<div class="lg:col-span-7 flex flex-col justify-between border-2 border-[#54487A] bg-[#0D0C14]/75 p-6 sm:p-8">
 					<div>
-						<div class="text-xs text-dim border-b border-[#54487A]/50 pb-2 mb-4 flex items-center justify-between">
+						<div class="text-sm sm:text-base text-dim border-b border-[#54487A]/50 pb-3 mb-5 flex items-center justify-between gap-3">
 							<span>
 								<span class="text-accent font-bold">liamneosalcedo@gentoo</span>{" "}
 								<span class="text-dim">%</span>{" "}
 								<span class="text-fg">fastfetch --config personal.jsonc</span>
 							</span>
-							<span class="text-[11px] text-accent">profile</span>
+							<span class="text-xs sm:text-sm text-accent">profile</span>
 						</div>
 
 						<div class="mb-1">
-							<span class="text-base sm:text-lg font-bold text-accent">
+							<span class="text-base sm:text-xl font-bold text-accent">
 								liamneosalcedo<span class="text-dim">@</span>gentoo
 							</span>
-							<span class="text-dim ml-2 text-xs sm:text-sm">({displayName})</span>
+							<span class="text-dim ml-2 text-sm sm:text-base">({displayName})</span>
 						</div>
-						<div class="text-[#54487A] mb-3 select-none" aria-hidden="true">
+						<div class="text-[#54487A] mb-4 select-none" aria-hidden="true">
 							--------------------------------------------------
 						</div>
 
-						<div class="space-y-1.5 text-xs sm:text-sm">
+						<div class="space-y-2.5 text-sm sm:text-base leading-relaxed">
 							{personalFastfetch.map(({ k, v }) => (
-								<div class="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-3">
-									<span class="font-bold text-accent sm:min-w-[115px] shrink-0">
+								<div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+									<span class="font-bold text-accent sm:min-w-[140px] shrink-0">
 										{k}:
 									</span>
 									<span class="text-fg">{v}</span>
@@ -241,50 +241,50 @@ const uses = sections.uses;
 							))}
 						</div>
 
-						<div class="mt-5 border border-[#54487A] bg-[#151320] p-3 text-xs text-dim leading-relaxed">
+						<div class="mt-6 border border-[#54487A] bg-[#151320] p-4 sm:p-5 text-sm sm:text-base text-dim leading-relaxed">
 							<span class="text-accent font-bold">note:</span> Building fast, keyboard-centric web apps and Linux setups while studying BSIT—combining low-level C/Linux fundamentals with modern full-stack TypeScript frameworks.
 						</div>
 					</div>
 
 					<!-- Gentoo Palette Swatches & Quick Switcher -->
-					<div class="mt-6 pt-4 border-t border-[#54487A]/50 flex flex-wrap items-center justify-between gap-4">
+					<div class="mt-8 pt-6 border-t border-[#54487A]/50 flex flex-wrap items-center justify-between gap-6">
 						<div>
-							<div class="text-[10px] uppercase tracking-wider text-dim mb-1.5">
+							<div class="text-xs uppercase tracking-wider text-dim mb-2">
 								gentoo-rio palette
 							</div>
-							<div class="flex items-center gap-1.5">
+							<div class="flex items-center gap-2">
 								{paletteSwatches.map((s) => (
-									<div class="flex flex-col items-center gap-0.5">
+									<div class="flex flex-col items-center gap-1">
 										<span
-											class="w-6 h-4 border border-[#54487A]"
+											class="w-8 h-5 border border-[#54487A]"
 											style={`background-color: ${s.hex};`}
 											title={`${s.label}: ${s.hex}`}
 										/>
-										<span class="text-[9px] text-dim">{s.label}</span>
+										<span class="text-[10px] sm:text-xs text-dim">{s.label}</span>
 									</div>
 								))}
 							</div>
 						</div>
 
-						<div class="flex flex-wrap gap-2 text-xs">
+						<div class="flex flex-wrap gap-3 text-sm sm:text-base">
 							<button
 								type="button"
 								data-fs-switch="about"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-2.5 py-1 text-accent hover:border-[#9B87F5]"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3 py-1.5 text-accent hover:border-[#9B87F5]"
 							>
 								→ about.md
 							</button>
 							<button
 								type="button"
 								data-fs-switch="projects"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-2.5 py-1 text-accent hover:border-[#9B87F5]"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3 py-1.5 text-accent hover:border-[#9B87F5]"
 							>
 								→ projects/
 							</button>
 							<button
 								type="button"
 								data-fs-switch="contact"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-2.5 py-1 text-accent hover:border-[#9B87F5]"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3 py-1.5 text-accent hover:border-[#9B87F5]"
 							>
 								→ contact
 							</button>
@@ -297,11 +297,11 @@ const uses = sections.uses;
 		<!-- ═══════════════════════════════════════════════════════════════
 		     2. HOME PANE -> Expanded gfetch System, Toolchain & Quick-Commands
 		     ═══════════════════════════════════════════════════════════════ -->
-		<div data-fs-pane="hero" hidden class="h-full">
-			<div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+		<div data-fs-pane="hero" hidden class="w-full my-auto">
+			<div class="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 				<!-- Left: Full System & Compiler Toolchain Specs -->
-				<div class="lg:col-span-7 border-2 border-[#54487A] bg-[#0D0C14]/80 p-4 sm:p-6">
-					<div class="text-xs text-dim border-b border-[#54487A]/50 pb-2 mb-4">
+				<div class="lg:col-span-7 border-2 border-[#54487A] bg-[#0D0C14]/80 p-6 sm:p-8">
+					<div class="text-sm sm:text-base text-dim border-b border-[#54487A]/50 pb-3 mb-6">
 						<span class="text-accent font-bold">liamneosalcedo@gentoo</span>{" "}
 						<span class="text-dim">%</span>{" "}
 						<span class="text-fg">gfetch --verbose &amp;&amp; emerge --info</span>
@@ -312,37 +312,37 @@ const uses = sections.uses;
 							<DistroLogo />
 						</div>
 
-						<div class="flex-1 min-w-0 text-xs sm:text-[13px] space-y-1">
-							<div class="text-base font-bold text-accent">
+						<div class="flex-1 min-w-0 text-sm sm:text-base leading-relaxed space-y-1.5">
+							<div class="text-base sm:text-xl font-bold text-accent">
 								{site.author}<span class="text-dim">@</span>{site.handle_suffix}
 							</div>
 							<div class="text-fg font-medium">
 								{displayName} · <span class="text-c2">{site.job_title}</span>
 							</div>
 							<div class="text-[#54487A] py-1 select-none">--------------------------------------</div>
-							<div><span class="text-accent font-bold inline-block w-24">os:</span> Gentoo Linux (rolling) x86_64</div>
-							<div><span class="text-accent font-bold inline-block w-24">init:</span> OpenRC 0.54 (runlevel: default)</div>
-							<div><span class="text-accent font-bold inline-block w-24">kernel:</span> 6.18.40-cachyos SMP PREEMPT_DYNAMIC</div>
-							<div><span class="text-accent font-bold inline-block w-24">wm:</span> rio / Window Maker (X11)</div>
-							<div><span class="text-accent font-bold inline-block w-24">shell:</span> fish 3.7 + POSIX bash</div>
-							<div><span class="text-accent font-bold inline-block w-24">terminal:</span> 9term / alacritty</div>
-							<div><span class="text-accent font-bold inline-block w-24">compiler:</span> GCC 14.2.1 (-O3 -march=znver3 -pipe)</div>
-							<div><span class="text-accent font-bold inline-block w-24">cpu:</span> {current.cpu} (6C / 12T)</div>
-							<div><span class="text-accent font-bold inline-block w-24">gpu:</span> {current.gpu} (nvidia-drm)</div>
-							<div><span class="text-accent font-bold inline-block w-24">ram:</span> {current.memory}</div>
-							<div><span class="text-accent font-bold inline-block w-24">display:</span> {current.resolution} @ 60Hz</div>
-							<div><span class="text-accent font-bold inline-block w-24">font:</span> JetBrains Mono</div>
+							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">os:</span> Gentoo Linux (rolling) x86_64</div>
+							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">init:</span> OpenRC 0.54 (runlevel: default)</div>
+							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">kernel:</span> 6.18.40-cachyos SMP PREEMPT_DYNAMIC</div>
+							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">wm:</span> rio / Window Maker (X11)</div>
+							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">shell:</span> fish 3.7 + POSIX bash</div>
+							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">terminal:</span> 9term / alacritty</div>
+							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">compiler:</span> GCC 14.2.1 (-O3 -march=znver3 -pipe)</div>
+							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">cpu:</span> {current.cpu} (6C / 12T)</div>
+							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">gpu:</span> {current.gpu} (nvidia-drm)</div>
+							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">ram:</span> {current.memory}</div>
+							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">display:</span> {current.resolution} @ 60Hz</div>
+							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">font:</span> JetBrains Mono</div>
 						</div>
 					</div>
 				</div>
 
 				<!-- Right: Dotfile Philosophy + Interactive Quick Commands -->
-				<div class="lg:col-span-5 flex flex-col gap-5">
-					<div class="border-2 border-[#54487A] bg-[#0D0C14]/80 p-4 sm:p-5">
-						<div class="text-xs font-bold text-accent uppercase tracking-wider mb-2">
+				<div class="lg:col-span-5 flex flex-col gap-6">
+					<div class="border-2 border-[#54487A] bg-[#0D0C14]/80 p-6 sm:p-8">
+						<div class="text-base sm:text-xl font-bold text-accent uppercase tracking-wider mb-4">
 							cat ~/.config/rio/philosophy.txt
 						</div>
-						<ul class="space-y-2 text-xs text-fg/90 leading-relaxed">
+						<ul class="space-y-3 text-sm sm:text-base text-fg/90 leading-relaxed">
 							<li>
 								<span class="text-accent font-bold">[01]</span>{" "}
 								<strong>Zero Bloat Geometry:</strong> Strictly 0px corners, crisp 2px–3px borders, high-contrast obsidian &amp; Gentoo violet surfaces.
@@ -358,43 +358,43 @@ const uses = sections.uses;
 						</ul>
 					</div>
 
-					<div class="border-2 border-[#54487A] bg-[#0D0C14]/80 p-4 sm:p-5">
-						<div class="text-xs font-bold text-accent uppercase tracking-wider mb-3">
+					<div class="border-2 border-[#54487A] bg-[#0D0C14]/80 p-6 sm:p-8">
+						<div class="text-base sm:text-xl font-bold text-accent uppercase tracking-wider mb-4">
 							term% interactive quick-commands
 						</div>
-						<div class="grid grid-cols-2 gap-2 text-xs">
+						<div class="grid grid-cols-2 gap-3 text-sm sm:text-base">
 							<button
 								type="button"
 								data-fs-switch="about"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3 py-2 text-left hover:border-[#9B87F5] hover:text-accent transition-colors"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-4 py-3 text-left hover:border-[#9B87F5] hover:text-accent transition-colors"
 							>
 								<span class="text-accent">$</span> about --skills
 							</button>
 							<button
 								type="button"
 								data-fs-switch="projects"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3 py-2 text-left hover:border-[#9B87F5] hover:text-accent transition-colors"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-4 py-3 text-left hover:border-[#9B87F5] hover:text-accent transition-colors"
 							>
 								<span class="text-accent">$</span> ranger ~/projects
 							</button>
 							<button
 								type="button"
 								data-fs-switch="portrait"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3 py-2 text-left hover:border-[#9B87F5] hover:text-accent transition-colors"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-4 py-3 text-left hover:border-[#9B87F5] hover:text-accent transition-colors"
 							>
 								<span class="text-accent">$</span> fastfetch --me
 							</button>
 							<button
 								type="button"
 								data-fs-switch="contact"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3 py-2 text-left hover:border-[#9B87F5] hover:text-accent transition-colors"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-4 py-3 text-left hover:border-[#9B87F5] hover:text-accent transition-colors"
 							>
 								<span class="text-accent">$</span> mutt -f contact
 							</button>
 							<button
 								type="button"
 								data-fs-reboot
-								class="col-span-2 cursor-pointer border border-[#6E56AF] bg-[#6E56AF]/20 px-3 py-2 text-left text-accent hover:bg-[#6E56AF]/35 transition-colors"
+								class="col-span-2 cursor-pointer border border-[#6E56AF] bg-[#6E56AF]/20 px-4 py-3 text-left text-accent hover:bg-[#6E56AF]/35 transition-colors"
 							>
 								<span class="text-fg font-bold">$</span> sudo /sbin/reboot (launch GNU GRUB 2.12)
 							</button>
@@ -407,49 +407,49 @@ const uses = sections.uses;
 		<!-- ═══════════════════════════════════════════════════════════════
 		     3. ABOUT PANE -> lazygit + nvim Split View & make.conf Skills Matrix
 		     ═══════════════════════════════════════════════════════════════ -->
-		<div data-fs-pane="about" hidden class="min-h-full">
-			<div class="min-h-full flex flex-col justify-center">
-				<div class="my-auto mx-auto w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+		<div data-fs-pane="about" hidden class="w-full my-auto">
+			<div class="w-full">
+				<div class="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 					<!-- Left: nvim /usr/dev/about.md Academic Background & Interests -->
 					<div class="lg:col-span-6 border-2 border-[#54487A] bg-[#0D0C14]/85 flex flex-col">
-						<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-3 py-1.5 flex items-center justify-between text-xs">
+						<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-4 py-2.5 flex items-center justify-between text-sm sm:text-base">
 							<span class="text-accent font-bold">nvim /usr/dev/about.md</span>
 							<span class="text-dim">utf-8 · markdown · [RO]</span>
 						</div>
 
-						<div class="p-4 sm:p-5 space-y-4 text-xs sm:text-[13px] leading-relaxed flex-1">
+						<div class="p-6 sm:p-8 space-y-6 text-sm sm:text-base leading-relaxed flex-1">
 							<div>
-								<div class="text-accent font-bold mb-1">## Academic Background</div>
+								<div class="text-base sm:text-xl text-accent font-bold mb-2">## Academic Background</div>
 								<p class="text-fg/95">
 									I am <strong>{displayName}</strong>, an enthusiastic <strong>3rd-Year Bachelor of Science in Information Technology (BSIT)</strong> student focused on systems literacy, full-stack software construction, and security-minded engineering.
 								</p>
 							</div>
 
 							<div>
-								<div class="text-accent font-bold mb-1.5">## Core Focus Areas</div>
-								<div class="space-y-2.5">
-									<div class="border-l-2 border-[#9B87F5] pl-3">
+								<div class="text-base sm:text-xl text-accent font-bold mb-3">## Core Focus Areas</div>
+								<div class="space-y-4">
+									<div class="border-l-2 border-[#9B87F5] pl-4">
 										<div class="font-bold text-fg">1. Linux Systems &amp; Administration</div>
-										<p class="text-dim text-xs mt-0.5">
+										<p class="text-dim mt-1">
 											Hands-on experience with Gentoo (OpenRC) and Devuan Linux, custom window manager ricing (Plan 9 rio, Window Maker, XFCE), shell automation, and understanding Linux from bootloader to user space.
 										</p>
 									</div>
-									<div class="border-l-2 border-[#6E56AF] pl-3">
+									<div class="border-l-2 border-[#6E56AF] pl-4">
 										<div class="font-bold text-fg">2. Frontend &amp; Full-Stack Web Engineering</div>
-										<p class="text-dim text-xs mt-0.5">
+										<p class="text-dim mt-1">
 											Designing responsive, high-contrast interfaces with Astro, Nuxt/Vue, and Tailwind CSS, backed by Node.js/Express APIs and normalized SQL/PostgreSQL databases.
 										</p>
 									</div>
-									<div class="border-l-2 border-[#54487A] pl-3">
+									<div class="border-l-2 border-[#54487A] pl-4">
 										<div class="font-bold text-fg">3. Cybersecurity Fundamentals</div>
-										<p class="text-dim text-xs mt-0.5">
+										<p class="text-dim mt-1">
 											Studying network security, Linux privilege separation, input validation, safe CRUD query patterns, and defensive system hardening.
 										</p>
 									</div>
 								</div>
 							</div>
 
-							<div class="border-t border-[#54487A]/50 pt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-dim">
+							<div class="border-t border-[#54487A]/50 pt-4 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-dim">
 								<span>⎇ branch: main (since 2024)</span>
 								<span class="text-accent">NORMAL · 100%</span>
 							</div>
@@ -458,30 +458,30 @@ const uses = sections.uses;
 
 					<!-- Right: /etc/portage/make.conf Categorized Skills Matrix -->
 					<div class="lg:col-span-6 border-2 border-[#54487A] bg-[#0D0C14]/85 flex flex-col">
-						<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-3 py-1.5 flex items-center justify-between text-xs">
+						<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-4 py-2.5 flex items-center justify-between text-sm sm:text-base">
 							<span class="text-accent font-bold">/etc/portage/make.conf — skills matrix</span>
 							<span class="text-dim">gentoo-portage</span>
 						</div>
 
-						<div class="p-4 sm:p-5 space-y-3.5 flex-1">
-							<div class="border border-[#54487A] bg-[#151320] p-2.5 text-[11px] text-dim font-mono">
+						<div class="p-6 sm:p-8 space-y-5 flex-1">
+							<div class="border border-[#54487A] bg-[#151320] p-4 text-xs sm:text-sm text-dim font-mono">
 								<div>COMMON_FLAGS="-O3 -march=znver3 -pipe -flto=thin"</div>
 								<div>MAKEOPTS="-j12" &nbsp;# AMD Ryzen 5 5600GT</div>
 							</div>
 
-							<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+							<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 								{skillsMatrix.map((group) => (
-									<div class="border border-[#54487A] bg-[#151320] p-3 flex flex-col justify-between">
+									<div class="border border-[#54487A] bg-[#151320] p-5 sm:p-6 flex flex-col justify-between">
 										<div>
-											<div class="text-xs font-bold text-accent mb-1">
+											<div class="text-base sm:text-xl font-bold text-accent mb-2">
 												[{group.category}]
 											</div>
-											<div class="text-[10px] text-dim mb-2.5 break-all">
+											<div class="text-xs sm:text-sm text-dim mb-3 break-all">
 												{group.flag}
 											</div>
-											<ul class="flex flex-wrap gap-1.5 text-xs">
+											<ul class="flex flex-wrap gap-2 text-sm sm:text-base">
 												{group.items.map((skill) => (
-													<li class="border border-[#54487A] bg-[#0D0C14] px-2 py-0.5 text-fg">
+													<li class="border border-[#54487A] bg-[#0D0C14] px-2.5 py-1 text-fg">
 														<span class="text-accent mr-1">+</span>{skill}
 													</li>
 												))}
@@ -499,48 +499,48 @@ const uses = sections.uses;
 		<!-- ═══════════════════════════════════════════════════════════════
 		     4. PROJECTS PANE -> True 3-Column ranger File Manager
 		     ═══════════════════════════════════════════════════════════════ -->
-		<div data-fs-pane="projects" hidden class="h-full">
-			<div class="max-w-6xl mx-auto flex flex-col border-2 border-[#54487A] bg-[#0D0C14]/90">
+		<div data-fs-pane="projects" hidden class="w-full my-auto">
+			<div class="w-full max-w-[1440px] mx-auto flex flex-col border-2 border-[#54487A] bg-[#0D0C14]/90">
 				<!-- Ranger Top Path Header -->
-				<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+				<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm sm:text-base">
 					<div>
 						<span class="text-accent font-bold">ranger</span>{" "}
 						<span class="text-dim">/home/liamneosalcedo/projects/</span>
 						<span id="fs-ranger-current-slug" class="text-fg font-bold">{projects[0]?.name}</span>
 					</div>
-					<span class="text-[11px] text-dim">3-column miller view · click project to inspect</span>
+					<span class="text-xs sm:text-sm text-dim">3-column miller view · click project to inspect</span>
 				</div>
 
 				<!-- 3-Column Miller Panes -->
-				<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#54487A]">
+				<div class="grid grid-cols-1 lg:grid-cols-12 items-stretch divide-y lg:divide-y-0 lg:divide-x divide-[#54487A]">
 					<!-- Col 1: Parent Directory Tree -->
-					<div class="lg:col-span-3 p-3 text-xs space-y-1 bg-[#0D0C14]">
-						<div class="text-[10px] uppercase tracking-wider text-dim mb-2">/home/liamneosalcedo</div>
-						<div class="px-2 py-1 bg-[#6E56AF]/35 border-l-2 border-[#9B87F5] text-accent font-bold flex justify-between">
+					<div class="lg:col-span-3 p-5 text-sm sm:text-base space-y-1.5 bg-[#0D0C14]">
+						<div class="text-xs uppercase tracking-wider text-dim mb-3">/home/liamneosalcedo</div>
+						<div class="px-3 py-1.5 bg-[#6E56AF]/35 border-l-2 border-[#9B87F5] text-accent font-bold flex justify-between">
 							<span>projects/</span>
 							<span>{projects.length}</span>
 						</div>
-						<button type="button" data-fs-switch="about" class="w-full text-left px-2 py-1 text-dim hover:text-fg cursor-pointer flex justify-between">
+						<button type="button" data-fs-switch="about" class="w-full text-left px-3 py-1.5 text-dim hover:text-fg cursor-pointer flex justify-between">
 							<span>about.md</span>
 							<span>4.2K</span>
 						</button>
-						<button type="button" data-fs-switch="portrait" class="w-full text-left px-2 py-1 text-dim hover:text-fg cursor-pointer flex justify-between">
+						<button type="button" data-fs-switch="portrait" class="w-full text-left px-3 py-1.5 text-dim hover:text-fg cursor-pointer flex justify-between">
 							<span>portrait2.png</span>
 							<span>1.2M</span>
 						</button>
-						<button type="button" data-fs-switch="uses" class="w-full text-left px-2 py-1 text-dim hover:text-fg cursor-pointer flex justify-between">
+						<button type="button" data-fs-switch="uses" class="w-full text-left px-3 py-1.5 text-dim hover:text-fg cursor-pointer flex justify-between">
 							<span>uses.conf</span>
 							<span>2.1K</span>
 						</button>
-						<button type="button" data-fs-switch="contact" class="w-full text-left px-2 py-1 text-dim hover:text-fg cursor-pointer flex justify-between">
+						<button type="button" data-fs-switch="contact" class="w-full text-left px-3 py-1.5 text-dim hover:text-fg cursor-pointer flex justify-between">
 							<span>contact.mutt</span>
 							<span>1.4K</span>
 						</button>
 					</div>
 
 					<!-- Col 2: Middle Project Entries List -->
-					<div class="lg:col-span-4 p-3 text-xs space-y-1.5 bg-[#12101C]">
-						<div class="text-[10px] uppercase tracking-wider text-dim mb-2">
+					<div class="lg:col-span-4 p-5 text-sm sm:text-base space-y-2.5 bg-[#12101C]">
+						<div class="text-xs uppercase tracking-wider text-dim mb-3">
 							repositories ({projects.length} items)
 						</div>
 						{projects.map((proj, idx) => (
@@ -549,7 +549,7 @@ const uses = sections.uses;
 								data-fs-project-btn={idx}
 								data-project-name={proj.name}
 								class:list={[
-									"w-full text-left px-2.5 py-2 border transition-colors cursor-pointer flex flex-col gap-0.5",
+									"w-full text-left px-4 py-3 border transition-colors cursor-pointer flex flex-col gap-1",
 									idx === 0
 										? "bg-[#6E56AF]/30 border-[#9B87F5] text-fg"
 										: "bg-[#0D0C14]/60 border-[#54487A]/60 text-dim hover:border-[#9B87F5] hover:text-fg",
@@ -557,9 +557,9 @@ const uses = sections.uses;
 							>
 								<div class="flex items-center justify-between gap-2">
 									<span class="font-bold text-accent truncate">{proj.name}/</span>
-									<span class="text-[11px] shrink-0">{proj.stars}</span>
+									<span class="text-xs sm:text-sm shrink-0">{proj.stars}</span>
 								</div>
-								<div class="flex items-center justify-between text-[11px] text-dim">
+								<div class="flex items-center justify-between text-xs sm:text-sm text-dim">
 									<span class="truncate">{proj.repo}</span>
 									<span class="shrink-0 ml-2">{proj.date}</span>
 								</div>
@@ -568,7 +568,7 @@ const uses = sections.uses;
 					</div>
 
 					<!-- Col 3: Detailed Preview Inspector -->
-					<div class="lg:col-span-5 p-4 sm:p-5 bg-[#151320]">
+					<div class="lg:col-span-5 p-6 sm:p-8 bg-[#151320]">
 						{projects.map((proj, idx) => {
 							const extra = projectExtras[proj.name] ?? {
 								mode: "drwxr-xr-x  git-repo",
@@ -576,28 +576,28 @@ const uses = sections.uses;
 								features: [proj.description],
 							};
 							return (
-								<div data-fs-project-detail={idx} hidden={idx !== 0} class="space-y-4 text-xs">
-									<div class="border-b border-[#54487A] pb-3">
-										<div class="text-[11px] text-dim">{extra.mode} · {proj.updated}</div>
-										<h3 class="text-base font-bold text-accent mt-0.5">{proj.name}</h3>
-										<div class="text-dim break-all mt-0.5">{proj.repo}</div>
+								<div data-fs-project-detail={idx} hidden={idx !== 0} class="space-y-6 text-sm sm:text-base">
+									<div class="border-b border-[#54487A] pb-4">
+										<div class="text-xs sm:text-sm text-dim">{extra.mode} · {proj.updated}</div>
+										<h3 class="text-base sm:text-xl font-bold text-accent mt-1">{proj.name}</h3>
+										<div class="text-dim break-all mt-1">{proj.repo}</div>
 										{"branch" in proj && proj.branch && (
-											<div class="mt-1.5 inline-block border border-[#6E56AF] bg-[#0D0C14] px-2 py-0.5 text-[11px] text-accent">
+											<div class="mt-2 inline-block border border-[#6E56AF] bg-[#0D0C14] px-2.5 py-1 text-xs sm:text-sm text-accent">
 												⎇ branch: {proj.branch}
 											</div>
 										)}
 									</div>
 
 									<div>
-										<div class="text-[11px] uppercase tracking-wider text-dim mb-1">Overview</div>
+										<div class="text-xs uppercase tracking-wider text-dim mb-2">Overview</div>
 										<p class="text-fg leading-relaxed">{proj.description}</p>
 									</div>
 
 									<div>
-										<div class="text-[11px] uppercase tracking-wider text-dim mb-1.5">Tech Stack</div>
-										<div class="flex flex-wrap gap-1.5">
+										<div class="text-xs uppercase tracking-wider text-dim mb-2">Tech Stack</div>
+										<div class="flex flex-wrap gap-2">
 											{extra.stack.map((tag) => (
-												<span class="border border-[#54487A] bg-[#0D0C14] px-2 py-0.5 text-fg">
+												<span class="border border-[#54487A] bg-[#0D0C14] px-2.5 py-1 text-fg">
 													{tag}
 												</span>
 											))}
@@ -605,8 +605,8 @@ const uses = sections.uses;
 									</div>
 
 									<div>
-										<div class="text-[11px] uppercase tracking-wider text-dim mb-1.5">Key Highlights</div>
-										<ul class="space-y-1.5 text-fg/90 leading-relaxed">
+										<div class="text-xs uppercase tracking-wider text-dim mb-2">Key Highlights</div>
+										<ul class="space-y-2.5 text-fg/90 leading-relaxed">
 											{extra.features.map((feat) => (
 												<li class="flex items-start gap-2">
 													<span class="text-accent font-bold">•</span>
@@ -616,12 +616,12 @@ const uses = sections.uses;
 										</ul>
 									</div>
 
-									<div class="pt-3 border-t border-[#54487A] flex flex-wrap gap-2.5">
+									<div class="pt-5 border-t border-[#54487A] flex flex-wrap gap-3">
 										<a
 											href={proj.url}
 											target="_blank"
 											rel="noopener"
-											class="border-2 border-[#9B87F5] bg-[#6E56AF]/30 px-3 py-1.5 font-bold text-[#EAE8F5] hover:bg-[#9B87F5] hover:text-[#0D0C14] transition-colors"
+											class="border-2 border-[#9B87F5] bg-[#6E56AF]/30 px-4 py-2 font-bold text-[#EAE8F5] hover:bg-[#9B87F5] hover:text-[#0D0C14] transition-colors"
 										>
 											→ Open GitHub Repo
 										</a>
@@ -630,7 +630,7 @@ const uses = sections.uses;
 												href={proj.homepage}
 												target="_blank"
 												rel="noopener"
-												class="border border-[#54487A] bg-[#0D0C14] px-3 py-1.5 text-accent hover:border-[#9B87F5] transition-colors"
+												class="border border-[#54487A] bg-[#0D0C14] px-4 py-2 text-accent hover:border-[#9B87F5] transition-colors"
 											>
 												→ Live Demo
 											</a>
@@ -638,7 +638,7 @@ const uses = sections.uses;
 										<button
 											type="button"
 											data-copy-value={proj.url}
-											class="cursor-pointer border border-[#54487A] bg-[#0D0C14] px-3 py-1.5 text-dim hover:border-[#9B87F5] hover:text-accent transition-colors"
+											class="cursor-pointer border border-[#54487A] bg-[#0D0C14] px-4 py-2 text-dim hover:border-[#9B87F5] hover:text-accent transition-colors"
 										>
 											⎘ Copy URL
 										</button>
@@ -654,44 +654,44 @@ const uses = sections.uses;
 		<!-- ═══════════════════════════════════════════════════════════════
 		     5. CONTACT PANE -> Centered mutt Client + Composer + Visitor's Note
 		     ═══════════════════════════════════════════════════════════════ -->
-		<div data-fs-pane="contact" hidden class="min-h-full">
-			<div class="min-h-full flex flex-col justify-center">
-				<div class="my-auto mx-auto w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+		<div data-fs-pane="contact" hidden class="w-full my-auto">
+			<div class="w-full">
+				<div class="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 					<!-- Col 1: Direct Channels + Copy-to-Clipboard -->
 					<div class="lg:col-span-4 border-2 border-[#54487A] bg-[#0D0C14]/85 flex flex-col justify-between">
 						<div>
-							<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-3 py-1.5 flex items-center justify-between text-xs">
+							<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-4 py-2.5 flex items-center justify-between text-sm sm:text-base">
 								<span class="text-accent font-bold">mutt -f /usr/dev/contact</span>
 								<span class="text-dim">{contact.inbox.length} links</span>
 							</div>
 
-							<div class="p-3.5 space-y-2.5 text-xs">
+							<div class="p-5 sm:p-6 space-y-4 text-sm sm:text-base">
 								{contact.inbox.map((item) => {
 									const cleanValue = item.href.startsWith("mailto:")
 										? item.href.replace(/^mailto:/, "")
 										: item.href;
 									return (
-										<div class="border border-[#54487A] bg-[#151320] p-2.5 space-y-1.5">
-											<div class="flex items-center justify-between">
-												<span class="text-[10px] uppercase tracking-wider text-accent font-bold">
+										<div class="border border-[#54487A] bg-[#151320] p-4 space-y-2">
+											<div class="flex items-center justify-between gap-2">
+												<span class="text-xs uppercase tracking-wider text-accent font-bold">
 													{"label" in item && item.label ? item.label : "Channel"}
 												</span>
-												<span class="text-[11px] text-dim">{item.date}</span>
+												<span class="text-xs sm:text-sm text-dim">{item.date}</span>
 											</div>
 											<div class="text-fg font-medium break-all">{item.from}</div>
-											<div class="flex items-center gap-2 pt-0.5">
+											<div class="flex flex-wrap items-center gap-3 pt-1">
 												<a
 													href={item.href}
 													target={item.href.startsWith("mailto:") ? undefined : "_blank"}
 													rel={item.href.startsWith("mailto:") ? undefined : "noopener"}
-													class="border border-[#54487A] bg-[#0D0C14] px-2 py-0.5 text-accent hover:border-[#9B87F5] transition-colors"
+													class="border border-[#54487A] bg-[#0D0C14] px-3 py-1 text-accent hover:border-[#9B87F5] transition-colors"
 												>
 													→ Open
 												</a>
 												<button
 													type="button"
 													data-copy-value={cleanValue}
-													class="cursor-pointer border border-[#54487A] bg-[#0D0C14] px-2 py-0.5 text-dim hover:border-[#9B87F5] hover:text-fg transition-colors"
+													class="cursor-pointer border border-[#54487A] bg-[#0D0C14] px-3 py-1 text-dim hover:border-[#9B87F5] hover:text-fg transition-colors"
 												>
 													⎘ Copy
 												</button>
@@ -702,30 +702,30 @@ const uses = sections.uses;
 							</div>
 						</div>
 
-						<div class="border-t border-[#54487A] bg-[var(--color-acme-bar)] px-3 py-1.5 text-[11px] text-dim">
+						<div class="border-t border-[#54487A] bg-[var(--color-acme-bar)] px-4 py-2.5 text-xs sm:text-sm text-dim">
 							q:Restore · y:Send · c:Copy · ESC:Close
 						</div>
 					</div>
 
 					<!-- Col 2: Interactive mutt Message Composer -->
 					<div class="lg:col-span-4 border-2 border-[#54487A] bg-[#0D0C14]/85 flex flex-col">
-						<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-3 py-1.5 flex items-center justify-between text-xs">
+						<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-4 py-2.5 flex items-center justify-between text-sm sm:text-base">
 							<span class="text-accent font-bold">compose :: mail</span>
-							<span id="mutt-compose-status" class="text-[11px] text-accent">ready</span>
+							<span id="mutt-compose-status" class="text-xs sm:text-sm text-accent">ready</span>
 						</div>
 
 						<form
 							id="mutt-compose-form"
 							data-recipient-email={contact.email}
-							class="p-3.5 space-y-2.5 text-xs flex-1 flex flex-col"
+							class="p-5 sm:p-6 space-y-4 text-sm sm:text-base flex-1 flex flex-col"
 						>
-							<div class="flex items-center gap-2 border-b border-[#54487A]/50 pb-1.5">
-								<span class="text-accent font-bold w-14 shrink-0">To:</span>
+							<div class="flex items-center gap-3 border-b border-[#54487A]/50 pb-2">
+								<span class="text-accent font-bold w-20 sm:w-24 shrink-0">To:</span>
 								<span class="text-fg truncate">liamneosalcedo@gentoo</span>
 							</div>
 
-							<label class="flex items-center gap-2 border-b border-[#54487A]/50 pb-1.5">
-								<span class="text-accent font-bold w-14 shrink-0">From:</span>
+							<label class="flex items-center gap-3 border-b border-[#54487A]/50 pb-2">
+								<span class="text-accent font-bold w-20 sm:w-24 shrink-0">From:</span>
 								<input
 									type="text"
 									name="sender"
@@ -734,8 +734,8 @@ const uses = sections.uses;
 								/>
 							</label>
 
-							<label class="flex items-center gap-2 border-b border-[#54487A]/50 pb-1.5">
-								<span class="text-accent font-bold w-14 shrink-0">Subject:</span>
+							<label class="flex items-center gap-3 border-b border-[#54487A]/50 pb-2">
+								<span class="text-accent font-bold w-20 sm:w-24 shrink-0">Subject:</span>
 								<input
 									type="text"
 									name="subject"
@@ -744,27 +744,27 @@ const uses = sections.uses;
 								/>
 							</label>
 
-							<label class="flex-1 flex flex-col gap-1 pt-0.5">
-								<span class="text-dim text-[11px]">-- Message Body --</span>
+							<label class="flex-1 flex flex-col gap-2 pt-1">
+								<span class="text-dim text-xs sm:text-sm">-- Message Body --</span>
 								<textarea
 									name="body"
 									rows="5"
 									placeholder="Hi Liam, I checked out your Gentoo + Plan 9 rio portfolio..."
-									class="w-full flex-1 min-h-[110px] border border-[#54487A] bg-[#151320] p-2.5 text-fg placeholder:text-dim/60 focus:border-[#9B87F5] focus:outline-none resize-y"
+									class="w-full flex-1 min-h-[150px] border border-[#54487A] bg-[#151320] p-3 text-fg placeholder:text-dim/60 focus:border-[#9B87F5] focus:outline-none resize-y"
 								></textarea>
 							</label>
 
-							<div class="pt-1 flex flex-wrap items-center gap-2">
+							<div class="pt-1 flex flex-wrap items-center gap-3">
 								<button
 									type="submit"
-									class="cursor-pointer border-2 border-[#9B87F5] bg-[#6E56AF]/30 px-2.5 py-1 font-bold text-[#EAE8F5] hover:bg-[#9B87F5] hover:text-[#0D0C14] transition-colors"
+									class="cursor-pointer border-2 border-[#9B87F5] bg-[#6E56AF]/30 px-4 py-2 font-bold text-[#EAE8F5] hover:bg-[#9B87F5] hover:text-[#0D0C14] transition-colors"
 								>
 									✉ Mailto
 								</button>
 								<button
 									type="button"
 									id="mutt-copy-msg"
-									class="cursor-pointer border border-[#54487A] bg-[#151320] px-2.5 py-1 text-accent hover:border-[#9B87F5] transition-colors"
+									class="cursor-pointer border border-[#54487A] bg-[#151320] px-4 py-2 text-accent hover:border-[#9B87F5] transition-colors"
 								>
 									⎘ Copy Message
 								</button>
@@ -774,38 +774,38 @@ const uses = sections.uses;
 
 					<!-- Col 3: Visitor's Note / Guestbook (localStorage persisted) -->
 					<div class="lg:col-span-4 border-2 border-[#54487A] bg-[#0D0C14]/85 flex flex-col">
-						<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-3 py-1.5 flex items-center justify-between text-xs">
+						<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-4 py-2.5 flex items-center justify-between text-sm sm:text-base">
 							<span class="text-accent font-bold">/var/log/guestbook</span>
-							<span id="guestbook-count" class="text-[11px] text-dim">3 notes</span>
+							<span id="guestbook-count" class="text-xs sm:text-sm text-dim">3 notes</span>
 						</div>
 
-						<div class="p-3.5 flex-1 flex flex-col gap-3 text-xs min-h-0">
-							<form id="guestbook-form" class="space-y-2 border-b border-[#54487A]/60 pb-3">
+						<div class="p-5 sm:p-6 flex-1 flex flex-col gap-4 text-sm sm:text-base min-h-0">
+							<form id="guestbook-form" class="space-y-3 border-b border-[#54487A]/60 pb-4">
 								<label class="block">
-									<span class="text-[10px] uppercase tracking-wider text-dim">Handle / Name</span>
+									<span class="text-xs uppercase tracking-wider text-dim">Handle / Name</span>
 									<input
 										type="text"
 										name="handle"
 										required
 										maxlength="36"
 										placeholder="guest@gentoo"
-										class="mt-0.5 w-full border border-[#54487A] bg-[#151320] px-2 py-1 text-fg placeholder:text-dim/60 focus:border-[#9B87F5] focus:outline-none"
+										class="mt-1 w-full border border-[#54487A] bg-[#151320] px-3 py-2 text-fg placeholder:text-dim/60 focus:border-[#9B87F5] focus:outline-none"
 									/>
 								</label>
 								<label class="block">
-									<span class="text-[10px] uppercase tracking-wider text-dim">Note</span>
+									<span class="text-xs uppercase tracking-wider text-dim">Note</span>
 									<textarea
 										name="note"
 										required
 										rows="2"
 										maxlength="180"
 										placeholder="Leave a quick note for Liam..."
-										class="mt-0.5 w-full border border-[#54487A] bg-[#151320] px-2 py-1 text-fg placeholder:text-dim/60 focus:border-[#9B87F5] focus:outline-none resize-none"
+										class="mt-1 w-full border border-[#54487A] bg-[#151320] px-3 py-2 text-fg placeholder:text-dim/60 focus:border-[#9B87F5] focus:outline-none resize-none"
 									></textarea>
 								</label>
 								<button
 									type="submit"
-									class="w-full cursor-pointer border-2 border-[#9B87F5] bg-[#6E56AF]/30 px-2.5 py-1 font-bold text-[#EAE8F5] hover:bg-[#9B87F5] hover:text-[#0D0C14] transition-colors"
+									class="w-full cursor-pointer border-2 border-[#9B87F5] bg-[#6E56AF]/30 px-4 py-2 font-bold text-[#EAE8F5] hover:bg-[#9B87F5] hover:text-[#0D0C14] transition-colors"
 								>
 									[ Sign Guestbook ]
 								</button>
@@ -813,7 +813,7 @@ const uses = sections.uses;
 
 							<div
 								id="guestbook-entries"
-								class="flex-1 space-y-2 overflow-y-auto max-h-[210px] pr-1"
+								class="flex-1 space-y-3 overflow-y-auto max-h-[260px] sm:max-h-[360px] pr-1"
 							></div>
 						</div>
 					</div>
@@ -824,18 +824,18 @@ const uses = sections.uses;
 		<!-- ═══════════════════════════════════════════════════════════════
 		     6. USES PANE -> Expanded btop++ Workstation & Stack Monitor
 		     ═══════════════════════════════════════════════════════════════ -->
-		<div data-fs-pane="uses" hidden class="h-full">
-			<div class="max-w-5xl mx-auto border-2 border-[#54487A] bg-[#0D0C14]/85 p-4 sm:p-6 space-y-5 text-xs">
-				<div class="flex items-center justify-between border-b border-[#54487A] pb-2">
-					<span class="text-accent font-bold">btop++ :: {uses.command}</span>
-					<span class="text-dim">{uses.hardware.os} · {uses.hardware.ram}</span>
+		<div data-fs-pane="uses" hidden class="w-full my-auto">
+			<div class="w-full max-w-[1440px] mx-auto border-2 border-[#54487A] bg-[#0D0C14]/85 p-6 sm:p-8 space-y-6 text-sm sm:text-base leading-relaxed">
+				<div class="flex items-center justify-between border-b border-[#54487A] pb-3">
+					<span class="text-base sm:text-xl text-accent font-bold">btop++ :: {uses.command}</span>
+					<span class="text-dim text-xs sm:text-sm">{uses.hardware.os} · {uses.hardware.ram}</span>
 				</div>
 
-				<div class="space-y-2.5">
+				<div class="space-y-4">
 					{uses.cpu.usage.map((u) => (
-						<div class="grid grid-cols-12 items-center gap-3">
+						<div class="grid grid-cols-12 items-center gap-4">
 							<span class="col-span-3 sm:col-span-2 font-bold text-accent">{u.label}</span>
-							<div class="col-span-9 sm:col-span-5 h-4 bg-[#151320] border border-[#54487A]">
+							<div class="col-span-9 sm:col-span-5 h-5 bg-[#151320] border border-[#54487A]">
 								<div class="h-full bg-[#9B87F5]" style={`width: ${u.percent}%;`} />
 							</div>
 							<span class="col-span-12 sm:col-span-5 text-fg">
@@ -845,18 +845,18 @@ const uses = sections.uses;
 					))}
 				</div>
 
-				<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[#54487A]">
-					<div class="border border-[#54487A] bg-[#151320] p-3">
-						<div class="text-dim text-[10px] uppercase">Processor</div>
-						<div class="text-fg font-bold mt-1">{current.cpu}</div>
+				<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5 border-t border-[#54487A]">
+					<div class="border border-[#54487A] bg-[#151320] p-5 sm:p-6">
+						<div class="text-dim text-xs uppercase">Processor</div>
+						<div class="text-fg font-bold mt-2">{current.cpu}</div>
 					</div>
-					<div class="border border-[#54487A] bg-[#151320] p-3">
-						<div class="text-dim text-[10px] uppercase">Graphics</div>
-						<div class="text-fg font-bold mt-1">{current.gpu}</div>
+					<div class="border border-[#54487A] bg-[#151320] p-5 sm:p-6">
+						<div class="text-dim text-xs uppercase">Graphics</div>
+						<div class="text-fg font-bold mt-2">{current.gpu}</div>
 					</div>
-					<div class="border border-[#54487A] bg-[#151320] p-3">
-						<div class="text-dim text-[10px] uppercase">Memory</div>
-						<div class="text-fg font-bold mt-1">{uses.memory.used} / {uses.memory.total} GB DDR4</div>
+					<div class="border border-[#54487A] bg-[#151320] p-5 sm:p-6">
+						<div class="text-dim text-xs uppercase">Memory</div>
+						<div class="text-fg font-bold mt-2">{uses.memory.used} / {uses.memory.total} GB DDR4</div>
 					</div>
 				</div>
 			</div>

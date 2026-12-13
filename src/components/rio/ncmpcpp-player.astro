@@ -1,0 +1,351 @@
+---
+// Plan 9 rio window: /usr/bin/ncmpcpp — audio player.
+// Playlist is read from public/music at build time; "Fantastic Life" is always index 0.
+import fs from "node:fs";
+import path from "node:path";
+
+interface Track {
+	title: string;
+	src: string;
+}
+
+const MUSIC_DIR = path.join(process.cwd(), "public", "music");
+const FEATURED_TITLE = "fantastic life";
+
+const titleOf = (file: string) => file.replace(/\.mp3$/i, "");
+const isFeatured = (file: string) => titleOf(file).trim().toLowerCase() === FEATURED_TITLE;
+
+const files = fs.existsSync(MUSIC_DIR)
+	? fs.readdirSync(MUSIC_DIR).filter((file) => file.toLowerCase().endsWith(".mp3"))
+	: [];
+
+const playlist: Track[] = [...files]
+	.sort((a, b) => {
+		const rank = Number(!isFeatured(a)) - Number(!isFeatured(b));
+		return rank !== 0 ? rank : titleOf(a).localeCompare(titleOf(b), "en", { sensitivity: "base" });
+	})
+	.map((file) => ({ title: titleOf(file), src: `/music/${encodeURIComponent(file)}` }));
+
+const BTN =
+	"cursor-pointer border border-[#54487A] bg-[#0D0C14] px-2 py-1 text-[#9B87F5] hover:border-[#9B87F5] hover:text-[#EAE8F5] transition-colors";
+---
+
+<section
+	id="ncmpcpp"
+	data-rio-window="ncmpcpp"
+	data-focused="false"
+	data-playlist={JSON.stringify(playlist)}
+	aria-label="ncmpcpp audio player"
+	class="rio-window flex flex-col min-w-0 flex-1 font-mono"
+>
+	<header class="select-none shrink-0 bg-[var(--color-acme-tag)] border-b border-[#2A2640] px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs leading-tight">
+		<div class="flex items-center gap-2 min-w-0">
+			<span class="inline-block w-2.5 h-2.5 bg-[#9B87F5] shrink-0" aria-hidden="true"></span>
+			<span class="truncate font-medium text-[#EAE8F5]">/usr/bin/ncmpcpp — audio player</span>
+		</div>
+		<div class="flex items-center gap-2 text-[11px] text-[#8882A6] shrink-0">
+			<span data-ncmpcpp-state>stopped</span>
+			<span class="text-[#2A2640]" aria-hidden="true">|</span>
+			<span>{playlist.length} tracks</span>
+		</div>
+	</header>
+
+	<div class="flex-1 min-h-0 flex flex-col gap-3 bg-[#151320] p-3 sm:p-4 text-xs sm:text-[13px] leading-snug text-[#EAE8F5]">
+		<div class="flex flex-wrap items-baseline justify-between gap-2 text-[#8882A6]">
+			<span class="min-w-0 truncate">
+				ncmpcpp :: <span data-np-title class="font-bold text-[#EAE8F5]">{playlist[0]?.title ?? "no tracks"}</span>
+			</span>
+			<span data-np-count class="shrink-0 tabular-nums">[{playlist.length ? 1 : 0}/{playlist.length}]</span>
+		</div>
+
+		<ol aria-label="Playlist" class="border border-[#2A2640] bg-[#0D0C14]">
+			{playlist.map((track, i) => (
+				<li class="border-b border-[#2A2640] last:border-b-0">
+					<button
+						type="button"
+						data-track-row
+						data-track-index={i}
+						class="w-full flex items-center gap-2 px-2.5 py-1.5 text-left cursor-pointer text-[#8882A6] hover:text-[#EAE8F5] hover:bg-[#241E38] transition-colors"
+					>
+						<span data-track-marker class="w-3 shrink-0 font-bold text-[#9B87F5]" aria-hidden="true">{i === 0 ? "▶" : ""}</span>
+						<span class="shrink-0 tabular-nums">{String(i + 1).padStart(2, "0")}.</span>
+						<span data-track-title class="min-w-0 truncate">{track.title}</span>
+					</button>
+				</li>
+			))}
+			{playlist.length === 0 && (
+				<li class="px-2.5 py-1.5 text-[#8882A6]">no .mp3 files in /public/music</li>
+			)}
+		</ol>
+
+		<div class="flex flex-wrap items-center gap-2">
+			<button type="button" data-transport="prev" class={BTN} aria-label="Previous track">{"[ |< ]"}</button>
+			<button type="button" data-transport="play" aria-pressed="false" class={BTN} aria-label="Play or pause">{"[ ▶ / || ]"}</button>
+			<button type="button" data-transport="next" class={BTN} aria-label="Next track">{"[ >| ]"}</button>
+			<button type="button" data-transport="repeat" aria-pressed="true" class={BTN} aria-label="Toggle repeat playlist">{"[ ↻ ]"}</button>
+			<button type="button" data-audio-mute class={`${BTN} ml-auto`} aria-pressed="false">[ 🔊 mute ]</button>
+		</div>
+
+		<div class="flex items-center gap-2">
+			<span class="shrink-0 text-[#8882A6]">vol</span>
+			<button
+				type="button"
+				data-volume-bar
+				aria-label="Set volume"
+				class="relative flex-1 h-3.5 bg-[#0D0C14] border border-[#2A2640] cursor-pointer"
+			>
+				<span data-volume-fill class="absolute inset-y-0 left-0 bg-[#6E56AF]" style="width: 80%;"></span>
+			</button>
+			<span data-volume-label class="w-14 shrink-0 text-right tabular-nums">80%</span>
+		</div>
+
+		<div class="flex items-center gap-2">
+			<span class="shrink-0 text-[#8882A6]">seek</span>
+			<button
+				type="button"
+				data-progress-bar
+				aria-label="Seek within track"
+				class="relative flex-1 h-3.5 bg-[#0D0C14] border border-[#2A2640] cursor-pointer"
+			>
+				<span data-progress-fill class="absolute inset-y-0 left-0 bg-[#9B87F5]" style="width: 0%;"></span>
+			</button>
+			<span data-time class="shrink-0 tabular-nums text-[#EAE8F5]">00:00 / 00:00</span>
+		</div>
+	</div>
+
+	<audio id="ncmpcpp-audio" preload="metadata" src={playlist[0]?.src}></audio>
+</section>
+
+<style>
+	#ncmpcpp {
+		border: 1px solid #2a2640;
+	}
+</style>
+
+<script>
+	import {
+		attachMedia,
+		getState,
+		setMuted,
+		setVolume,
+		subscribe,
+		toggleMuted,
+		unlockAudio,
+		type AudioState,
+	} from "../../lib/audio";
+
+	interface Track {
+		title: string;
+		src: string;
+	}
+
+	const root = document.getElementById("ncmpcpp") as HTMLElement;
+	const audio = document.getElementById("ncmpcpp-audio") as HTMLAudioElement;
+
+	if (root && audio) {
+		const tracks: Track[] = JSON.parse(root.dataset.playlist || "[]");
+		const count = tracks.length;
+		const rows = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-track-row]"));
+		const titleEl = root.querySelector<HTMLElement>("[data-np-title]");
+		const countEl = root.querySelector<HTMLElement>("[data-np-count]");
+		const stateEl = root.querySelector<HTMLElement>("[data-ncmpcpp-state]");
+		const timeEl = root.querySelector<HTMLElement>("[data-time]");
+		const progressBar = root.querySelector<HTMLButtonElement>("[data-progress-bar]");
+		const progressFill = root.querySelector<HTMLElement>("[data-progress-fill]");
+		const volumeBar = root.querySelector<HTMLButtonElement>("[data-volume-bar]");
+		const volumeFill = root.querySelector<HTMLElement>("[data-volume-fill]");
+		const volumeLabel = root.querySelector<HTMLElement>("[data-volume-label]");
+		const playBtn = root.querySelector<HTMLButtonElement>("[data-transport='play']");
+		const prevBtn = root.querySelector<HTMLButtonElement>("[data-transport='prev']");
+		const nextBtn = root.querySelector<HTMLButtonElement>("[data-transport='next']");
+		const repeatBtn = root.querySelector<HTMLButtonElement>("[data-transport='repeat']");
+
+		attachMedia(audio);
+
+		let index = 0;
+		let repeat = true;
+
+		function formatTime(seconds: number): string {
+			const total = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
+			const mm = Math.floor(total / 60);
+			const ss = total % 60;
+			return `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+		}
+
+		function renderTracklist() {
+			rows.forEach((row, i) => {
+				const active = i === index;
+				const marker = row.querySelector<HTMLElement>("[data-track-marker]");
+				if (marker) marker.textContent = active ? "▶" : "";
+				row.classList.toggle("bg-[#6E56AF]/30", active);
+				row.classList.toggle("text-[#9B87F5]", active);
+				row.classList.toggle("text-[#8882A6]", !active);
+			});
+		}
+
+		function renderHeader() {
+			if (titleEl) titleEl.textContent = tracks[index]?.title ?? "no tracks";
+			if (countEl) countEl.textContent = `[${count ? index + 1 : 0}/${count}]`;
+		}
+
+		function renderState() {
+			const stopped = audio.paused && audio.currentTime === 0;
+			if (stateEl) {
+				stateEl.textContent = stopped ? "stopped" : audio.paused ? "paused" : "playing";
+			}
+			if (playBtn) playBtn.setAttribute("aria-pressed", String(!audio.paused));
+		}
+
+		function renderProgress() {
+			const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+			const current = Math.min(audio.currentTime || 0, duration || Number.POSITIVE_INFINITY);
+			if (timeEl) timeEl.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
+			if (progressFill) {
+				progressFill.style.width = `${duration > 0 ? (current / duration) * 100 : 0}%`;
+			}
+		}
+
+		function renderAudioState(state: AudioState) {
+			if (volumeFill) volumeFill.style.width = `${state.volume * 100}%`;
+			if (volumeLabel) {
+				volumeLabel.textContent = state.muted ? "muted" : `${Math.round(state.volume * 100)}%`;
+			}
+			document.querySelectorAll<HTMLButtonElement>("[data-audio-mute]").forEach((btn) => {
+				btn.textContent = state.muted ? "[ 🔇 muted ]" : "[ 🔊 mute ]";
+				btn.setAttribute("aria-pressed", String(state.muted));
+			});
+		}
+
+		function renderRepeat() {
+			if (!repeatBtn) return;
+			repeatBtn.setAttribute("aria-pressed", String(repeat));
+			repeatBtn.classList.toggle("bg-[#6E56AF]/30", repeat);
+			repeatBtn.classList.toggle("text-[#EAE8F5]", repeat);
+		}
+
+		function loadTrack(next: number) {
+			if (count === 0) return;
+			index = ((next % count) + count) % count;
+			audio.src = tracks[index].src;
+			renderTracklist();
+			renderHeader();
+			renderProgress();
+			renderState();
+		}
+
+		async function play() {
+			if (count === 0) return;
+			void unlockAudio();
+			try {
+				await audio.play();
+			} catch {
+				// Playback blocked or file missing; the next press retries.
+			}
+			renderState();
+		}
+
+		function togglePlay() {
+			if (audio.paused) void play();
+			else audio.pause();
+		}
+
+		function next() {
+			loadTrack(index + 1);
+			void play();
+		}
+
+		function prev() {
+			if (audio.currentTime > 3) {
+				audio.currentTime = 0;
+			} else {
+				loadTrack(index - 1);
+			}
+			void play();
+		}
+
+		playBtn?.addEventListener("click", togglePlay);
+		nextBtn?.addEventListener("click", next);
+		prevBtn?.addEventListener("click", prev);
+		repeatBtn?.addEventListener("click", () => {
+			repeat = !repeat;
+			renderRepeat();
+		});
+
+		rows.forEach((row, i) => {
+			row.addEventListener("click", () => {
+				loadTrack(i);
+				void play();
+			});
+		});
+
+		progressBar?.addEventListener("click", (e) => {
+			const duration = audio.duration;
+			if (!Number.isFinite(duration) || duration <= 0) return;
+			const rect = progressBar.getBoundingClientRect();
+			const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+			audio.currentTime = ratio * duration;
+		});
+
+		volumeBar?.addEventListener("click", (e) => {
+			const rect = volumeBar.getBoundingClientRect();
+			const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+			setVolume(ratio);
+			if (ratio > 0 && getState().muted) setMuted(false);
+		});
+
+		document.querySelectorAll<HTMLButtonElement>("[data-audio-mute]").forEach((btn) => {
+			btn.addEventListener("click", () => toggleMuted());
+		});
+
+		audio.addEventListener("ended", () => {
+			if (index === count - 1 && !repeat) {
+				loadTrack(0);
+				return;
+			}
+			next();
+		});
+		audio.addEventListener("play", renderState);
+		audio.addEventListener("pause", renderState);
+		audio.addEventListener("timeupdate", renderProgress);
+		audio.addEventListener("loadedmetadata", renderProgress);
+		audio.addEventListener("durationchange", renderProgress);
+		audio.addEventListener("seeked", renderProgress);
+
+		// Enter / click on the GRUB screen: unlock audio and start index 0.
+		window.addEventListener("portfolio:audio-unlock", () => {
+			if (!audio.paused && index === 0) return;
+			loadTrack(0);
+			void play();
+		});
+
+		// Session already booted: the first gesture outside the player starts index 0.
+		// Gestures inside the player only unlock audio, so the pressed control decides.
+		let booted = false;
+		try {
+			booted = sessionStorage.getItem("gentoo_booted") === "true";
+		} catch {}
+
+		if (booted) {
+			const onFirstGesture = (e: Event) => {
+				window.removeEventListener("pointerdown", onFirstGesture, true);
+				window.removeEventListener("keydown", onFirstGesture, true);
+				if (e.target instanceof Node && root.contains(e.target)) {
+					void unlockAudio();
+					return;
+				}
+				loadTrack(0);
+				void play();
+			};
+			window.addEventListener("pointerdown", onFirstGesture, true);
+			window.addEventListener("keydown", onFirstGesture, true);
+		}
+
+		subscribe(renderAudioState);
+		renderAudioState(getState());
+		renderTracklist();
+		renderHeader();
+		renderRepeat();
+		renderProgress();
+		renderState();
+	}
+</script>

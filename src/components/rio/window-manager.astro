@@ -478,8 +478,8 @@
 		fsProjectBtns.forEach((btn, i) => {
 			const active = i === index;
 			btn.className = active
-				? "w-full text-left px-2.5 py-2 border transition-colors cursor-pointer flex flex-col gap-0.5 bg-[#6E56AF]/30 border-[#9B87F5] text-fg"
-				: "w-full text-left px-2.5 py-2 border transition-colors cursor-pointer flex flex-col gap-0.5 bg-[#0D0C14]/60 border-[#54487A]/60 text-dim hover:border-[#9B87F5] hover:text-fg";
+				? "w-full text-left px-4 py-3 border transition-colors cursor-pointer flex flex-col gap-1 bg-[#6E56AF]/30 border-[#9B87F5] text-fg"
+				: "w-full text-left px-4 py-3 border transition-colors cursor-pointer flex flex-col gap-1 bg-[#0D0C14]/60 border-[#54487A]/60 text-dim hover:border-[#9B87F5] hover:text-fg";
 			if (active && fsRangerSlug) {
 				fsRangerSlug.textContent = btn.dataset.projectName || "";
 			}
@@ -619,24 +619,24 @@
 
 		for (const entry of notes) {
 			const card = document.createElement("div");
-			card.className = "border border-[#54487A]/80 bg-[#151320] p-2.5 space-y-1";
+			card.className = "border border-[#54487A]/80 bg-[#151320] p-4 space-y-2";
 
 			const top = document.createElement("div");
-			top.className = "flex items-center justify-between gap-2 text-[11px]";
+			top.className = "flex items-center justify-between gap-2 text-xs sm:text-sm";
 
 			const handleSpan = document.createElement("span");
 			handleSpan.className = "font-bold text-accent truncate";
 			handleSpan.textContent = entry.handle;
 
 			const timeSpan = document.createElement("span");
-			timeSpan.className = "text-dim shrink-0 text-[10px]";
+			timeSpan.className = "text-dim shrink-0 text-xs";
 			timeSpan.textContent = entry.timestamp;
 
 			top.appendChild(handleSpan);
 			top.appendChild(timeSpan);
 
 			const body = document.createElement("p");
-			body.className = "text-fg/90 text-[11px] leading-relaxed break-words";
+			body.className = "text-fg/90 text-sm sm:text-base leading-relaxed break-words";
 			body.textContent = entry.note;
 
 			card.appendChild(top);

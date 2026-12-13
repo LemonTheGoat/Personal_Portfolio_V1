@@ -22,7 +22,8 @@ const metrics: Metric[] = [
 	data-rio-window="stats"
 	data-focused="false"
 	aria-label="Plan 9 stats system telemetry"
-	class="rio-window hidden lg:flex flex-col w-[148px] shrink-0 sticky top-4 h-[calc(100vh-2rem)] select-none z-30 overflow-hidden"
+	data-rail-align="ncmpcpp"
+	class="rio-window hidden lg:flex flex-col w-[148px] shrink-0 self-start select-none z-30 overflow-hidden"
 >
 	<!-- Dual column Plan 9 stats header matching plan9rice.png -->
 	<div class="grid grid-cols-2 border-b-2 border-border bg-[var(--color-acme-bar)] text-[10px] font-bold tracking-tight text-fg">
@@ -247,6 +248,27 @@ const metrics: Metric[] = [
 		window.addEventListener("resize", () => {
 			for (const s of states) drawSeries(s);
 		});
+
+		// Stretch the rail from the top of the page down to the bottom of the
+		// window it is aligned to (ncmpcpp, flush with uses.conf), above cava.
+		const railEl: HTMLElement = rail;
+		const alignTarget = document.getElementById(railEl.dataset.railAlign || "");
+		function alignRailHeight() {
+			if (!alignTarget || railEl.offsetParent === null) {
+				railEl.style.height = "";
+				return;
+			}
+			const bottom = alignTarget.getBoundingClientRect().bottom;
+			const top = railEl.getBoundingClientRect().top;
+			railEl.style.height = `${Math.max(0, bottom - top)}px`;
+		}
+		if (alignTarget) {
+			alignRailHeight();
+			window.addEventListener("resize", alignRailHeight);
+			const observer = new ResizeObserver(alignRailHeight);
+			observer.observe(alignTarget);
+			observer.observe(document.body);
+		}
 
 		if (!reducedMotion) {
 			setInterval(() => {

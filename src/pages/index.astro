@@ -7,6 +7,7 @@ import Btop from "@/components/tui/btop/index.astro";
 import Lazygit from "@/components/tui/lazygit/index.astro";
 import Mutt from "@/components/tui/mutt/index.astro";
 import Ranger from "@/components/tui/ranger/index.astro";
+import NcmpcppPlayer from "@/components/rio/ncmpcpp-player.astro";
 import config from "@/config.json";
 import Layout from "@/layouts/default.astro";
 
@@ -53,7 +54,7 @@ const info: {
 			<span class="hidden sm:inline text-dim truncate">{site.job_title}</span>
 		</div>
 
-		<div class="flex items-center gap-3 sm:gap-4 text-xs">
+		<div class="flex flex-wrap items-center gap-3 sm:gap-4 text-xs">
 			<a href="#home" data-rio-focus="hero" class="text-fg hover:text-accent transition-colors">
 				Home
 			</a>
@@ -73,6 +74,14 @@ const info: {
 			>
 				[ reboot ]
 			</button>
+			<button
+				type="button"
+				data-audio-mute
+				aria-pressed="false"
+				class="cursor-pointer text-accent hover:text-fg transition-colors border-l border-border pl-2.5"
+			>
+				[ 🔊 mute ]
+			</button>
 			<span data-clock-digital class="lg:hidden text-accent font-medium tabular-nums border-l border-border pl-2.5">--:--</span>
 		</div>
 	</nav>
@@ -81,7 +90,8 @@ const info: {
 		Desktop: Overlapping thick-bordered Plan 9 rio window composition.
 		- Row 1: gfetch Home Terminal Pane + edge-to-edge Portrait Viewer.
 		- Row 2 Left: About & Skills (/usr/dev/about.md) + Uses (/usr/dev/uses.conf).
-		- Row 2 Right: Analog Clock + compact Contact (/usr/dev/contact) directly above Projects (/usr/dev/projects).
+		- Row 2 Right: Analog Clock + compact Contact (/usr/dev/contact) directly above Projects (/usr/dev/projects),
+		  with the ncmpcpp audio player (/usr/bin/ncmpcpp) filling the gap beneath Projects.
 		Mobile (< lg): Clean single vertical column stack with zero overlap.
 	-->
 	<div id="home" class="flex flex-col gap-4 lg:gap-0">
@@ -223,7 +233,7 @@ const info: {
 		</div>
 
 		<!-- ROW 2: 2-Column Overlapping Rio Workspace (zero empty gap under clock) -->
-		<div class="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:items-start lg:gap-0 lg:mt-4 relative">
+		<div class="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-0 lg:mt-4 relative">
 			<!-- Left Column: About & Skills + Daily Stack / Hardware -->
 			<div class="flex flex-col gap-4 lg:col-span-6 lg:pr-2">
 				<RioWindow
@@ -242,6 +252,7 @@ const info: {
 					path="/usr/dev/uses.conf"
 					variant="acme"
 					zIndex={18}
+					class="flex-1"
 					bodyClass="p-4 sm:p-5 lg:pr-6"
 				>
 					<Btop />
@@ -280,6 +291,9 @@ const info: {
 				>
 					<Ranger />
 				</RioWindow>
+
+				<!-- Fills the bottom-right gap under projects; bottom edge flush with uses.conf -->
+				<NcmpcppPlayer />
 			</div>
 		</div>
 
