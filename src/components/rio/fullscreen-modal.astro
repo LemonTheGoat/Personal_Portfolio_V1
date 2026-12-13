@@ -188,52 +188,52 @@ const uses = sections.uses;
 		<!-- ═══════════════════════════════════════════════════════════════
 		     1. PORTRAIT PANE -> Personal fastfetch Developer Card
 		     ═══════════════════════════════════════════════════════════════ -->
-		<div data-fs-pane="portrait" hidden class="w-full my-auto">
-			<div class="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+		<div data-fs-pane="portrait" hidden class="w-full h-full">
+			<div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 				<!-- Left: Clear visible /portrait2.png inside 2px Gentoo-purple frame -->
-				<div class="lg:col-span-5 flex flex-col items-center lg:items-start justify-center">
-					<div class="w-64 sm:w-80 lg:w-96 aspect-square border-2 border-[#9B87F5] bg-[#08070C] overflow-hidden">
+				<div class="lg:col-span-5 flex flex-col">
+					<div class="border-2 border-[#9B87F5] bg-[#08070C] overflow-hidden">
 						<img
 							id="rio-fs-portrait2"
 							src="/portrait2.png"
 							alt={`${displayName} full-color dithered portrait`}
 							width="1024"
 							height="1024"
-							class="portrait-pixel block w-full h-full aspect-square object-cover"
+							class="portrait-pixel block w-full aspect-square object-cover"
 						/>
 					</div>
-					<div class="w-64 sm:w-80 lg:w-96 mt-3 border border-[#54487A] bg-[#0D0C14] px-4 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs sm:text-sm text-dim">
-						<span class="whitespace-nowrap">page /public/portrait2.png</span>
-						<span class="text-accent whitespace-nowrap">1024×1024 · object-cover</span>
+					<div class="mt-2 border border-[#54487A] bg-[#0D0C14] px-3 py-1.5 flex items-center justify-between text-[11px] text-dim">
+						<span>page /public/portrait2.png</span>
+						<span class="text-accent">1024×1024 · object-cover</span>
 					</div>
 				</div>
 
 				<!-- Right: Personal fastfetch Readout about Liam Neo C. Salcedo -->
-				<div class="lg:col-span-7 flex flex-col justify-between border-2 border-[#54487A] bg-[#0D0C14]/75 p-6 sm:p-8">
+				<div class="lg:col-span-7 flex flex-col justify-between border-2 border-[#54487A] bg-[#0D0C14]/75 p-4 sm:p-6">
 					<div>
-						<div class="text-sm sm:text-base text-dim border-b border-[#54487A]/50 pb-3 mb-5 flex items-center justify-between gap-3">
+						<div class="text-xs text-dim border-b border-[#54487A]/50 pb-2 mb-4 flex items-center justify-between">
 							<span>
 								<span class="text-accent font-bold">liamneosalcedo@gentoo</span>{" "}
 								<span class="text-dim">%</span>{" "}
 								<span class="text-fg">fastfetch --config personal.jsonc</span>
 							</span>
-							<span class="text-xs sm:text-sm text-accent">profile</span>
+							<span class="text-[11px] text-accent">profile</span>
 						</div>
 
 						<div class="mb-1">
-							<span class="text-base sm:text-xl font-bold text-accent">
+							<span class="text-base sm:text-lg font-bold text-accent">
 								liamneosalcedo<span class="text-dim">@</span>gentoo
 							</span>
-							<span class="text-dim ml-2 text-sm sm:text-base">({displayName})</span>
+							<span class="text-dim ml-2 text-xs sm:text-sm">({displayName})</span>
 						</div>
-						<div class="text-[#54487A] mb-4 select-none" aria-hidden="true">
+						<div class="text-[#54487A] mb-3 select-none" aria-hidden="true">
 							--------------------------------------------------
 						</div>
 
-						<div class="space-y-2.5 text-sm sm:text-base leading-relaxed">
+						<div class="space-y-1.5 text-xs sm:text-sm">
 							{personalFastfetch.map(({ k, v }) => (
-								<div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
-									<span class="font-bold text-accent sm:min-w-[140px] shrink-0">
+								<div class="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-3">
+									<span class="font-bold text-accent sm:min-w-[115px] shrink-0">
 										{k}:
 									</span>
 									<span class="text-fg">{v}</span>
@@ -241,50 +241,50 @@ const uses = sections.uses;
 							))}
 						</div>
 
-						<div class="mt-6 border border-[#54487A] bg-[#151320] p-4 sm:p-5 text-sm sm:text-base text-dim leading-relaxed">
+						<div class="mt-5 border border-[#54487A] bg-[#151320] p-3 text-xs text-dim leading-relaxed">
 							<span class="text-accent font-bold">note:</span> Building fast, keyboard-centric web apps and Linux setups while studying BSIT—combining low-level C/Linux fundamentals with modern full-stack TypeScript frameworks.
 						</div>
 					</div>
 
 					<!-- Gentoo Palette Swatches & Quick Switcher -->
-					<div class="mt-8 pt-6 border-t border-[#54487A]/50 flex flex-wrap items-center justify-between gap-6">
+					<div class="mt-6 pt-4 border-t border-[#54487A]/50 flex flex-wrap items-center justify-between gap-4">
 						<div>
-							<div class="text-xs uppercase tracking-wider text-dim mb-2">
+							<div class="text-[10px] uppercase tracking-wider text-dim mb-1.5">
 								gentoo-rio palette
 							</div>
-							<div class="flex items-center gap-2">
+							<div class="flex items-center gap-1.5">
 								{paletteSwatches.map((s) => (
-									<div class="flex flex-col items-center gap-1">
+									<div class="flex flex-col items-center gap-0.5">
 										<span
-											class="w-8 h-5 border border-[#54487A]"
+											class="w-6 h-4 border border-[#54487A]"
 											style={`background-color: ${s.hex};`}
 											title={`${s.label}: ${s.hex}`}
 										/>
-										<span class="text-[10px] sm:text-xs text-dim">{s.label}</span>
+										<span class="text-[9px] text-dim">{s.label}</span>
 									</div>
 								))}
 							</div>
 						</div>
 
-						<div class="flex flex-wrap gap-3 text-sm sm:text-base">
+						<div class="flex flex-wrap gap-2 text-xs">
 							<button
 								type="button"
 								data-fs-switch="about"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3 py-1.5 text-accent hover:border-[#9B87F5]"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-2.5 py-1 text-accent hover:border-[#9B87F5]"
 							>
 								→ about.md
 							</button>
 							<button
 								type="button"
 								data-fs-switch="projects"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3 py-1.5 text-accent hover:border-[#9B87F5]"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-2.5 py-1 text-accent hover:border-[#9B87F5]"
 							>
 								→ projects/
 							</button>
 							<button
 								type="button"
 								data-fs-switch="contact"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3 py-1.5 text-accent hover:border-[#9B87F5]"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-2.5 py-1 text-accent hover:border-[#9B87F5]"
 							>
 								→ contact
 							</button>

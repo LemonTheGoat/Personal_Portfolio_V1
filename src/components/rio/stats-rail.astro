@@ -3,7 +3,7 @@ interface Metric {
 	id: string;
 	label: string;
 	initial: string;
-	mode: "load" | "mem" | "intr" | "syscall" | "context" | "etherin" | "etherou";
+	mode: "load" | "mem" | "intr" | "syscall" | "context" | "etherin" | "etherou" | "swap" | "net" | "disk" | "temp" | "proc" | "uptm";
 }
 
 const metrics: Metric[] = [
@@ -14,6 +14,12 @@ const metrics: Metric[] = [
 	{ id: "context", label: "context", initial: "46420", mode: "context" },
 	{ id: "etherin", label: "etherin", initial: "16754", mode: "etherin" },
 	{ id: "etherou", label: "etherou", initial: "16720", mode: "etherou" },
+	{ id: "swap", label: "swap", initial: "0%", mode: "swap" },
+	{ id: "net", label: "net", initial: "11.5K", mode: "net" },
+	{ id: "disk", label: "disk", initial: "2481", mode: "disk" },
+	{ id: "temp", label: "temp", initial: "47C", mode: "temp" },
+	{ id: "proc", label: "proc", initial: "312", mode: "proc" },
+	{ id: "uptm", label: "uptm", initial: "114d", mode: "uptm" },
 ];
 ---
 
@@ -22,7 +28,7 @@ const metrics: Metric[] = [
 	data-rio-window="stats"
 	data-focused="false"
 	aria-label="Plan 9 stats system telemetry"
-	data-rail-align="ncmpcpp"
+	data-rail-align="uses"
 	class="rio-window hidden lg:flex flex-col w-[148px] shrink-0 self-start select-none z-30 overflow-hidden"
 >
 	<!-- Dual column Plan 9 stats header matching plan9rice.png -->
@@ -34,7 +40,7 @@ const metrics: Metric[] = [
 	<!-- Stacked telemetry sparkline cells -->
 	<div class="flex-1 flex flex-col divide-y divide-border min-h-0">
 		{metrics.map((m) => (
-			<div class="flex-1 flex min-h-[68px] relative bg-panel">
+			<div class="flex h-[120px] shrink-0 relative bg-panel">
 				{/* Vertical stacked letter gutter (Plan 9 stats signature) */}
 				<div
 					class="w-[15px] shrink-0 border-r border-border bg-[var(--color-acme-bar)] flex flex-col items-center justify-center py-0.5 text-[9px] leading-[1.02] font-bold text-dim uppercase"
@@ -123,6 +129,22 @@ const metrics: Metric[] = [
 					const burst = Math.random() > 0.75 ? 0.52 * Math.random() : 0;
 					const v = Math.max(0.05, Math.min(0.95, 0.12 + Math.random() * 0.12 + burst));
 					return { y: v, display: String(Math.round(12000 + v * 9400)) };
+				}
+				case "swap": {
+					const v = Math.max(0.02, Math.min(0.2, prev + (Math.random() - 0.5) * 0.02));
+					return { y: v, display: `${Math.round(v * 100)}%` };
+				}
+				case "temp": {
+					const v = Math.max(0.3, Math.min(0.8, prev + (Math.random() - 0.5) * 0.06));
+					return { y: v, display: `${Math.round(34 + v * 30)}C` };
+				}
+				case "proc": {
+					const v = Math.max(0.1, Math.min(0.9, prev + (Math.random() - 0.5) * 0.2));
+					return { y: v, display: String(Math.round(180 + v * 140)) };
+				}
+				case "uptm": {
+					const v = Math.max(0.4, Math.min(0.6, prev + (Math.random() - 0.5) * 0.01));
+					return { y: v, display: "114d" };
 				}
 				default: {
 					const burst = Math.random() > 0.78 ? 0.48 * Math.random() : 0;
@@ -250,7 +272,7 @@ const metrics: Metric[] = [
 		});
 
 		// Stretch the rail from the top of the page down to the bottom of the
-		// window it is aligned to (ncmpcpp, flush with uses.conf), above cava.
+		// window it is aligned to (uses.conf, flush with ncmpcpp), above cava.
 		const railEl: HTMLElement = rail;
 		const alignTarget = document.getElementById(railEl.dataset.railAlign || "");
 		function alignRailHeight() {

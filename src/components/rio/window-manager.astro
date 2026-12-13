@@ -102,6 +102,12 @@
 			const body = w.querySelector<HTMLElement>(":scope > div:last-child");
 			if (body) body.hidden = false;
 		}
+		for (const el of document.querySelectorAll<HTMLElement>("[data-rio-resizable]")) {
+			el.style.width = "";
+			el.style.height = "";
+			el.style.flex = "";
+			el.dataset.maximized = "false";
+		}
 		flashStatus("layout reset");
 	}
 
@@ -370,6 +376,48 @@
 			if (!id) return;
 			const srcTile = document.querySelector<HTMLElement>(`[data-rio-window="${id}"]`);
 			maximizeWindow(id, srcTile);
+		});
+	});
+
+	// Resizable rio windows (ncmpcpp): [ ⛶ Max ] toggle & bottom-right resize grip (desktop only)
+	document.querySelectorAll<HTMLButtonElement>("[data-rio-fullscreen]").forEach((btn) => {
+		btn.addEventListener("click", (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			const win = btn.closest<HTMLElement>("[data-rio-window]");
+			if (!win) return;
+			focusWindow(win);
+			const maximize = win.dataset.maximized !== "true";
+			win.dataset.maximized = maximize ? "true" : "false";
+			flashStatus(`${maximize ? "maximized" : "restored"} ${win.dataset.rioWindow}`);
+		});
+	});
+
+	document.querySelectorAll<HTMLElement>("[data-rio-resize]").forEach((grip) => {
+		grip.addEventListener("pointerdown", (e) => {
+			const win = grip.closest<HTMLElement>("[data-rio-window]");
+			if (!win || window.innerWidth < 1024 || win.dataset.maximized === "true") return;
+			e.preventDefault();
+			e.stopPropagation();
+			focusWindow(win);
+
+			const startRect = win.getBoundingClientRect();
+			const startX = e.clientX;
+			const startY = e.clientY;
+
+			const onMove = (ev: PointerEvent) => {
+				win.style.flex = "none";
+				win.style.width = `${Math.max(320, startRect.width + ev.clientX - startX)}px`;
+				win.style.height = `${Math.max(240, startRect.height + ev.clientY - startY)}px`;
+			};
+
+			const onUp = () => {
+				window.removeEventListener("pointermove", onMove);
+				window.removeEventListener("pointerup", onUp);
+			};
+
+			window.addEventListener("pointermove", onMove);
+			window.addEventListener("pointerup", onUp);
 		});
 	});
 
@@ -691,6 +739,8 @@
 	document.addEventListener("keydown", (e) => {
 		if (e.key === "Escape") {
 			if (contextMenu) contextMenu.hidden = true;
+			const maximized = document.querySelector<HTMLElement>('[data-maximized="true"]');
+			if (maximized && !fsOpen) maximized.dataset.maximized = "false";
 			const bootEl = document.getElementById("openrc-boot");
 			const bootVisible = bootEl && getComputedStyle(bootEl).display !== "none";
 			if (!bootVisible && fsOpen) {
