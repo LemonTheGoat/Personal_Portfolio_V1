@@ -1,0 +1,865 @@
+---
+import DistroLogo from "@/components/logos/distro-logo.astro";
+import config from "@/config.json";
+
+const { current, site, sections } = config;
+const displayName =
+	"display_name" in site && site.display_name ? site.display_name : site.title;
+
+const personalFastfetch = [
+	{ k: "role", v: "3rd-Year BSIT Student" },
+	{ k: "focus", v: "Linux Systems, Full-Stack Web & Cybersecurity" },
+	{ k: "editor", v: "vim / neovim" },
+	{ k: "wm", v: "rio / Window Maker" },
+	{ k: "shell", v: "fish" },
+	{ k: "languages", v: "C, Python, TypeScript, SQL" },
+	{ k: "frameworks", v: "Astro, Nuxt/Vue, Node.js, Tailwind" },
+	{ k: "status", v: "Open to Internships & Collaborations" },
+];
+
+const paletteSwatches = [
+	{ hex: "#0D0C14", label: "bg" },
+	{ hex: "#151320", label: "panel" },
+	{ hex: "#54487A", label: "border" },
+	{ hex: "#6E56AF", label: "violet" },
+	{ hex: "#9B87F5", label: "accent" },
+	{ hex: "#8882A6", label: "dim" },
+	{ hex: "#EAE8F5", label: "fg" },
+];
+
+const skillsMatrix = [
+	{
+		category: "Languages",
+		flag: 'LANGUAGES="c python typescript sql bash"',
+		items: ["C", "Python", "TypeScript / JavaScript", "SQL", "Bash / Fish", "HTML5 / CSS3"],
+	},
+	{
+		category: "Frontend",
+		flag: 'FRONTEND="astro nuxt vue tailwindcss"',
+		items: ["Astro", "Nuxt 3", "Vue.js", "Tailwind CSS v4", "Responsive TUI & Web UI"],
+	},
+	{
+		category: "Backend & DB",
+		flag: 'BACKEND="nodejs express postgresql rest"',
+		items: ["Node.js", "Express.js", "PostgreSQL", "Relational Schema Design", "Full CRUD & REST APIs"],
+	},
+	{
+		category: "Systems & Security",
+		flag: 'USE="openrc rio x11 hardening git -systemd"',
+		items: [
+			"Gentoo Linux (OpenRC)",
+			"Devuan Linux",
+			"Linux CLI & Shell Scripting",
+			"Git & GitHub Workflows",
+			"Cybersecurity & Network Fundamentals",
+		],
+	},
+];
+
+// Enriched metadata per project for the 3-column fullscreen ranger inspector
+const projectExtras: Record<
+	string,
+	{ stack: string[]; features: string[]; mode: string }
+> = {
+	it109_emfv1: {
+		mode: "drwxr-xr-x  full-crud",
+		stack: ["Full-Stack Web", "SQL / Relational DB", "CRUD Architecture", "Git Branch Workflow"],
+		features: [
+			"End-to-end Create, Read, Update, and Delete workflows built for IT 109 on the emfv1-error404-fullcrud branch.",
+			"Structured form validation, database persistence, and error-safe route handling.",
+			"Collaborative multi-branch Git development under team conventions.",
+		],
+	},
+	"bank-frontend": {
+		mode: "drwxr-xr-x  frontend",
+		stack: ["Frontend UI", "Responsive CSS", "Component Architecture", "JavaScript"],
+		features: [
+			"Clean, modern digital banking interface designed around clarity and fast account overview.",
+			"Responsive dashboard cards, transaction history tables, and balance summaries.",
+			"Modular UI structure ready to pair with RESTful financial APIs.",
+		],
+	},
+	firstnuxtapplication: {
+		mode: "drwxr-xr-x  nuxt-vue",
+		stack: ["Nuxt 3", "Vue 3", "File-Based Routing", "Reactive State"],
+		features: [
+			"Hands-on Nuxt and Vue single-page/SSR application exploring modern Vue composition patterns.",
+			"Directory-driven routing, reusable layout shells, and reactive component state.",
+			"Fast developer feedback loop and clean component hierarchy.",
+		],
+	},
+	"devuan-xfce-rice": {
+		mode: "drwxr-xr-x  dotfiles",
+		stack: ["Devuan Linux", "XFCE4", "SysVinit / OpenRC", "Shell Dotfiles"],
+		features: [
+			"Minimalist systemd-free Devuan Linux + XFCE desktop customization focused on low memory overhead.",
+			"Curated GTK/window theming, panel layout, terminal palette, and keybindings.",
+			"Reproducible dotfile layout for crisp, distraction-free daily coding.",
+		],
+	},
+};
+
+const projects = sections.projects.projects;
+const contact = sections.contact;
+const uses = sections.uses;
+---
+
+<!-- Dimmed & Frosted KWin Desktop Backdrop -->
+<div
+	id="rio-fs-backdrop"
+	hidden
+	aria-hidden="true"
+	class="fixed inset-0 z-[900] bg-[#0D0C14]/85 backdrop-blur-md opacity-0 transition-opacity duration-250"
+></div>
+
+<!-- Plan 9 rio Fullscreen Window with KWin Origin-Aware FLIP Morph -->
+<div
+	id="rio-fs-window"
+	hidden
+	role="dialog"
+	aria-modal="true"
+	aria-labelledby="rio-fs-path"
+	tabindex="-1"
+	class="fixed inset-4 sm:inset-8 z-[910] bg-[#151320] border-2 border-[#9B87F5] rio-kwin-glow flex flex-col overflow-hidden focus:outline-none"
+>
+	<!-- Two-tier Plan 9 acme Fullscreen Window Chrome -->
+	<header id="rio-fs-header" class="select-none shrink-0">
+		<!-- Row 1: Workspace / Buffer Switcher Bar -->
+		<div class="flex items-center justify-between gap-2 bg-[var(--color-acme-bar)] border-b border-[#54487A] px-3 py-1 text-[11px] text-dim">
+			<div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap">
+				<span class="inline-block w-2.5 h-2.5 bg-[#9B87F5] shrink-0" aria-hidden="true"></span>
+				<span class="text-fg font-bold">rio::fullscreen</span>
+				<span class="text-[#54487A]">|</span>
+				<button type="button" data-fs-switch="hero" class="cursor-pointer hover:text-accent transition-colors">gfetch</button>
+				<button type="button" data-fs-switch="portrait" class="cursor-pointer hover:text-accent transition-colors">portrait</button>
+				<button type="button" data-fs-switch="about" class="cursor-pointer hover:text-accent transition-colors">about.md</button>
+				<button type="button" data-fs-switch="projects" class="cursor-pointer hover:text-accent transition-colors">projects</button>
+				<button type="button" data-fs-switch="contact" class="cursor-pointer hover:text-accent transition-colors">contact</button>
+				<button type="button" data-fs-switch="uses" class="cursor-pointer hover:text-accent transition-colors">uses.conf</button>
+			</div>
+			<span class="hidden md:inline text-[10px] text-dim shrink-0">
+				dblclick header or press ESC to restore
+			</span>
+		</div>
+
+		<!-- Row 2: Active File Tag Bar -->
+		<div
+			id="rio-fs-titlebar"
+			title="Double-click title bar to restore window"
+			class="flex items-center justify-between gap-2 bg-[var(--color-acme-tag-active)] border-b-2 border-[#9B87F5] px-3 py-1.5 text-xs cursor-pointer"
+		>
+			<div class="flex items-center gap-2 min-w-0">
+				<span class="inline-block w-3 h-3 bg-[#9B87F5] border border-[#9B87F5] shrink-0" aria-hidden="true"></span>
+				<span id="rio-fs-path" class="truncate font-bold text-[#EAE8F5]">
+					/usr/dev/portrait.png
+				</span>
+			</div>
+
+			<div class="flex items-center gap-2.5 text-xs shrink-0">
+				<button
+					type="button"
+					data-fs-snarf
+					class="cursor-pointer text-dim hover:text-accent transition-colors hidden sm:inline"
+				>
+					Snarf
+				</button>
+				<span class="text-[#54487A] hidden sm:inline">|</span>
+				<button
+					type="button"
+					data-fs-close
+					class="cursor-pointer border border-[#54487A] bg-[#0D0C14] px-2 py-0.5 text-[#EAE8F5] hover:border-[#9B87F5] hover:text-[#9B87F5] transition-colors"
+				>
+					Restore
+				</button>
+				<button
+					type="button"
+					data-fs-close
+					aria-label="Close fullscreen window"
+					class="cursor-pointer border border-[#9B87F5] bg-[#6E56AF]/30 px-2 py-0.5 font-bold text-[#EAE8F5] hover:bg-[#9B87F5] hover:text-[#0D0C14] transition-colors"
+				>
+					[ × ]
+				</button>
+			</div>
+		</div>
+	</header>
+
+	<!-- Scrollable Fullscreen Viewport Body -->
+	<div id="rio-fs-body" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[#151320]">
+		<!-- ═══════════════════════════════════════════════════════════════
+		     1. PORTRAIT PANE -> Personal fastfetch Developer Card
+		     ═══════════════════════════════════════════════════════════════ -->
+		<div data-fs-pane="portrait" hidden class="h-full">
+			<div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+				<!-- Left: Clear visible /portrait2.png inside 2px Gentoo-purple frame -->
+				<div class="lg:col-span-5 flex flex-col">
+					<div class="border-2 border-[#9B87F5] bg-[#08070C] overflow-hidden">
+						<img
+							id="rio-fs-portrait2"
+							src="/portrait2.png"
+							alt={`${displayName} full-color dithered portrait`}
+							width="1024"
+							height="1024"
+							class="portrait-pixel block w-full aspect-square object-cover"
+						/>
+					</div>
+					<div class="mt-2 border border-[#54487A] bg-[#0D0C14] px-3 py-1.5 flex items-center justify-between text-[11px] text-dim">
+						<span>page /public/portrait2.png</span>
+						<span class="text-accent">1024×1024 · object-cover</span>
+					</div>
+				</div>
+
+				<!-- Right: Personal fastfetch Readout about Liam Neo C. Salcedo -->
+				<div class="lg:col-span-7 flex flex-col justify-between border-2 border-[#54487A] bg-[#0D0C14]/75 p-4 sm:p-6">
+					<div>
+						<div class="text-xs text-dim border-b border-[#54487A]/50 pb-2 mb-4 flex items-center justify-between">
+							<span>
+								<span class="text-accent font-bold">liamneosalcedo@gentoo</span>{" "}
+								<span class="text-dim">%</span>{" "}
+								<span class="text-fg">fastfetch --config personal.jsonc</span>
+							</span>
+							<span class="text-[11px] text-accent">profile</span>
+						</div>
+
+						<div class="mb-1">
+							<span class="text-base sm:text-lg font-bold text-accent">
+								liamneosalcedo<span class="text-dim">@</span>gentoo
+							</span>
+							<span class="text-dim ml-2 text-xs sm:text-sm">({displayName})</span>
+						</div>
+						<div class="text-[#54487A] mb-3 select-none" aria-hidden="true">
+							--------------------------------------------------
+						</div>
+
+						<div class="space-y-1.5 text-xs sm:text-sm">
+							{personalFastfetch.map(({ k, v }) => (
+								<div class="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-3">
+									<span class="font-bold text-accent sm:min-w-[115px] shrink-0">
+										{k}:
+									</span>
+									<span class="text-fg">{v}</span>
+								</div>
+							))}
+						</div>
+
+						<div class="mt-5 border border-[#54487A] bg-[#151320] p-3 text-xs text-dim leading-relaxed">
+							<span class="text-accent font-bold">note:</span> Building fast, keyboard-centric web apps and Linux setups while studying BSIT—combining low-level C/Linux fundamentals with modern full-stack TypeScript frameworks.
+						</div>
+					</div>
+
+					<!-- Gentoo Palette Swatches & Quick Switcher -->
+					<div class="mt-6 pt-4 border-t border-[#54487A]/50 flex flex-wrap items-center justify-between gap-4">
+						<div>
+							<div class="text-[10px] uppercase tracking-wider text-dim mb-1.5">
+								gentoo-rio palette
+							</div>
+							<div class="flex items-center gap-1.5">
+								{paletteSwatches.map((s) => (
+									<div class="flex flex-col items-center gap-0.5">
+										<span
+											class="w-6 h-4 border border-[#54487A]"
+											style={`background-color: ${s.hex};`}
+											title={`${s.label}: ${s.hex}`}
+										/>
+										<span class="text-[9px] text-dim">{s.label}</span>
+									</div>
+								))}
+							</div>
+						</div>
+
+						<div class="flex flex-wrap gap-2 text-xs">
+							<button
+								type="button"
+								data-fs-switch="about"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-2.5 py-1 text-accent hover:border-[#9B87F5]"
+							>
+								→ about.md
+							</button>
+							<button
+								type="button"
+								data-fs-switch="projects"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-2.5 py-1 text-accent hover:border-[#9B87F5]"
+							>
+								→ projects/
+							</button>
+							<button
+								type="button"
+								data-fs-switch="contact"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-2.5 py-1 text-accent hover:border-[#9B87F5]"
+							>
+								→ contact
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ═══════════════════════════════════════════════════════════════
+		     2. HOME PANE -> Expanded gfetch System, Toolchain & Quick-Commands
+		     ═══════════════════════════════════════════════════════════════ -->
+		<div data-fs-pane="hero" hidden class="h-full">
+			<div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+				<!-- Left: Full System & Compiler Toolchain Specs -->
+				<div class="lg:col-span-7 border-2 border-[#54487A] bg-[#0D0C14]/80 p-4 sm:p-6">
+					<div class="text-xs text-dim border-b border-[#54487A]/50 pb-2 mb-4">
+						<span class="text-accent font-bold">liamneosalcedo@gentoo</span>{" "}
+						<span class="text-dim">%</span>{" "}
+						<span class="text-fg">gfetch --verbose &amp;&amp; emerge --info</span>
+					</div>
+
+					<div class="flex flex-col sm:flex-row items-start gap-6">
+						<div class="shrink-0 overflow-x-auto">
+							<DistroLogo />
+						</div>
+
+						<div class="flex-1 min-w-0 text-xs sm:text-[13px] space-y-1">
+							<div class="text-base font-bold text-accent">
+								{site.author}<span class="text-dim">@</span>{site.handle_suffix}
+							</div>
+							<div class="text-fg font-medium">
+								{displayName} · <span class="text-c2">{site.job_title}</span>
+							</div>
+							<div class="text-[#54487A] py-1 select-none">--------------------------------------</div>
+							<div><span class="text-accent font-bold inline-block w-24">os:</span> Gentoo Linux (rolling) x86_64</div>
+							<div><span class="text-accent font-bold inline-block w-24">init:</span> OpenRC 0.54 (runlevel: default)</div>
+							<div><span class="text-accent font-bold inline-block w-24">kernel:</span> 6.18.40-cachyos SMP PREEMPT_DYNAMIC</div>
+							<div><span class="text-accent font-bold inline-block w-24">wm:</span> rio / Window Maker (X11)</div>
+							<div><span class="text-accent font-bold inline-block w-24">shell:</span> fish 3.7 + POSIX bash</div>
+							<div><span class="text-accent font-bold inline-block w-24">terminal:</span> 9term / alacritty</div>
+							<div><span class="text-accent font-bold inline-block w-24">compiler:</span> GCC 14.2.1 (-O3 -march=znver3 -pipe)</div>
+							<div><span class="text-accent font-bold inline-block w-24">cpu:</span> {current.cpu} (6C / 12T)</div>
+							<div><span class="text-accent font-bold inline-block w-24">gpu:</span> {current.gpu} (nvidia-drm)</div>
+							<div><span class="text-accent font-bold inline-block w-24">ram:</span> {current.memory}</div>
+							<div><span class="text-accent font-bold inline-block w-24">display:</span> {current.resolution} @ 60Hz</div>
+							<div><span class="text-accent font-bold inline-block w-24">font:</span> JetBrains Mono</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Right: Dotfile Philosophy + Interactive Quick Commands -->
+				<div class="lg:col-span-5 flex flex-col gap-5">
+					<div class="border-2 border-[#54487A] bg-[#0D0C14]/80 p-4 sm:p-5">
+						<div class="text-xs font-bold text-accent uppercase tracking-wider mb-2">
+							cat ~/.config/rio/philosophy.txt
+						</div>
+						<ul class="space-y-2 text-xs text-fg/90 leading-relaxed">
+							<li>
+								<span class="text-accent font-bold">[01]</span>{" "}
+								<strong>Zero Bloat Geometry:</strong> Strictly 0px corners, crisp 2px–3px borders, high-contrast obsidian &amp; Gentoo violet surfaces.
+							</li>
+							<li>
+								<span class="text-accent font-bold">[02]</span>{" "}
+								<strong>Init &amp; System Clarity:</strong> Preference for transparent init scripts (OpenRC / SysVinit), declarative configs, and knowing every service running on the machine.
+							</li>
+							<li>
+								<span class="text-accent font-bold">[03]</span>{" "}
+								<strong>Web Craft:</strong> Static-first Astro &amp; modern Vue/Nuxt engineering with 60fps native browser APIs instead of heavy runtime bloat.
+							</li>
+						</ul>
+					</div>
+
+					<div class="border-2 border-[#54487A] bg-[#0D0C14]/80 p-4 sm:p-5">
+						<div class="text-xs font-bold text-accent uppercase tracking-wider mb-3">
+							term% interactive quick-commands
+						</div>
+						<div class="grid grid-cols-2 gap-2 text-xs">
+							<button
+								type="button"
+								data-fs-switch="about"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3 py-2 text-left hover:border-[#9B87F5] hover:text-accent transition-colors"
+							>
+								<span class="text-accent">$</span> about --skills
+							</button>
+							<button
+								type="button"
+								data-fs-switch="projects"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3 py-2 text-left hover:border-[#9B87F5] hover:text-accent transition-colors"
+							>
+								<span class="text-accent">$</span> ranger ~/projects
+							</button>
+							<button
+								type="button"
+								data-fs-switch="portrait"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3 py-2 text-left hover:border-[#9B87F5] hover:text-accent transition-colors"
+							>
+								<span class="text-accent">$</span> fastfetch --me
+							</button>
+							<button
+								type="button"
+								data-fs-switch="contact"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3 py-2 text-left hover:border-[#9B87F5] hover:text-accent transition-colors"
+							>
+								<span class="text-accent">$</span> mutt -f contact
+							</button>
+							<button
+								type="button"
+								data-fs-reboot
+								class="col-span-2 cursor-pointer border border-[#6E56AF] bg-[#6E56AF]/20 px-3 py-2 text-left text-accent hover:bg-[#6E56AF]/35 transition-colors"
+							>
+								<span class="text-fg font-bold">$</span> sudo /sbin/reboot (launch GNU GRUB 2.12)
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ═══════════════════════════════════════════════════════════════
+		     3. ABOUT PANE -> lazygit + nvim Split View & make.conf Skills Matrix
+		     ═══════════════════════════════════════════════════════════════ -->
+		<div data-fs-pane="about" hidden class="min-h-full">
+			<div class="min-h-full flex flex-col justify-center">
+				<div class="my-auto mx-auto w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+					<!-- Left: nvim /usr/dev/about.md Academic Background & Interests -->
+					<div class="lg:col-span-6 border-2 border-[#54487A] bg-[#0D0C14]/85 flex flex-col">
+						<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-3 py-1.5 flex items-center justify-between text-xs">
+							<span class="text-accent font-bold">nvim /usr/dev/about.md</span>
+							<span class="text-dim">utf-8 · markdown · [RO]</span>
+						</div>
+
+						<div class="p-4 sm:p-5 space-y-4 text-xs sm:text-[13px] leading-relaxed flex-1">
+							<div>
+								<div class="text-accent font-bold mb-1">## Academic Background</div>
+								<p class="text-fg/95">
+									I am <strong>{displayName}</strong>, an enthusiastic <strong>3rd-Year Bachelor of Science in Information Technology (BSIT)</strong> student focused on systems literacy, full-stack software construction, and security-minded engineering.
+								</p>
+							</div>
+
+							<div>
+								<div class="text-accent font-bold mb-1.5">## Core Focus Areas</div>
+								<div class="space-y-2.5">
+									<div class="border-l-2 border-[#9B87F5] pl-3">
+										<div class="font-bold text-fg">1. Linux Systems &amp; Administration</div>
+										<p class="text-dim text-xs mt-0.5">
+											Hands-on experience with Gentoo (OpenRC) and Devuan Linux, custom window manager ricing (Plan 9 rio, Window Maker, XFCE), shell automation, and understanding Linux from bootloader to user space.
+										</p>
+									</div>
+									<div class="border-l-2 border-[#6E56AF] pl-3">
+										<div class="font-bold text-fg">2. Frontend &amp; Full-Stack Web Engineering</div>
+										<p class="text-dim text-xs mt-0.5">
+											Designing responsive, high-contrast interfaces with Astro, Nuxt/Vue, and Tailwind CSS, backed by Node.js/Express APIs and normalized SQL/PostgreSQL databases.
+										</p>
+									</div>
+									<div class="border-l-2 border-[#54487A] pl-3">
+										<div class="font-bold text-fg">3. Cybersecurity Fundamentals</div>
+										<p class="text-dim text-xs mt-0.5">
+											Studying network security, Linux privilege separation, input validation, safe CRUD query patterns, and defensive system hardening.
+										</p>
+									</div>
+								</div>
+							</div>
+
+							<div class="border-t border-[#54487A]/50 pt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-dim">
+								<span>⎇ branch: main (since 2024)</span>
+								<span class="text-accent">NORMAL · 100%</span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Right: /etc/portage/make.conf Categorized Skills Matrix -->
+					<div class="lg:col-span-6 border-2 border-[#54487A] bg-[#0D0C14]/85 flex flex-col">
+						<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-3 py-1.5 flex items-center justify-between text-xs">
+							<span class="text-accent font-bold">/etc/portage/make.conf — skills matrix</span>
+							<span class="text-dim">gentoo-portage</span>
+						</div>
+
+						<div class="p-4 sm:p-5 space-y-3.5 flex-1">
+							<div class="border border-[#54487A] bg-[#151320] p-2.5 text-[11px] text-dim font-mono">
+								<div>COMMON_FLAGS="-O3 -march=znver3 -pipe -flto=thin"</div>
+								<div>MAKEOPTS="-j12" &nbsp;# AMD Ryzen 5 5600GT</div>
+							</div>
+
+							<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+								{skillsMatrix.map((group) => (
+									<div class="border border-[#54487A] bg-[#151320] p-3 flex flex-col justify-between">
+										<div>
+											<div class="text-xs font-bold text-accent mb-1">
+												[{group.category}]
+											</div>
+											<div class="text-[10px] text-dim mb-2.5 break-all">
+												{group.flag}
+											</div>
+											<ul class="flex flex-wrap gap-1.5 text-xs">
+												{group.items.map((skill) => (
+													<li class="border border-[#54487A] bg-[#0D0C14] px-2 py-0.5 text-fg">
+														<span class="text-accent mr-1">+</span>{skill}
+													</li>
+												))}
+											</ul>
+										</div>
+									</div>
+								))}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ═══════════════════════════════════════════════════════════════
+		     4. PROJECTS PANE -> True 3-Column ranger File Manager
+		     ═══════════════════════════════════════════════════════════════ -->
+		<div data-fs-pane="projects" hidden class="h-full">
+			<div class="max-w-6xl mx-auto flex flex-col border-2 border-[#54487A] bg-[#0D0C14]/90">
+				<!-- Ranger Top Path Header -->
+				<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+					<div>
+						<span class="text-accent font-bold">ranger</span>{" "}
+						<span class="text-dim">/home/liamneosalcedo/projects/</span>
+						<span id="fs-ranger-current-slug" class="text-fg font-bold">{projects[0]?.name}</span>
+					</div>
+					<span class="text-[11px] text-dim">3-column miller view · click project to inspect</span>
+				</div>
+
+				<!-- 3-Column Miller Panes -->
+				<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#54487A]">
+					<!-- Col 1: Parent Directory Tree -->
+					<div class="lg:col-span-3 p-3 text-xs space-y-1 bg-[#0D0C14]">
+						<div class="text-[10px] uppercase tracking-wider text-dim mb-2">/home/liamneosalcedo</div>
+						<div class="px-2 py-1 bg-[#6E56AF]/35 border-l-2 border-[#9B87F5] text-accent font-bold flex justify-between">
+							<span>projects/</span>
+							<span>{projects.length}</span>
+						</div>
+						<button type="button" data-fs-switch="about" class="w-full text-left px-2 py-1 text-dim hover:text-fg cursor-pointer flex justify-between">
+							<span>about.md</span>
+							<span>4.2K</span>
+						</button>
+						<button type="button" data-fs-switch="portrait" class="w-full text-left px-2 py-1 text-dim hover:text-fg cursor-pointer flex justify-between">
+							<span>portrait2.png</span>
+							<span>1.2M</span>
+						</button>
+						<button type="button" data-fs-switch="uses" class="w-full text-left px-2 py-1 text-dim hover:text-fg cursor-pointer flex justify-between">
+							<span>uses.conf</span>
+							<span>2.1K</span>
+						</button>
+						<button type="button" data-fs-switch="contact" class="w-full text-left px-2 py-1 text-dim hover:text-fg cursor-pointer flex justify-between">
+							<span>contact.mutt</span>
+							<span>1.4K</span>
+						</button>
+					</div>
+
+					<!-- Col 2: Middle Project Entries List -->
+					<div class="lg:col-span-4 p-3 text-xs space-y-1.5 bg-[#12101C]">
+						<div class="text-[10px] uppercase tracking-wider text-dim mb-2">
+							repositories ({projects.length} items)
+						</div>
+						{projects.map((proj, idx) => (
+							<button
+								type="button"
+								data-fs-project-btn={idx}
+								data-project-name={proj.name}
+								class:list={[
+									"w-full text-left px-2.5 py-2 border transition-colors cursor-pointer flex flex-col gap-0.5",
+									idx === 0
+										? "bg-[#6E56AF]/30 border-[#9B87F5] text-fg"
+										: "bg-[#0D0C14]/60 border-[#54487A]/60 text-dim hover:border-[#9B87F5] hover:text-fg",
+								]}
+							>
+								<div class="flex items-center justify-between gap-2">
+									<span class="font-bold text-accent truncate">{proj.name}/</span>
+									<span class="text-[11px] shrink-0">{proj.stars}</span>
+								</div>
+								<div class="flex items-center justify-between text-[11px] text-dim">
+									<span class="truncate">{proj.repo}</span>
+									<span class="shrink-0 ml-2">{proj.date}</span>
+								</div>
+							</button>
+						))}
+					</div>
+
+					<!-- Col 3: Detailed Preview Inspector -->
+					<div class="lg:col-span-5 p-4 sm:p-5 bg-[#151320]">
+						{projects.map((proj, idx) => {
+							const extra = projectExtras[proj.name] ?? {
+								mode: "drwxr-xr-x  git-repo",
+								stack: ["Git", "Software Engineering"],
+								features: [proj.description],
+							};
+							return (
+								<div data-fs-project-detail={idx} hidden={idx !== 0} class="space-y-4 text-xs">
+									<div class="border-b border-[#54487A] pb-3">
+										<div class="text-[11px] text-dim">{extra.mode} · {proj.updated}</div>
+										<h3 class="text-base font-bold text-accent mt-0.5">{proj.name}</h3>
+										<div class="text-dim break-all mt-0.5">{proj.repo}</div>
+										{"branch" in proj && proj.branch && (
+											<div class="mt-1.5 inline-block border border-[#6E56AF] bg-[#0D0C14] px-2 py-0.5 text-[11px] text-accent">
+												⎇ branch: {proj.branch}
+											</div>
+										)}
+									</div>
+
+									<div>
+										<div class="text-[11px] uppercase tracking-wider text-dim mb-1">Overview</div>
+										<p class="text-fg leading-relaxed">{proj.description}</p>
+									</div>
+
+									<div>
+										<div class="text-[11px] uppercase tracking-wider text-dim mb-1.5">Tech Stack</div>
+										<div class="flex flex-wrap gap-1.5">
+											{extra.stack.map((tag) => (
+												<span class="border border-[#54487A] bg-[#0D0C14] px-2 py-0.5 text-fg">
+													{tag}
+												</span>
+											))}
+										</div>
+									</div>
+
+									<div>
+										<div class="text-[11px] uppercase tracking-wider text-dim mb-1.5">Key Highlights</div>
+										<ul class="space-y-1.5 text-fg/90 leading-relaxed">
+											{extra.features.map((feat) => (
+												<li class="flex items-start gap-2">
+													<span class="text-accent font-bold">•</span>
+													<span>{feat}</span>
+												</li>
+											))}
+										</ul>
+									</div>
+
+									<div class="pt-3 border-t border-[#54487A] flex flex-wrap gap-2.5">
+										<a
+											href={proj.url}
+											target="_blank"
+											rel="noopener"
+											class="border-2 border-[#9B87F5] bg-[#6E56AF]/30 px-3 py-1.5 font-bold text-[#EAE8F5] hover:bg-[#9B87F5] hover:text-[#0D0C14] transition-colors"
+										>
+											→ Open GitHub Repo
+										</a>
+										{"homepage" in proj && proj.homepage && (
+											<a
+												href={proj.homepage}
+												target="_blank"
+												rel="noopener"
+												class="border border-[#54487A] bg-[#0D0C14] px-3 py-1.5 text-accent hover:border-[#9B87F5] transition-colors"
+											>
+												→ Live Demo
+											</a>
+										)}
+										<button
+											type="button"
+											data-copy-value={proj.url}
+											class="cursor-pointer border border-[#54487A] bg-[#0D0C14] px-3 py-1.5 text-dim hover:border-[#9B87F5] hover:text-accent transition-colors"
+										>
+											⎘ Copy URL
+										</button>
+									</div>
+								</div>
+							);
+						})}
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ═══════════════════════════════════════════════════════════════
+		     5. CONTACT PANE -> Centered mutt Client + Composer + Visitor's Note
+		     ═══════════════════════════════════════════════════════════════ -->
+		<div data-fs-pane="contact" hidden class="min-h-full">
+			<div class="min-h-full flex flex-col justify-center">
+				<div class="my-auto mx-auto w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+					<!-- Col 1: Direct Channels + Copy-to-Clipboard -->
+					<div class="lg:col-span-4 border-2 border-[#54487A] bg-[#0D0C14]/85 flex flex-col justify-between">
+						<div>
+							<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-3 py-1.5 flex items-center justify-between text-xs">
+								<span class="text-accent font-bold">mutt -f /usr/dev/contact</span>
+								<span class="text-dim">{contact.inbox.length} links</span>
+							</div>
+
+							<div class="p-3.5 space-y-2.5 text-xs">
+								{contact.inbox.map((item) => {
+									const cleanValue = item.href.startsWith("mailto:")
+										? item.href.replace(/^mailto:/, "")
+										: item.href;
+									return (
+										<div class="border border-[#54487A] bg-[#151320] p-2.5 space-y-1.5">
+											<div class="flex items-center justify-between">
+												<span class="text-[10px] uppercase tracking-wider text-accent font-bold">
+													{"label" in item && item.label ? item.label : "Channel"}
+												</span>
+												<span class="text-[11px] text-dim">{item.date}</span>
+											</div>
+											<div class="text-fg font-medium break-all">{item.from}</div>
+											<div class="flex items-center gap-2 pt-0.5">
+												<a
+													href={item.href}
+													target={item.href.startsWith("mailto:") ? undefined : "_blank"}
+													rel={item.href.startsWith("mailto:") ? undefined : "noopener"}
+													class="border border-[#54487A] bg-[#0D0C14] px-2 py-0.5 text-accent hover:border-[#9B87F5] transition-colors"
+												>
+													→ Open
+												</a>
+												<button
+													type="button"
+													data-copy-value={cleanValue}
+													class="cursor-pointer border border-[#54487A] bg-[#0D0C14] px-2 py-0.5 text-dim hover:border-[#9B87F5] hover:text-fg transition-colors"
+												>
+													⎘ Copy
+												</button>
+											</div>
+										</div>
+									);
+								})}
+							</div>
+						</div>
+
+						<div class="border-t border-[#54487A] bg-[var(--color-acme-bar)] px-3 py-1.5 text-[11px] text-dim">
+							q:Restore · y:Send · c:Copy · ESC:Close
+						</div>
+					</div>
+
+					<!-- Col 2: Interactive mutt Message Composer -->
+					<div class="lg:col-span-4 border-2 border-[#54487A] bg-[#0D0C14]/85 flex flex-col">
+						<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-3 py-1.5 flex items-center justify-between text-xs">
+							<span class="text-accent font-bold">compose :: mail</span>
+							<span id="mutt-compose-status" class="text-[11px] text-accent">ready</span>
+						</div>
+
+						<form
+							id="mutt-compose-form"
+							data-recipient-email={contact.email}
+							class="p-3.5 space-y-2.5 text-xs flex-1 flex flex-col"
+						>
+							<div class="flex items-center gap-2 border-b border-[#54487A]/50 pb-1.5">
+								<span class="text-accent font-bold w-14 shrink-0">To:</span>
+								<span class="text-fg truncate">liamneosalcedo@gentoo</span>
+							</div>
+
+							<label class="flex items-center gap-2 border-b border-[#54487A]/50 pb-1.5">
+								<span class="text-accent font-bold w-14 shrink-0">From:</span>
+								<input
+									type="text"
+									name="sender"
+									placeholder="your.name@domain.com"
+									class="flex-1 min-w-0 bg-transparent text-fg placeholder:text-dim/60 focus:outline-none"
+								/>
+							</label>
+
+							<label class="flex items-center gap-2 border-b border-[#54487A]/50 pb-1.5">
+								<span class="text-accent font-bold w-14 shrink-0">Subject:</span>
+								<input
+									type="text"
+									name="subject"
+									placeholder="Collaboration / Inquiry"
+									class="flex-1 min-w-0 bg-transparent text-fg placeholder:text-dim/60 focus:outline-none"
+								/>
+							</label>
+
+							<label class="flex-1 flex flex-col gap-1 pt-0.5">
+								<span class="text-dim text-[11px]">-- Message Body --</span>
+								<textarea
+									name="body"
+									rows="5"
+									placeholder="Hi Liam, I checked out your Gentoo + Plan 9 rio portfolio..."
+									class="w-full flex-1 min-h-[110px] border border-[#54487A] bg-[#151320] p-2.5 text-fg placeholder:text-dim/60 focus:border-[#9B87F5] focus:outline-none resize-y"
+								></textarea>
+							</label>
+
+							<div class="pt-1 flex flex-wrap items-center gap-2">
+								<button
+									type="submit"
+									class="cursor-pointer border-2 border-[#9B87F5] bg-[#6E56AF]/30 px-2.5 py-1 font-bold text-[#EAE8F5] hover:bg-[#9B87F5] hover:text-[#0D0C14] transition-colors"
+								>
+									✉ Mailto
+								</button>
+								<button
+									type="button"
+									id="mutt-copy-msg"
+									class="cursor-pointer border border-[#54487A] bg-[#151320] px-2.5 py-1 text-accent hover:border-[#9B87F5] transition-colors"
+								>
+									⎘ Copy Message
+								</button>
+							</div>
+						</form>
+					</div>
+
+					<!-- Col 3: Visitor's Note / Guestbook (localStorage persisted) -->
+					<div class="lg:col-span-4 border-2 border-[#54487A] bg-[#0D0C14]/85 flex flex-col">
+						<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-3 py-1.5 flex items-center justify-between text-xs">
+							<span class="text-accent font-bold">/var/log/guestbook</span>
+							<span id="guestbook-count" class="text-[11px] text-dim">3 notes</span>
+						</div>
+
+						<div class="p-3.5 flex-1 flex flex-col gap-3 text-xs min-h-0">
+							<form id="guestbook-form" class="space-y-2 border-b border-[#54487A]/60 pb-3">
+								<label class="block">
+									<span class="text-[10px] uppercase tracking-wider text-dim">Handle / Name</span>
+									<input
+										type="text"
+										name="handle"
+										required
+										maxlength="36"
+										placeholder="guest@gentoo"
+										class="mt-0.5 w-full border border-[#54487A] bg-[#151320] px-2 py-1 text-fg placeholder:text-dim/60 focus:border-[#9B87F5] focus:outline-none"
+									/>
+								</label>
+								<label class="block">
+									<span class="text-[10px] uppercase tracking-wider text-dim">Note</span>
+									<textarea
+										name="note"
+										required
+										rows="2"
+										maxlength="180"
+										placeholder="Leave a quick note for Liam..."
+										class="mt-0.5 w-full border border-[#54487A] bg-[#151320] px-2 py-1 text-fg placeholder:text-dim/60 focus:border-[#9B87F5] focus:outline-none resize-none"
+									></textarea>
+								</label>
+								<button
+									type="submit"
+									class="w-full cursor-pointer border-2 border-[#9B87F5] bg-[#6E56AF]/30 px-2.5 py-1 font-bold text-[#EAE8F5] hover:bg-[#9B87F5] hover:text-[#0D0C14] transition-colors"
+								>
+									[ Sign Guestbook ]
+								</button>
+							</form>
+
+							<div
+								id="guestbook-entries"
+								class="flex-1 space-y-2 overflow-y-auto max-h-[210px] pr-1"
+							></div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ═══════════════════════════════════════════════════════════════
+		     6. USES PANE -> Expanded btop++ Workstation & Stack Monitor
+		     ═══════════════════════════════════════════════════════════════ -->
+		<div data-fs-pane="uses" hidden class="h-full">
+			<div class="max-w-5xl mx-auto border-2 border-[#54487A] bg-[#0D0C14]/85 p-4 sm:p-6 space-y-5 text-xs">
+				<div class="flex items-center justify-between border-b border-[#54487A] pb-2">
+					<span class="text-accent font-bold">btop++ :: {uses.command}</span>
+					<span class="text-dim">{uses.hardware.os} · {uses.hardware.ram}</span>
+				</div>
+
+				<div class="space-y-2.5">
+					{uses.cpu.usage.map((u) => (
+						<div class="grid grid-cols-12 items-center gap-3">
+							<span class="col-span-3 sm:col-span-2 font-bold text-accent">{u.label}</span>
+							<div class="col-span-9 sm:col-span-5 h-4 bg-[#151320] border border-[#54487A]">
+								<div class="h-full bg-[#9B87F5]" style={`width: ${u.percent}%;`} />
+							</div>
+							<span class="col-span-12 sm:col-span-5 text-fg">
+								{u.detail} {"note" in u && u.note ? <span class="text-dim">{u.note}</span> : null}
+							</span>
+						</div>
+					))}
+				</div>
+
+				<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[#54487A]">
+					<div class="border border-[#54487A] bg-[#151320] p-3">
+						<div class="text-dim text-[10px] uppercase">Processor</div>
+						<div class="text-fg font-bold mt-1">{current.cpu}</div>
+					</div>
+					<div class="border border-[#54487A] bg-[#151320] p-3">
+						<div class="text-dim text-[10px] uppercase">Graphics</div>
+						<div class="text-fg font-bold mt-1">{current.gpu}</div>
+					</div>
+					<div class="border border-[#54487A] bg-[#151320] p-3">
+						<div class="text-dim text-[10px] uppercase">Memory</div>
+						<div class="text-fg font-bold mt-1">{uses.memory.used} / {uses.memory.total} GB DDR4</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

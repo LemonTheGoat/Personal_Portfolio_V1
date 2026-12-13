@@ -1,5 +1,6 @@
 ---
 import DistroLogo from "@/components/logos/distro-logo.astro";
+import CavaVisualizer from "@/components/rio/cava-visualizer.astro";
 import ClockWidget from "@/components/rio/clock-widget.astro";
 import RioWindow from "@/components/rio/window.astro";
 import Btop from "@/components/tui/btop/index.astro";
@@ -101,9 +102,21 @@ const info: {
 						<span class="text-dim">%</span>{" "}
 						<span class="text-fg">gfetch</span>
 					</div>
-					<span class="text-[11px] text-dim hidden sm:inline">
-						/dev/cons · click any pane to focus
-					</span>
+					<div class="flex items-center gap-2 text-[11px]">
+						<span class="text-dim hidden sm:inline">
+							/dev/cons · dblclick pane to expand
+						</span>
+						<span class="text-border hidden sm:inline">|</span>
+						<button
+							type="button"
+							data-rio-maximize="hero"
+							title="Expand gfetch window (or double-click pane)"
+							aria-label="Maximize gfetch terminal"
+							class="cursor-pointer text-accent hover:text-fg font-medium transition-colors"
+						>
+							[ ⛶ Max ]
+						</button>
+					</div>
 				</div>
 
 				<div class="flex flex-col sm:flex-row items-start gap-5 sm:gap-7">
@@ -269,6 +282,9 @@ const info: {
 				</RioWindow>
 			</div>
 		</div>
+
+		<!-- ROW 3: Full-Width Reactive cava Audio Visualizer Dock -->
+		<CavaVisualizer />
 	</div>
 </Layout>
 

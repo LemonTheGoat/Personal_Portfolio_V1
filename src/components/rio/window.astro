@@ -12,6 +12,7 @@ interface Props {
 	bodyClass?: string;
 	zIndex?: number;
 	showColBar?: boolean;
+	expandable?: boolean;
 }
 
 const {
@@ -25,12 +26,14 @@ const {
 	bodyClass,
 	zIndex = 10,
 	showColBar = true,
+	expandable = true,
 } = Astro.props;
 ---
 
 <section
 	id={id}
 	data-rio-window={id}
+	data-rio-expandable={expandable ? "true" : "false"}
 	data-focused={focused ? "true" : "false"}
 	style={`z-index: ${zIndex};`}
 	class={cn("rio-window flex flex-col min-w-0", className)}
@@ -54,7 +57,9 @@ const {
 							</button>
 						))}
 					</div>
-					<span class="hidden sm:inline text-[10px] text-dim/80 shrink-0">rio</span>
+					<span class="hidden sm:inline text-[10px] text-dim/80 shrink-0">
+						dblclick: fullscreen
+					</span>
 				</div>
 			)}
 			<div
@@ -83,6 +88,20 @@ const {
 							</button>
 						),
 					)}
+					{expandable && (
+						<>
+							<span class="text-border" aria-hidden="true">|</span>
+							<button
+								type="button"
+								data-rio-maximize={id}
+								title="Expand window (or double-click pane)"
+								aria-label={`Maximize ${path}`}
+								class="cursor-pointer text-accent hover:text-fg font-medium transition-colors"
+							>
+								[ ⛶ Max ]
+							</button>
+						</>
+					)}
 				</div>
 			</div>
 		</header>
@@ -93,7 +112,7 @@ const {
 			{/* Authentic Plan 9 rio/9term left-edge scrollbar rail */}
 			<div
 				data-rio-drag-handle
-				title={`rio :: ${path} (drag on desktop)`}
+				title={`rio :: ${path} (drag on desktop, double-click to expand)`}
 				class="w-3.5 shrink-0 border-r-2 border-border bg-bg/80 flex flex-col p-[2px] select-none lg:cursor-grab lg:active:cursor-grabbing"
 				aria-hidden="true"
 			>

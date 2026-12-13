@@ -32,12 +32,21 @@
 	--text-3xs: 0.5rem;
 }
 
-/* Strictly 0px geometry and zero drop shadows everywhere */
+/* Strictly 0px geometry everywhere; zero drop shadows except KWin active fullscreen glow */
 *,
 *::before,
 *::after {
 	border-radius: 0 !important;
+}
+
+*:not(.rio-kwin-glow),
+*:not(.rio-kwin-glow)::before,
+*:not(.rio-kwin-glow)::after {
 	box-shadow: none !important;
+}
+
+.rio-kwin-glow {
+	box-shadow: 0 0 32px rgba(155, 135, 245, 0.22) !important;
 }
 
 html,

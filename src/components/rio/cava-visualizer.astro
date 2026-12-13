@@ -1,0 +1,298 @@
+---
+// Slim, full-width Plan 9 rio / cava 60fps HTML5 Canvas spectrum visualizer.
+// Runs a smooth rhythmic synth spectrum by default (zero permission popups),
+// with optional live Web Audio API FFT capture from browser tab / system / mic audio.
+---
+
+<section
+	id="cava"
+	aria-label="cava audio spectrum visualizer"
+	class="mt-4 lg:mt-5 w-full bg-[#151320] border border-[#2A2640] flex flex-col min-w-0 select-none"
+>
+	<!-- Plan 9 acme-style cava header bar -->
+	<header class="flex flex-wrap items-center justify-between gap-2 bg-[var(--color-acme-tag)] border-b border-[#2A2640] px-2.5 py-1 text-xs leading-tight">
+		<div class="flex items-center gap-2 min-w-0">
+			<span
+				id="cava-indicator"
+				class="inline-block w-2.5 h-2.5 border border-[#54487A] bg-[#9B87F5] shrink-0"
+				aria-hidden="true"
+			></span>
+			<span class="rio-title-path truncate font-medium text-[#EAE8F5]">
+				/usr/bin/cava — spectrum visualizer
+			</span>
+			<span
+				id="cava-mode-badge"
+				class="hidden sm:inline text-[10px] text-[#8882A6] border-l border-[#2A2640] pl-2"
+			>
+				mode: synth
+			</span>
+		</div>
+
+		<div class="flex items-center gap-2 text-[11px] shrink-0">
+			<button
+				id="cava-audio-btn"
+				type="button"
+				class="cursor-pointer border border-[#54487A] bg-[#0D0C14] px-2 py-0.5 text-[#9B87F5] hover:border-[#9B87F5] hover:text-[#EAE8F5] transition-colors"
+			>
+				[ ♫ listen: tab audio ]
+			</button>
+		</div>
+	</header>
+
+	<!-- 60fps HTML5 Canvas bar equalizer with peak-hold caps -->
+	<div class="relative w-full h-[76px] sm:h-[88px] bg-[#151320] px-2 py-1.5 overflow-hidden">
+		<canvas
+			id="cava-canvas"
+			class="block w-full h-full"
+			aria-label="Live Gentoo purple cava spectrum bars"
+		></canvas>
+	</div>
+</section>
+
+<script>
+	const canvas = document.getElementById("cava-canvas") as HTMLCanvasElement | null;
+	const audioBtn = document.getElementById("cava-audio-btn") as HTMLButtonElement | null;
+	const modeBadge = document.getElementById("cava-mode-badge");
+	const indicator = document.getElementById("cava-indicator");
+
+	if (canvas && audioBtn) {
+		const ctx = canvas.getContext("2d");
+		const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+		let barCount = 56;
+		let levels = new Float32Array(barCount);
+		let peaks = new Float32Array(barCount);
+		let peakVel = new Float32Array(barCount);
+
+		// Live Web Audio state
+		let audioCtx: AudioContext | null = null;
+		let analyser: AnalyserNode | null = null;
+		let mediaStream: MediaStream | null = null;
+		let freqData: Uint8Array<ArrayBuffer> | null = null;
+		let liveMode: "synth" | "tab" | "mic" = "synth";
+
+		function resizeCanvas() {
+			const rect = canvas.getBoundingClientRect();
+			if (rect.width <= 0 || rect.height <= 0) return;
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+			canvas.width = Math.floor(rect.width * dpr);
+			canvas.height = Math.floor(rect.height * dpr);
+
+			const targetBars = Math.max(24, Math.min(72, Math.floor(rect.width / 16)));
+			if (targetBars !== barCount) {
+				barCount = targetBars;
+				levels = new Float32Array(barCount);
+				peaks = new Float32Array(barCount);
+				peakVel = new Float32Array(barCount);
+			}
+		}
+
+		function setModeUI(mode: "synth" | "tab" | "mic", hint?: string) {
+			liveMode = mode;
+			if (mode === "synth") {
+				audioBtn.textContent = "[ ♫ listen: tab audio ]";
+				audioBtn.classList.remove("bg-[#6E56AF]/30", "border-[#9B87F5]", "text-[#EAE8F5]");
+				if (modeBadge) modeBadge.textContent = hint ?? "mode: synth";
+				if (indicator) indicator.style.backgroundColor = "#9B87F5";
+			} else {
+				audioBtn.textContent = "[ ■ stop audio ]";
+				audioBtn.classList.add("bg-[#6E56AF]/30", "border-[#9B87F5]", "text-[#EAE8F5]");
+				if (modeBadge) {
+					modeBadge.textContent =
+						mode === "tab" ? "mode: live tab FFT" : "mode: live mic FFT";
+				}
+				if (indicator) indicator.style.backgroundColor = "#4ADE80";
+			}
+		}
+
+		function disconnectLiveAudio(hint?: string) {
+			if (mediaStream) {
+				mediaStream.getTracks().forEach((t) => t.stop());
+				mediaStream = null;
+			}
+			if (audioCtx) {
+				audioCtx.close().catch(() => {});
+				audioCtx = null;
+			}
+			analyser = null;
+			freqData = null;
+			setModeUI("synth", hint);
+		}
+
+		async function connectLiveAudio() {
+			if (liveMode !== "synth") {
+				disconnectLiveAudio();
+				return;
+			}
+
+			if (!navigator.mediaDevices) {
+				setModeUI("synth", "mode: synth (audio API unavailable)");
+				return;
+			}
+
+			let stream: MediaStream | null = null;
+			let sourceMode: "tab" | "mic" = "tab";
+
+			// Primary: capture browser tab / system audio via getDisplayMedia
+			if (typeof navigator.mediaDevices.getDisplayMedia === "function") {
+				try {
+					const displayStream = await navigator.mediaDevices.getDisplayMedia({
+						video: true,
+						audio: true,
+					});
+					// Immediately stop video track; keep only audio
+					displayStream.getVideoTracks().forEach((t) => t.stop());
+					if (displayStream.getAudioTracks().length > 0) {
+						stream = displayStream;
+						sourceMode = "tab";
+					} else {
+						displayStream.getTracks().forEach((t) => t.stop());
+					}
+				} catch {
+					// User cancelled or browser lacks tab audio capture -> try mic fallback
+				}
+			}
+
+			// Fallback: microphone audio via getUserMedia
+			if (!stream && typeof navigator.mediaDevices.getUserMedia === "function") {
+				try {
+					stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+					sourceMode = "mic";
+				} catch {
+					setModeUI("synth", "mode: synth (capture cancelled)");
+					return;
+				}
+			}
+
+			if (!stream || stream.getAudioTracks().length === 0) {
+				setModeUI("synth", "mode: synth (no audio track)");
+				return;
+			}
+
+			try {
+				const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+				audioCtx = new AudioCtx();
+				const source = audioCtx.createMediaStreamSource(stream);
+				analyser = audioCtx.createAnalyser();
+				analyser.fftSize = 256;
+				analyser.smoothingTimeConstant = 0.78;
+				source.connect(analyser);
+
+				mediaStream = stream;
+				freqData = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
+
+				stream.getAudioTracks()[0].addEventListener("ended", () => {
+					disconnectLiveAudio();
+				});
+
+				setModeUI(sourceMode);
+			} catch {
+				disconnectLiveAudio("mode: synth (audio init error)");
+			}
+		}
+
+		audioBtn.addEventListener("click", () => {
+			void connectLiveAudio();
+		});
+
+		function computeSynthTarget(i: number, n: number, t: number): number {
+			const norm = i / Math.max(1, n - 1);
+			// Rhythmic bass thump + mid harmonic wave + gentle treble shimmer
+			const beat = 0.5 + 0.5 * Math.sin(t * 4.2);
+			const bassEnv = Math.exp(-norm * 3.8) * (0.42 + 0.48 * Math.pow(beat, 3));
+			const midWave =
+				Math.exp(-Math.pow((norm - 0.42) * 3.2, 2)) *
+				(0.28 + 0.36 * Math.abs(Math.sin(t * 2.6 + i * 0.28)));
+			const highShimmer =
+				Math.exp(-Math.pow((norm - 0.78) * 3.6, 2)) *
+				(0.16 + 0.28 * Math.abs(Math.cos(t * 3.9 - i * 0.42)));
+			const ripple = 0.08 * Math.sin(t * 6.5 + i * 0.65) + 0.06 * Math.cos(t * 3.1 - i * 0.22);
+			return Math.max(0.05, Math.min(0.96, bassEnv + midWave + highShimmer + ripple));
+		}
+
+		function drawFrame(now: number) {
+			if (!ctx) return;
+			const w = canvas.width;
+			const h = canvas.height;
+			if (w === 0 || h === 0) {
+				window.requestAnimationFrame(drawFrame);
+				return;
+			}
+
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+			const t = now * 0.001;
+
+			if (analyser && freqData && liveMode !== "synth") {
+				analyser.getByteFrequencyData(freqData);
+				const usableBins = Math.floor(freqData.length * 0.78);
+				for (let i = 0; i < barCount; i++) {
+					const binStart = Math.floor((i / barCount) * usableBins);
+					const binEnd = Math.max(binStart + 1, Math.floor(((i + 1) / barCount) * usableBins));
+					let sum = 0;
+					for (let b = binStart; b < binEnd; b++) sum += freqData[b];
+					const avg = sum / (binEnd - binStart) / 255;
+					const target = Math.max(0.04, Math.min(0.98, Math.pow(avg, 0.92)));
+					levels[i] = levels[i] + (target - levels[i]) * (target > levels[i] ? 0.55 : 0.22);
+				}
+			} else {
+				for (let i = 0; i < barCount; i++) {
+					const target = reducedMotion
+						? 0.15 + 0.35 * Math.abs(Math.sin(i * 0.25))
+						: computeSynthTarget(i, barCount, t);
+					levels[i] = levels[i] + (target - levels[i]) * (target > levels[i] ? 0.38 : 0.16);
+				}
+			}
+
+			// Update classic cava peak-hold caps with gravity falloff
+			for (let i = 0; i < barCount; i++) {
+				if (levels[i] >= peaks[i]) {
+					peaks[i] = levels[i];
+					peakVel[i] = 0;
+				} else {
+					peakVel[i] += 0.00065;
+					peaks[i] = Math.max(levels[i], peaks[i] - peakVel[i]);
+				}
+			}
+
+			ctx.clearRect(0, 0, w, h);
+
+			// Subtle horizontal guide lines
+			ctx.fillStyle = "rgba(84, 72, 122, 0.2)";
+			ctx.fillRect(0, Math.floor(h * 0.33), w, Math.max(1, Math.floor(dpr)));
+			ctx.fillRect(0, Math.floor(h * 0.66), w, Math.max(1, Math.floor(dpr)));
+
+			// Gentoo purple vertical gradient (#54487A -> #6E56AF -> #9B87F5)
+			const grad = ctx.createLinearGradient(0, h, 0, 0);
+			grad.addColorStop(0, "#54487A");
+			grad.addColorStop(0.55, "#6E56AF");
+			grad.addColorStop(1, "#9B87F5");
+
+			const gap = Math.max(2, Math.round(3 * dpr));
+			const totalGaps = gap * (barCount - 1);
+			const barW = Math.max(2, Math.floor((w - totalGaps) / barCount));
+			const usedW = barW * barCount + totalGaps;
+			const offsetX = Math.floor((w - usedW) / 2);
+			const capH = Math.max(2, Math.round(2.5 * dpr));
+
+			for (let i = 0; i < barCount; i++) {
+				const x = offsetX + i * (barW + gap);
+				const barH = Math.max(Math.round(3 * dpr), Math.round(levels[i] * (h - capH - 3 * dpr)));
+				const y = h - barH;
+
+				ctx.fillStyle = grad;
+				ctx.fillRect(x, y, barW, barH);
+
+				// Crisp peak-hold cap
+				const peakY = Math.max(0, h - Math.round(peaks[i] * (h - capH - 3 * dpr)) - capH - Math.round(dpr));
+				ctx.fillStyle = "#EAE8F5";
+				ctx.fillRect(x, peakY, barW, capH);
+			}
+
+			window.requestAnimationFrame(drawFrame);
+		}
+
+		resizeCanvas();
+		window.addEventListener("resize", resizeCanvas);
+		window.requestAnimationFrame(drawFrame);
+	}
+</script>

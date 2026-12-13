@@ -1,32 +1,32 @@
 ---
-// Plan 9 rio window manager controller: click-to-focus z-index stacking,
-// desktop drag-by-tagbar, acme command actions, and authentic right-click rio menu.
+// Plan 9 rio window manager + KDE Plasma (KWin)-inspired origin-aware FLIP
+// fullscreen maximize/restore controller, acme actions, and interactive fullscreen TUIs.
 ---
 
-<!-- Authentic Plan 9 rio desktop right-click menu (ref-rio.png) -->
+<!-- Authentic Plan 9 rio desktop right-click menu -->
 <nav
 	id="rio-context-menu"
 	hidden
 	aria-label="rio window manager menu"
-	class="fixed z-[9999] w-36 bg-panel border-2 border-accent text-xs text-fg select-none"
+	class="fixed z-[9999] w-40 bg-panel border-2 border-accent text-xs text-fg select-none"
 >
 	<div class="border-b border-border bg-[var(--color-acme-bar)] px-2.5 py-1 text-[10px] text-dim uppercase tracking-wider">
 		rio menu
 	</div>
-	<button type="button" data-rio-menu="focus:hero" class="block w-full text-left px-2.5 py-1 hover:bg-c1 hover:text-fg cursor-pointer">
-		gfetch
+	<button type="button" data-rio-menu="max:hero" class="block w-full text-left px-2.5 py-1 hover:bg-c1 hover:text-fg cursor-pointer">
+		expand gfetch
 	</button>
-	<button type="button" data-rio-menu="focus:about" class="block w-full text-left px-2.5 py-1 hover:bg-c1 hover:text-fg cursor-pointer">
-		about
+	<button type="button" data-rio-menu="max:portrait" class="block w-full text-left px-2.5 py-1 hover:bg-c1 hover:text-fg cursor-pointer">
+		expand portrait
 	</button>
-	<button type="button" data-rio-menu="focus:projects" class="block w-full text-left px-2.5 py-1 hover:bg-c1 hover:text-fg cursor-pointer">
-		projects
+	<button type="button" data-rio-menu="max:about" class="block w-full text-left px-2.5 py-1 hover:bg-c1 hover:text-fg cursor-pointer">
+		expand about
 	</button>
-	<button type="button" data-rio-menu="focus:uses" class="block w-full text-left px-2.5 py-1 hover:bg-c1 hover:text-fg cursor-pointer">
-		uses
+	<button type="button" data-rio-menu="max:projects" class="block w-full text-left px-2.5 py-1 hover:bg-c1 hover:text-fg cursor-pointer">
+		expand projects
 	</button>
-	<button type="button" data-rio-menu="focus:contact" class="block w-full text-left px-2.5 py-1 hover:bg-c1 hover:text-fg cursor-pointer">
-		contact
+	<button type="button" data-rio-menu="max:contact" class="block w-full text-left px-2.5 py-1 hover:bg-c1 hover:text-fg cursor-pointer">
+		expand contact
 	</button>
 	<div class="border-t border-border">
 		<button type="button" data-rio-menu="reset" class="block w-full text-left px-2.5 py-1 text-accent hover:bg-c1 hover:text-fg cursor-pointer">
@@ -40,8 +40,34 @@
 	const statusFlash = document.querySelector<HTMLElement>("[data-rio-status]");
 	const contextMenu = document.getElementById("rio-context-menu");
 
+	// KWin Fullscreen Modal elements
+	const fsBackdrop = document.getElementById("rio-fs-backdrop");
+	const fsWindow = document.getElementById("rio-fs-window");
+	const fsHeader = document.getElementById("rio-fs-header");
+	const fsPath = document.getElementById("rio-fs-path");
+	const fsBody = document.getElementById("rio-fs-body");
+	const fsPanes = Array.from(document.querySelectorAll<HTMLElement>("[data-fs-pane]"));
+	const fsSwitchBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-fs-switch]"));
+
+	const PANE_PATHS: Record<string, string> = {
+		portrait: "/usr/dev/portrait.png — fastfetch --config personal.jsonc",
+		hero: "term% gfetch --verbose — system & workstation",
+		about: "/usr/dev/about.md — lazygit + nvim & /etc/portage/make.conf",
+		projects: "/usr/dev/projects — ranger 3-column inspector",
+		contact: "/usr/dev/contact — mutt client & composer",
+		uses: "/usr/dev/uses.conf — btop++ workstation telemetry",
+	};
+
+	const EXPANDABLE_IDS = new Set(Object.keys(PANE_PATHS));
+
 	let topZ = 50;
 	const offsets = new Map<HTMLElement, { x: number; y: number }>();
+
+	let fsOpen = false;
+	let fsAnimating = false;
+	let activePaneId: string | null = null;
+	let activeSourceTile: HTMLElement | null = null;
+	let restoreTimer: number | null = null;
 
 	function flashStatus(msg: string) {
 		if (!statusFlash) return;
@@ -56,11 +82,16 @@
 	}
 
 	function focusWindow(win: HTMLElement) {
+		if (topZ >= 400) {
+			topZ = 50;
+			windows.forEach((w, idx) => {
+				w.style.zIndex = String(20 + idx);
+			});
+		}
 		topZ += 1;
 		for (const w of windows) {
 			w.dataset.focused = w === win ? "true" : "false";
 		}
-		// Keep stats rail from overlapping dragged windows when not focused
 		win.style.zIndex = String(topZ);
 	}
 
@@ -74,11 +105,188 @@
 		flashStatus("layout reset");
 	}
 
-	// Click anywhere on a window to bring it to focus
+	// ── KWin Origin-Aware FLIP Geometry Helper ────────────────────────────
+	function computeKwinFlip(srcTile: HTMLElement | null, dstRect: DOMRect) {
+		if (!srcTile) {
+			return {
+				originX: dstRect.width / 2,
+				originY: dstRect.height / 2,
+				tx: 0,
+				ty: 0,
+				scale: 0.92,
+			};
+		}
+
+		const srcRect = srcTile.getBoundingClientRect();
+		const srcCx = srcRect.left + srcRect.width / 2;
+		const srcCy = srcRect.top + srcRect.height / 2;
+
+		const originX = srcCx - dstRect.left;
+		const originY = srcCy - dstRect.top;
+
+		const ratioW = srcRect.width / Math.max(1, dstRect.width);
+		const ratioH = srcRect.height / Math.max(1, dstRect.height);
+		const scale = Math.max(0.22, Math.min(0.88, Math.min(ratioW, ratioH)));
+
+		// Exact center alignment at t=0 when transform-origin is (originX, originY)
+		const scaledCenterX = dstRect.left + originX * (1 - scale) + (dstRect.width * scale) / 2;
+		const scaledCenterY = dstRect.top + originY * (1 - scale) + (dstRect.height * scale) / 2;
+		const tx = srcCx - scaledCenterX;
+		const ty = srcCy - scaledCenterY;
+
+		return { originX, originY, tx, ty, scale };
+	}
+
+	function setActiveFsContent(paneId: string) {
+		activePaneId = paneId;
+		for (const pane of fsPanes) {
+			pane.hidden = pane.dataset.fsPane !== paneId;
+		}
+		if (fsPath) {
+			fsPath.textContent = PANE_PATHS[paneId] ?? `/usr/dev/${paneId}`;
+		}
+		for (const btn of fsSwitchBtns) {
+			const selected = btn.dataset.fsSwitch === paneId;
+			btn.classList.toggle("text-accent", selected);
+			btn.classList.toggle("font-bold", selected);
+		}
+		if (fsBody) {
+			fsBody.scrollTop = 0;
+		}
+	}
+
+	// ── Maximize Window with KWin Spring-Deceleration Curve ───────────────
+	function maximizeWindow(paneId: string, explicitSource?: HTMLElement | null) {
+		if (!fsWindow || !fsBackdrop || !EXPANDABLE_IDS.has(paneId)) return;
+
+		if (restoreTimer !== null) {
+			window.clearTimeout(restoreTimer);
+			restoreTimer = null;
+		}
+
+		// Restore previous dimmed source tile if switching panes while open
+		if (activeSourceTile) {
+			activeSourceTile.style.opacity = "";
+		}
+
+		const srcTile =
+			explicitSource ??
+			document.querySelector<HTMLElement>(`[data-rio-window="${paneId}"]`);
+
+		if (srcTile) {
+			focusWindow(srcTile);
+		}
+
+		activeSourceTile = srcTile;
+		setActiveFsContent(paneId);
+
+		// If already open in fullscreen, just switch active view cleanly
+		if (fsOpen && !fsWindow.hidden) {
+			if (activeSourceTile) activeSourceTile.style.opacity = "0.25";
+			flashStatus(`fullscreen :: ${paneId}`);
+			return;
+		}
+
+		fsOpen = true;
+		fsAnimating = true;
+
+		fsBackdrop.hidden = false;
+		fsWindow.hidden = false;
+		document.body.style.overflow = "hidden";
+
+		// Measure target fullscreen bounds and compute origin-aware FLIP start transform
+		const dstRect = fsWindow.getBoundingClientRect();
+		const { originX, originY, tx, ty, scale } = computeKwinFlip(srcTile, dstRect);
+
+		if (srcTile) {
+			srcTile.style.opacity = "0.25";
+		}
+
+		fsBackdrop.style.transition = "none";
+		fsBackdrop.style.opacity = "0";
+
+		fsWindow.style.transition = "none";
+		fsWindow.style.transformOrigin = `${originX.toFixed(1)}px ${originY.toFixed(1)}px`;
+		fsWindow.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+		fsWindow.style.opacity = "0.85";
+
+		// Force layout flush before applying KWin decelerating spring curve
+		void fsWindow.offsetWidth;
+
+		fsBackdrop.style.transition = "opacity 260ms cubic-bezier(0.16, 1, 0.3, 1)";
+		fsBackdrop.style.opacity = "1";
+
+		fsWindow.style.transition =
+			"transform 285ms cubic-bezier(0.16, 1, 0.3, 1), opacity 240ms cubic-bezier(0.16, 1, 0.3, 1)";
+		fsWindow.style.transform = "translate3d(0, 0, 0) scale(1)";
+		fsWindow.style.opacity = "1";
+
+		fsWindow.focus({ preventScroll: true });
+		flashStatus(`maximized ${paneId}`);
+
+		window.setTimeout(() => {
+			fsAnimating = false;
+		}, 290);
+	}
+
+	// ── Smooth KWin Restore Shrink Back to Original Tile ──────────────────
+	function restoreWindow() {
+		if (!fsOpen || !fsWindow || !fsBackdrop) return;
+		fsOpen = false;
+		fsAnimating = true;
+
+		const srcTile =
+			activeSourceTile ??
+			(activePaneId
+				? document.querySelector<HTMLElement>(`[data-rio-window="${activePaneId}"]`)
+				: null);
+
+		const dstRect = fsWindow.getBoundingClientRect();
+		const { originX, originY, tx, ty, scale } = computeKwinFlip(srcTile, dstRect);
+
+		fsWindow.style.transformOrigin = `${originX.toFixed(1)}px ${originY.toFixed(1)}px`;
+		fsWindow.style.transition =
+			"transform 220ms cubic-bezier(0.4, 0, 0.2, 1), opacity 200ms cubic-bezier(0.4, 0, 0.2, 1)";
+		fsWindow.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+		fsWindow.style.opacity = "0";
+
+		fsBackdrop.style.transition = "opacity 220ms cubic-bezier(0.4, 0, 0.2, 1)";
+		fsBackdrop.style.opacity = "0";
+
+		if (srcTile) {
+			srcTile.style.opacity = "";
+		}
+		document.body.style.overflow = "";
+
+		restoreTimer = window.setTimeout(() => {
+			fsWindow.hidden = true;
+			fsBackdrop.hidden = true;
+			fsWindow.style.transition = "none";
+			fsWindow.style.transform = "";
+			fsAnimating = false;
+			restoreTimer = null;
+			flashStatus("restored rio tile");
+		}, 225);
+	}
+
+	// ── Tiled Desktop Window Interactions (Focus, Drag, Double-Click) ─────
 	for (const win of windows) {
+		const winId = win.dataset.rioWindow || "";
+
 		win.addEventListener("pointerdown", () => {
 			focusWindow(win);
 		});
+
+		// Double-click anywhere on an expandable window's titlebar or body to maximize
+		if (EXPANDABLE_IDS.has(winId)) {
+			win.addEventListener("dblclick", (e) => {
+				const target = e.target as HTMLElement;
+				if (target.closest("a, input, textarea, [data-rio-maximize]")) return;
+				e.preventDefault();
+				window.getSelection()?.removeAllRanges();
+				maximizeWindow(winId, win);
+			});
+		}
 
 		// Desktop dragging via tag bar / scrollbar handle
 		const handles = win.querySelectorAll<HTMLElement>("[data-rio-drag-handle]");
@@ -125,18 +333,21 @@
 					const text = win.innerText.trim().slice(0, 600);
 					try {
 						await navigator.clipboard.writeText(text);
-						flashStatus(`snarfed ${win.dataset.rioWindow}`);
+						flashStatus(`snarfed ${winId}`);
 					} catch {
 						flashStatus("snarf buffer updated");
 					}
 				} else if (action === "look") {
-					win.scrollIntoView({ behavior: "smooth", block: "center" });
-					flashStatus(`look ${win.dataset.rioWindow}`);
+					if (EXPANDABLE_IDS.has(winId)) {
+						maximizeWindow(winId, win);
+					} else {
+						win.scrollIntoView({ behavior: "smooth", block: "center" });
+					}
 				} else if (action === "del") {
 					const body = win.querySelector<HTMLElement>(":scope > div:last-child");
 					if (body) {
 						body.hidden = !body.hidden;
-						flashStatus(body.hidden ? `folded ${win.dataset.rioWindow}` : `restored ${win.dataset.rioWindow}`);
+						flashStatus(body.hidden ? `folded ${winId}` : `restored ${winId}`);
 					}
 				} else if (action === "newcol") {
 					const idx = windows.indexOf(win);
@@ -150,41 +361,324 @@
 		}
 	}
 
-	// Footer reset trigger
-	document.querySelectorAll<HTMLButtonElement>("[data-rio-reset]").forEach((btn) => {
-		btn.addEventListener("click", resetLayout);
-	});
-
-	// Top bar OpenRC reboot trigger
-	document.querySelectorAll<HTMLButtonElement>("[data-openrc-reboot]").forEach((btn) => {
-		btn.addEventListener("click", () => {
-			window.dispatchEvent(new CustomEvent("openrc:reboot"));
+	// One-click [ ⛶ Max ] buttons for touchscreens & mouse
+	document.querySelectorAll<HTMLButtonElement>("[data-rio-maximize]").forEach((btn) => {
+		btn.addEventListener("click", (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			const id = btn.dataset.rioMaximize;
+			if (!id) return;
+			const srcTile = document.querySelector<HTMLElement>(`[data-rio-window="${id}"]`);
+			maximizeWindow(id, srcTile);
 		});
 	});
 
-	// Top nav quick-focus triggers
+	// Top nav buttons: Single-click = focus & smooth scroll; Double-click = KWin Fullscreen!
+	const navClickTimers = new Map<HTMLElement, number>();
 	document.querySelectorAll<HTMLAnchorElement>("[data-rio-focus]").forEach((link) => {
-		link.addEventListener("click", () => {
+		link.addEventListener("click", (e) => {
+			e.preventDefault();
 			const id = link.dataset.rioFocus;
 			if (!id) return;
 			const targetWin = document.querySelector<HTMLElement>(`[data-rio-window="${id}"]`);
 			if (targetWin) focusWindow(targetWin);
-		});
-	});
 
-	// Portrait Gentoo violet tint toggle
-	document.querySelectorAll<HTMLButtonElement>("[data-portrait-tint]").forEach((btn) => {
-		btn.addEventListener("click", (e) => {
+			const prev = navClickTimers.get(link);
+			if (prev !== undefined) window.clearTimeout(prev);
+
+			const timer = window.setTimeout(() => {
+				navClickTimers.delete(link);
+				if (!fsOpen && targetWin) {
+					targetWin.scrollIntoView({ behavior: "smooth", block: "nearest" });
+				}
+			}, 220);
+			navClickTimers.set(link, timer);
+		});
+
+		link.addEventListener("dblclick", (e) => {
+			e.preventDefault();
 			e.stopPropagation();
-			const img = document.getElementById("rio-portrait-img");
-			if (!img) return;
-			const tinted = img.classList.toggle("portrait-tinted");
-			btn.textContent = tinted ? "Raw" : "Tint";
-			flashStatus(tinted ? "portrait: gentoo violet" : "portrait: raw phosphor");
+			const prev = navClickTimers.get(link);
+			if (prev !== undefined) {
+				window.clearTimeout(prev);
+				navClickTimers.delete(link);
+			}
+			window.getSelection()?.removeAllRanges();
+			const id = link.dataset.rioFocus;
+			if (!id) return;
+			const targetWin = document.querySelector<HTMLElement>(`[data-rio-window="${id}"]`);
+			maximizeWindow(id, targetWin);
 		});
 	});
 
-	// Clear desktop offsets when resizing to mobile so vertical stack stays clean
+	// ── Fullscreen Chrome Controls (Close, Double-Click Header, Switcher, ESC) ──
+	document.querySelectorAll<HTMLButtonElement>("[data-fs-close]").forEach((btn) => {
+		btn.addEventListener("click", (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			restoreWindow();
+		});
+	});
+
+	fsBackdrop?.addEventListener("click", () => {
+		if (!fsAnimating) restoreWindow();
+	});
+
+	fsHeader?.addEventListener("dblclick", (e) => {
+		if ((e.target as HTMLElement).closest("button")) return;
+		e.preventDefault();
+		window.getSelection()?.removeAllRanges();
+		restoreWindow();
+	});
+
+	fsSwitchBtns.forEach((btn) => {
+		btn.addEventListener("click", (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			const targetId = btn.dataset.fsSwitch;
+			if (!targetId) return;
+			const srcTile = document.querySelector<HTMLElement>(`[data-rio-window="${targetId}"]`);
+			maximizeWindow(targetId, srcTile);
+		});
+	});
+
+	document.querySelectorAll<HTMLButtonElement>("[data-fs-snarf]").forEach((btn) => {
+		btn.addEventListener("click", async () => {
+			if (!fsBody) return;
+			const activePane = fsPanes.find((p) => !p.hidden);
+			const text = (activePane?.innerText || "").trim().slice(0, 900);
+			try {
+				await navigator.clipboard.writeText(text);
+				flashStatus(`snarfed ${activePaneId}`);
+			} catch {
+				flashStatus("snarf buffer updated");
+			}
+		});
+	});
+
+	document.querySelectorAll<HTMLButtonElement>("[data-fs-reboot]").forEach((btn) => {
+		btn.addEventListener("click", () => {
+			restoreWindow();
+			window.setTimeout(() => {
+				window.dispatchEvent(new CustomEvent("openrc:reboot"));
+			}, 235);
+		});
+	});
+
+	// ── Fullscreen 3-Column Ranger Project Switcher ───────────────────────
+	const fsProjectBtns = Array.from(
+		document.querySelectorAll<HTMLButtonElement>("[data-fs-project-btn]"),
+	);
+	const fsProjectDetails = Array.from(
+		document.querySelectorAll<HTMLElement>("[data-fs-project-detail]"),
+	);
+	const fsRangerSlug = document.getElementById("fs-ranger-current-slug");
+
+	function selectFsProject(index: number) {
+		fsProjectBtns.forEach((btn, i) => {
+			const active = i === index;
+			btn.className = active
+				? "w-full text-left px-2.5 py-2 border transition-colors cursor-pointer flex flex-col gap-0.5 bg-[#6E56AF]/30 border-[#9B87F5] text-fg"
+				: "w-full text-left px-2.5 py-2 border transition-colors cursor-pointer flex flex-col gap-0.5 bg-[#0D0C14]/60 border-[#54487A]/60 text-dim hover:border-[#9B87F5] hover:text-fg";
+			if (active && fsRangerSlug) {
+				fsRangerSlug.textContent = btn.dataset.projectName || "";
+			}
+		});
+		fsProjectDetails.forEach((panel, i) => {
+			panel.hidden = i !== index;
+		});
+	}
+
+	fsProjectBtns.forEach((btn, idx) => {
+		btn.addEventListener("click", () => selectFsProject(idx));
+	});
+
+	// Sync tiled ranger clicks so fullscreen opens on the currently selected project
+	document.querySelectorAll<HTMLButtonElement>("button[data-tree-item]").forEach((btn, idx) => {
+		btn.addEventListener("click", () => selectFsProject(idx));
+	});
+
+	// ── Copy-to-Clipboard Buttons (Contact & Ranger) ──────────────────────
+	document.querySelectorAll<HTMLButtonElement>("[data-copy-value]").forEach((btn) => {
+		btn.addEventListener("click", async () => {
+			const val = btn.dataset.copyValue || "";
+			const prevText = btn.textContent || "⎘ Copy";
+			try {
+				await navigator.clipboard.writeText(val);
+			} catch {
+				// Fallback when clipboard permission is restricted
+			}
+			btn.textContent = "✓ Copied";
+			flashStatus(`copied ${val}`);
+			window.setTimeout(() => {
+				btn.textContent = prevText;
+			}, 1500);
+		});
+	});
+
+	// ── Interactive mutt Message Composer ─────────────────────────────────
+	const composeForm = document.getElementById("mutt-compose-form") as HTMLFormElement | null;
+	const composeStatus = document.getElementById("mutt-compose-status");
+	const copyMsgBtn = document.getElementById("mutt-copy-msg");
+
+	function readComposerFields() {
+		if (!composeForm) return { recipient: "", sender: "", subject: "", body: "" };
+		const fd = new FormData(composeForm);
+		return {
+			recipient: composeForm.dataset.recipientEmail || "your.email@example.com",
+			sender: String(fd.get("sender") || "").trim(),
+			subject: String(fd.get("subject") || "Portfolio Inquiry").trim(),
+			body: String(fd.get("body") || "").trim(),
+		};
+	}
+
+	composeForm?.addEventListener("submit", (e) => {
+		e.preventDefault();
+		const { recipient, sender, subject, body } = readComposerFields();
+		const fullBody = sender ? `From: ${sender}\n\n${body}` : body;
+		const mailtoUrl = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(fullBody)}`;
+		if (composeStatus) composeStatus.textContent = "opening mail client...";
+		window.location.href = mailtoUrl;
+	});
+
+	copyMsgBtn?.addEventListener("click", async () => {
+		const { recipient, sender, subject, body } = readComposerFields();
+		const formatted = [
+			`To: liamneosalcedo@gentoo <${recipient}>`,
+			`From: ${sender || "visitor@web"}`,
+			`Subject: ${subject}`,
+			"",
+			body || "(empty message)",
+		].join("\n");
+
+		try {
+			await navigator.clipboard.writeText(formatted);
+		} catch {}
+		if (composeStatus) composeStatus.textContent = "copied formatted message ✓";
+		flashStatus("copied mutt message");
+		window.setTimeout(() => {
+			if (composeStatus) composeStatus.textContent = "ready";
+		}, 2000);
+	});
+
+	// ── Visitor's Note / Guestbook (localStorage: gentoo_guestbook_notes) ─
+	interface GuestbookNote {
+		handle: string;
+		note: string;
+		timestamp: string;
+	}
+
+	const GUESTBOOK_KEY = "gentoo_guestbook_notes";
+	const DEFAULT_GUESTBOOK_NOTES: GuestbookNote[] = [
+		{
+			handle: "caeilan@bsit",
+			note: "Clean Plan 9 rio rice! The OpenRC + Portage compile intro goes crazy.",
+			timestamp: "Dec 11 · 21:14",
+		},
+		{
+			handle: "kenji@arch",
+			note: "Respect for running Gentoo + OpenRC. Solid IT 110 finals portfolio!",
+			timestamp: "Dec 12 · 14:38",
+		},
+		{
+			handle: "mika@devuan",
+			note: "Love the 3-column ranger project inspector and the dithered portrait.",
+			timestamp: "Dec 13 · 09:05",
+		},
+	];
+
+	const guestbookForm = document.getElementById("guestbook-form") as HTMLFormElement | null;
+	const guestbookEntriesEl = document.getElementById("guestbook-entries");
+	const guestbookCountEl = document.getElementById("guestbook-count");
+
+	function loadGuestbookNotes(): GuestbookNote[] {
+		try {
+			const raw = localStorage.getItem(GUESTBOOK_KEY);
+			if (raw) {
+				const parsed = JSON.parse(raw);
+				if (Array.isArray(parsed) && parsed.length > 0) {
+					return parsed as GuestbookNote[];
+				}
+			}
+		} catch {}
+		return [...DEFAULT_GUESTBOOK_NOTES];
+	}
+
+	function saveGuestbookNotes(notes: GuestbookNote[]) {
+		try {
+			localStorage.setItem(GUESTBOOK_KEY, JSON.stringify(notes));
+		} catch {}
+	}
+
+	function renderGuestbook(notes: GuestbookNote[]) {
+		if (!guestbookEntriesEl) return;
+		guestbookEntriesEl.innerHTML = "";
+		if (guestbookCountEl) {
+			guestbookCountEl.textContent = `${notes.length} note${notes.length === 1 ? "" : "s"}`;
+		}
+
+		for (const entry of notes) {
+			const card = document.createElement("div");
+			card.className = "border border-[#54487A]/80 bg-[#151320] p-2.5 space-y-1";
+
+			const top = document.createElement("div");
+			top.className = "flex items-center justify-between gap-2 text-[11px]";
+
+			const handleSpan = document.createElement("span");
+			handleSpan.className = "font-bold text-accent truncate";
+			handleSpan.textContent = entry.handle;
+
+			const timeSpan = document.createElement("span");
+			timeSpan.className = "text-dim shrink-0 text-[10px]";
+			timeSpan.textContent = entry.timestamp;
+
+			top.appendChild(handleSpan);
+			top.appendChild(timeSpan);
+
+			const body = document.createElement("p");
+			body.className = "text-fg/90 text-[11px] leading-relaxed break-words";
+			body.textContent = entry.note;
+
+			card.appendChild(top);
+			card.appendChild(body);
+			guestbookEntriesEl.appendChild(card);
+		}
+	}
+
+	let guestbookNotes = loadGuestbookNotes();
+	renderGuestbook(guestbookNotes);
+
+	guestbookForm?.addEventListener("submit", (e) => {
+		e.preventDefault();
+		const fd = new FormData(guestbookForm);
+		const handle = String(fd.get("handle") || "").trim() || "guest@gentoo";
+		const note = String(fd.get("note") || "").trim();
+		if (!note) return;
+
+		const now = new Date();
+		const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+		const timestamp = `${months[now.getMonth()]} ${String(now.getDate()).padStart(2, "0")} · ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+		guestbookNotes = [{ handle, note, timestamp }, ...guestbookNotes].slice(0, 30);
+		saveGuestbookNotes(guestbookNotes);
+		renderGuestbook(guestbookNotes);
+		guestbookForm.reset();
+		flashStatus(`guestbook signed by ${handle}`);
+	});
+
+	// Footer reset & OpenRC reboot triggers
+	document.querySelectorAll<HTMLButtonElement>("[data-rio-reset]").forEach((btn) => {
+		btn.addEventListener("click", resetLayout);
+	});
+
+	document.querySelectorAll<HTMLButtonElement>("[data-openrc-reboot]").forEach((btn) => {
+		btn.addEventListener("click", () => {
+			if (fsOpen) restoreWindow();
+			window.dispatchEvent(new CustomEvent("openrc:reboot"));
+		});
+	});
+
+	// Clear desktop offsets when resizing to mobile
 	window.addEventListener("resize", () => {
 		if (window.innerWidth < 1024) {
 			for (const w of windows) {
@@ -193,16 +687,28 @@
 		}
 	});
 
+	// Global Escape key restores fullscreen window (when OpenRC boot overlay is not active)
+	document.addEventListener("keydown", (e) => {
+		if (e.key === "Escape") {
+			if (contextMenu) contextMenu.hidden = true;
+			const bootEl = document.getElementById("openrc-boot");
+			const bootVisible = bootEl && getComputedStyle(bootEl).display !== "none";
+			if (!bootVisible && fsOpen) {
+				e.preventDefault();
+				restoreWindow();
+			}
+		}
+	});
+
 	// Right-click Plan 9 rio context menu on desktop backdrop
 	if (contextMenu) {
 		document.addEventListener("contextmenu", (e) => {
-			if (window.innerWidth < 1024) return;
+			if (window.innerWidth < 1024 || fsOpen) return;
 			const target = e.target as HTMLElement;
-			// Only trigger on desktop backdrop outside interactive text/links
-			if (target.closest("[data-rio-window], a, button, pre")) return;
+			if (target.closest("[data-rio-window], a, button, pre, #rio-fs-window")) return;
 			e.preventDefault();
-			const maxX = window.innerWidth - 156;
-			const maxY = window.innerHeight - 210;
+			const maxX = window.innerWidth - 168;
+			const maxY = window.innerHeight - 220;
 			contextMenu.style.left = `${Math.max(8, Math.min(e.clientX, maxX))}px`;
 			contextMenu.style.top = `${Math.max(8, Math.min(e.clientY, maxY))}px`;
 			contextMenu.hidden = false;
@@ -216,22 +722,16 @@
 					resetLayout();
 					return;
 				}
-				if (cmd.startsWith("focus:")) {
-					const id = cmd.slice(6);
+				if (cmd.startsWith("max:")) {
+					const id = cmd.slice(4);
 					const targetWin = document.querySelector<HTMLElement>(`[data-rio-window="${id}"]`);
-					if (targetWin) {
-						focusWindow(targetWin);
-						targetWin.scrollIntoView({ behavior: "smooth", block: "center" });
-					}
+					maximizeWindow(id, targetWin);
 				}
 			});
 		});
 
 		document.addEventListener("click", () => {
 			contextMenu.hidden = true;
-		});
-		document.addEventListener("keydown", (e) => {
-			if (e.key === "Escape") contextMenu.hidden = true;
 		});
 	}
 </script>
