@@ -96,14 +96,14 @@ const info: {
 	-->
 	<div id="home" class="flex flex-col gap-4 lg:gap-0">
 		<!-- ROW 1: gfetch Home Terminal Pane + Edge-to-Edge Portrait Viewer -->
-		<div class="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:items-start lg:gap-0 relative">
+		<div class="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:items-start lg:gap-3 relative">
 			<RioWindow
 				id="hero"
 				path="term% gfetch"
 				variant="terminal"
 				focused={true}
 				zIndex={25}
-				class="lg:col-span-8 lg:pr-2"
+				class="lg:col-span-8"
 				bodyClass="p-3.5 sm:p-5"
 			>
 				<div class="text-xs text-dim mb-3 flex items-center justify-between gap-2 border-b border-border/50 pb-2">
@@ -129,9 +129,9 @@ const info: {
 					</div>
 				</div>
 
-				<div class="flex flex-col sm:flex-row items-start gap-5 sm:gap-7">
+				<div class="flex flex-col sm:flex-row items-start gap-4 sm:gap-5">
 					<div class="shrink-0 overflow-x-auto max-w-full">
-						<DistroLogo />
+						<DistroLogo class="gfetch-ascii-logo" />
 					</div>
 
 					<div class="min-w-0 flex-1 text-xs sm:text-[13px] leading-snug">
@@ -210,7 +210,7 @@ const info: {
 			</RioWindow>
 
 			<!-- Edge-to-edge Portrait Viewer Pane (no dark sidebars) -->
-			<div class="lg:col-span-4 lg:-ml-3 lg:mt-3 relative">
+			<div class="lg:col-span-4 relative">
 				<RioWindow
 					id="portrait"
 					path="/usr/dev/portrait.png"
@@ -328,3 +328,14 @@ const info: {
 	update();
 	setInterval(update, 1000);
 </script>
+
+<style>
+	.gfetch-ascii-logo {
+		line-height: 1.15;
+	}
+
+	.gfetch-ascii-logo > :global(span) {
+		font-size: 13.5px;
+		line-height: 1.15;
+	}
+</style>
