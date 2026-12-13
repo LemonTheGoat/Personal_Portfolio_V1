@@ -13,7 +13,7 @@ site:
   social:
     github: LemonTheGoat
     # Optional: add your LinkedIn or Twitter/X username below
-    linkedin: ''
+    linkedin: 'liam-salcedo-351557410'
     twitter: ''
   twitter: ''
   locale: en
@@ -45,23 +45,27 @@ about:
     untracked: 0
   bio:
     - icon: M
-      text: Enthusiastic 3rd-Year BSIT student building clean, practical software from the terminal up.
+      text: 3rd-year BSIT student focused on full-stack web development and clean, responsive interfaces.
     - icon: M
-      text: Passionate about Linux systems, minimalist window managers, and customizing daily workflows.
+      text: Built a front-end banking mobile app and a full-stack allowance tracker from design to deployment.
     - icon: M
-      text: Focused on frontend and full-stack web development with modern JavaScript, Vue/Nuxt, Astro, and SQL.
+      text: Daily-driving systemd-free Linux systems (Gentoo and Devuan) with custom terminal workflows.
     - icon: M
-      text: Actively learning cybersecurity fundamentals, networking, and secure systems administration.
+      text: Studying networking and systems fundamentals alongside modern JavaScript, Vue/Nuxt, Astro, and SQL.
     - icon: '??'
-      text: Always open to collaborating on open-source projects, Linux ricing, and student dev builds.
+      text: Outside the terminal, I compete as a national-level raw powerlifter.
   skills:
-    - C
-    - Python
-    - SQL / PostgreSQL
-    - Node.js / Express
-    - Nuxt / Vue
-    - Astro / Tailwind CSS
-    - Linux / Bash
+  - TypeScript / JavaScript
+  - Vue / Nuxt
+  - Astro / Tailwind CSS
+  - Node.js / Express
+  - SQL / PostgreSQL
+  - Python
+  - C
+  - Lua / Bash 
+  - Cisco Networking
+  - Network Security
+  - Linux / Git
   paths:
     - name: main
       current: true
@@ -130,10 +134,10 @@ contact:
       date: inbox
       href: mailto:your.email@example.com
     # Replace placeholder social link below with your LinkedIn / social profile URL
-    - from: linkedin.com/in/your-handle
-      label: Social (placeholder)
+    - from: linkedin.com/in/liam-salcedo-351557410
+      label: LinkedIn
       date: connect
-      href: https://linkedin.com
+      href: https://www.linkedin.com/in/liam-salcedo-351557410/
   hints:
     - key: enter
       action: open
