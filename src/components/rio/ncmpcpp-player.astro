@@ -50,7 +50,7 @@ const playlist: Track[] = [...files]
 	}));
 
 const BTN =
-	"cursor-pointer border border-[#54487A] bg-[#0D0C14] px-2 py-1 text-[#9B87F5] hover:border-[#9B87F5] hover:text-[#EAE8F5] transition-colors";
+	"cursor-pointer border border-[#54487A] bg-[#0D0C14] px-1.5 py-0.5 text-[11px] text-[#9B87F5] hover:border-[#9B87F5] hover:text-[#EAE8F5] transition-colors";
 ---
 
 <section
@@ -121,17 +121,17 @@ const BTN =
 		>
 			<div class="rio-scroll-thumb w-full h-14 bg-border transition-colors" />
 		</div>
-		<div class="flex-1 min-w-0 flex flex-col sm:flex-row items-center sm:items-stretch gap-3.5 bg-[#151320] p-3 sm:p-4 text-xs sm:text-[13px] leading-snug text-[#EAE8F5]">
-			<!-- Left: 116px Spinning Obsidian Vinyl Disc -->
-			<div class="shrink-0 flex items-center justify-center self-center">
+		<div class="flex-1 min-w-0 flex flex-col sm:flex-row items-center sm:items-stretch gap-3 bg-[#151320] p-2.5 sm:p-3 text-[11px] sm:text-xs leading-tight text-[#EAE8F5]">
+			<!-- Left: Turntable Deck (172px Obsidian Vinyl Platter + Pivoting Tonearm) -->
+			<div class="relative shrink-0 w-[196px] h-[184px] flex items-center justify-start pl-1 self-center bg-[#0D0C14]/70 border border-[#2A2640] select-none">
 				<div
 					data-vinyl-disc
 					data-playing="false"
-					class="ncmpcpp-vinyl vinyl-round relative w-[116px] h-[116px] flex items-center justify-center border border-[#54487A] select-none overflow-hidden"
+					class="ncmpcpp-vinyl vinyl-round relative w-[172px] h-[172px] flex items-center justify-center border border-[#54487A] select-none overflow-hidden"
 				>
 					<div
 						data-vinyl-label
-						class="ncmpcpp-vinyl-fallback vinyl-round relative w-[60px] h-[60px] border-2 border-[#6E56AF] overflow-hidden flex items-center justify-center"
+						class="ncmpcpp-vinyl-fallback vinyl-round relative w-[96px] h-[96px] border-2 border-[#6E56AF] overflow-hidden flex items-center justify-center"
 					>
 						<img
 							data-vinyl-cover
@@ -143,23 +143,67 @@ const BTN =
 						<span
 							data-vinyl-fallback-glyph
 							hidden={Boolean(playlist[0]?.cover)}
-							class="text-[11px] font-bold text-[#9B87F5]/80 select-none"
+							class="text-sm font-bold text-[#9B87F5]/80 select-none"
 							aria-hidden="true"
 						>
 							♪
 						</span>
 					</div>
-					<!-- Center spindle hole -->
+					<!-- Center spindle dot -->
 					<span
-						class="vinyl-round pointer-events-none absolute w-[10px] h-[10px] bg-[#0D0C14] border border-[#54487A]"
+						class="vinyl-round pointer-events-none absolute w-[12px] h-[12px] bg-[#0D0C14] border border-[#54487A] flex items-center justify-center"
 						aria-hidden="true"
-					></span>
+					>
+						<span class="vinyl-round w-[4px] h-[4px] bg-[#9B87F5]/80"></span>
+					</span>
+				</div>
+
+				<!-- Metallic / Gentoo-Violet Turntable Tonearm anchored top-right -->
+				<div
+					data-vinyl-tonearm
+					data-playing="false"
+					class="ncmpcpp-tonearm pointer-events-none absolute top-[6px] right-[4px] z-20 w-[28px] h-[132px]"
+					aria-hidden="true"
+				>
+					<svg
+						viewBox="0 0 28 132"
+						width="28"
+						height="132"
+						fill="none"
+						overflow="visible"
+						class="block"
+					>
+						<!-- Gimbal pivot mount -->
+						<circle cx="14" cy="14" r="11" fill="#151320" stroke="#54487A" stroke-width="1.5" />
+						<circle cx="14" cy="14" r="6" fill="#241E38" stroke="#9B87F5" stroke-width="1.2" />
+						<circle cx="14" cy="14" r="2.2" fill="#EAE8F5" />
+						<!-- Counterweight tail -->
+						<rect x="11.5" y="1" width="5" height="6" fill="#6E56AF" stroke="#9B87F5" stroke-width="0.8" />
+						<!-- Metallic arm wand -->
+						<path
+							d="M 14 20 L 14 96 L 10 112"
+							stroke="#8882A6"
+							stroke-width="2.6"
+							stroke-linecap="square"
+							stroke-linejoin="miter"
+						/>
+						<path
+							d="M 14 20 L 14 96 L 10 112"
+							stroke="#EAE8F5"
+							stroke-opacity="0.45"
+							stroke-width="0.9"
+							stroke-linecap="square"
+						/>
+						<!-- Headshell & Gentoo-violet cartridge -->
+						<polygon points="7,108 14,110 11,123 4,121" fill="#241E38" stroke="#9B87F5" stroke-width="1.1" />
+						<rect x="6" y="121" width="3.5" height="4" fill="#9B87F5" />
+					</svg>
 				</div>
 			</div>
 
-			<!-- Right: Track header, playlist, transport controls, and vol/seek bars -->
-			<div class="flex-1 min-w-0 w-full flex flex-col gap-3">
-				<div class="flex flex-wrap items-baseline justify-between gap-2 text-[#8882A6]">
+			<!-- Right: Compact Tracklist & Controls -->
+			<div class="flex-1 min-w-0 w-full flex flex-col justify-between gap-2">
+				<div class="flex flex-wrap items-baseline justify-between gap-2 text-[#8882A6] text-[11px] sm:text-xs">
 					<span class="min-w-0 truncate">
 						ncmpcpp :: <span data-np-title class="font-bold text-[#EAE8F5]">{playlist[0]?.title ?? "no tracks"}</span>
 					</span>
@@ -173,20 +217,20 @@ const BTN =
 								type="button"
 								data-track-row
 								data-track-index={i}
-								class="w-full flex items-center gap-2 px-2.5 py-1.5 text-left cursor-pointer text-[#8882A6] hover:text-[#EAE8F5] hover:bg-[#241E38] transition-colors"
+								class="w-full flex items-center gap-1.5 px-2 py-1 text-[11px] leading-tight text-left cursor-pointer text-[#8882A6] hover:text-[#EAE8F5] hover:bg-[#241E38] transition-colors"
 							>
-								<span data-track-marker class="w-3 shrink-0 font-bold text-[#9B87F5]" aria-hidden="true">{i === 0 ? "▶" : ""}</span>
+								<span data-track-marker class="w-2.5 shrink-0 font-bold text-[#9B87F5]" aria-hidden="true">{i === 0 ? "▶" : ""}</span>
 								<span class="shrink-0 tabular-nums">{String(i + 1).padStart(2, "0")}.</span>
 								<span data-track-title class="min-w-0 truncate">{track.title}</span>
 							</button>
 						</li>
 					))}
 					{playlist.length === 0 && (
-						<li class="px-2.5 py-1.5 text-[#8882A6]">no .mp3 files in /public/music</li>
+						<li class="px-2 py-1 text-[11px] text-[#8882A6]">no .mp3 files in /public/music</li>
 					)}
 				</ol>
 
-				<div class="flex flex-wrap items-center gap-2">
+				<div class="flex flex-wrap items-center gap-1.5">
 					<button type="button" data-transport="prev" class={BTN} aria-label="Previous track">{"[ |< ]"}</button>
 					<button type="button" data-transport="play" aria-pressed="false" class={BTN} aria-label="Play or pause">{"[ ▶ / || ]"}</button>
 					<button type="button" data-transport="next" class={BTN} aria-label="Next track">{"[ >| ]"}</button>
@@ -194,30 +238,32 @@ const BTN =
 					<button type="button" data-audio-mute class={`${BTN} ml-auto`} aria-pressed="false">[ 🔊 mute ]</button>
 				</div>
 
-				<div class="flex items-center gap-2">
-					<span class="shrink-0 text-[#8882A6]">vol</span>
-					<button
-						type="button"
-						data-volume-bar
-						aria-label="Set volume"
-						class="relative flex-1 h-3.5 bg-[#0D0C14] border border-[#2A2640] cursor-pointer"
-					>
-						<span data-volume-fill class="absolute inset-y-0 left-0 bg-[#6E56AF]" style="width: 80%;"></span>
-					</button>
-					<span data-volume-label class="w-14 shrink-0 text-right tabular-nums">80%</span>
-				</div>
+				<div class="flex flex-col gap-1.5">
+					<div class="flex items-center gap-2 text-[11px]">
+						<span class="w-7 shrink-0 text-[#8882A6]">vol</span>
+						<button
+							type="button"
+							data-volume-bar
+							aria-label="Set volume"
+							class="relative flex-1 h-3 bg-[#0D0C14] border border-[#2A2640] cursor-pointer"
+						>
+							<span data-volume-fill class="absolute inset-y-0 left-0 bg-[#6E56AF]" style="width: 80%;"></span>
+						</button>
+						<span data-volume-label class="w-12 shrink-0 text-right tabular-nums">80%</span>
+					</div>
 
-				<div class="flex items-center gap-2">
-					<span class="shrink-0 text-[#8882A6]">seek</span>
-					<button
-						type="button"
-						data-progress-bar
-						aria-label="Seek within track"
-						class="relative flex-1 h-3.5 bg-[#0D0C14] border border-[#2A2640] cursor-pointer"
-					>
-						<span data-progress-fill class="absolute inset-y-0 left-0 bg-[#9B87F5]" style="width: 0%;"></span>
-					</button>
-					<span data-time class="shrink-0 tabular-nums text-[#EAE8F5]">00:00 / 00:00</span>
+					<div class="flex items-center gap-2 text-[11px]">
+						<span class="w-7 shrink-0 text-[#8882A6]">seek</span>
+						<button
+							type="button"
+							data-progress-bar
+							aria-label="Seek within track"
+							class="relative flex-1 h-3 bg-[#0D0C14] border border-[#2A2640] cursor-pointer"
+						>
+							<span data-progress-fill class="absolute inset-y-0 left-0 bg-[#9B87F5]" style="width: 0%;"></span>
+						</button>
+						<span data-time class="shrink-0 tabular-nums text-[#EAE8F5]">00:00 / 00:00</span>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -252,10 +298,10 @@ const BTN =
 			repeating-radial-gradient(
 				circle at center,
 				#0d0c14 0px,
-				#0d0c14 2px,
-				#151320 2.5px,
-				#1d1930 3px,
-				#0d0c14 4px
+				#0d0c14 1.5px,
+				#151320 2px,
+				#1d1930 2.4px,
+				#0d0c14 3.2px
 			);
 		animation: spin 8s linear infinite;
 		animation-play-state: paused;
@@ -263,6 +309,16 @@ const BTN =
 
 	.ncmpcpp-vinyl[data-playing="true"] {
 		animation-play-state: running;
+	}
+
+	.ncmpcpp-tonearm {
+		transform-origin: 14px 14px;
+		transform: rotate(0deg);
+		transition: transform 350ms ease;
+	}
+
+	.ncmpcpp-tonearm[data-playing="true"] {
+		transform: rotate(18deg);
 	}
 
 	.ncmpcpp-vinyl-fallback {
@@ -299,6 +355,7 @@ const BTN =
 		const countEl = root.querySelector<HTMLElement>("[data-np-count]");
 		const stateEl = root.querySelector<HTMLElement>("[data-ncmpcpp-state]");
 		const vinylDisc = root.querySelector<HTMLElement>("[data-vinyl-disc]");
+		const vinylTonearm = root.querySelector<HTMLElement>("[data-vinyl-tonearm]");
 		const vinylCover = root.querySelector<HTMLImageElement>("[data-vinyl-cover]");
 		const vinylFallback = root.querySelector<HTMLElement>("[data-vinyl-fallback-glyph]");
 		const timeEl = root.querySelector<HTMLElement>("[data-time]");
@@ -361,6 +418,7 @@ const BTN =
 			}
 			if (playBtn) playBtn.setAttribute("aria-pressed", String(playing));
 			if (vinylDisc) vinylDisc.dataset.playing = String(playing);
+			if (vinylTonearm) vinylTonearm.dataset.playing = String(playing);
 		}
 
 		vinylCover?.addEventListener("error", () => {
