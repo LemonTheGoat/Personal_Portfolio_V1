@@ -1,6 +1,8 @@
 ---
 import DistroToggle from "@/components/distro-toggle.astro";
+import OpenRCBoot from "@/components/OpenRCBoot.astro";
 import StatsRail from "@/components/rio/stats-rail.astro";
+import TextScramble from "@/components/rio/text-scramble.astro";
 import WindowManager from "@/components/rio/window-manager.astro";
 import Seo from "@/components/seo.astro";
 import config from "@/config.json";
@@ -40,6 +42,12 @@ const themeColorsCss = config.systems
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="generator" content={Astro.generator} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300&display=swap"
+			rel="stylesheet"
+		/>
 		<Seo title={title} description={description} />
 		<script is:inline define:vars={{ themes, storageKey: STORAGE_KEY }}>
 			const stored = localStorage.getItem(storageKey);
@@ -53,6 +61,7 @@ const themeColorsCss = config.systems
 	<body
 		class="min-h-screen bg-bg p-3 sm:p-4 lg:p-5 font-mono text-[13px] sm:text-sm leading-normal text-fg antialiased selection:bg-accent selection:text-bg"
 	>
+		<OpenRCBoot />
 		<div class="mx-auto max-w-[1440px] flex flex-col lg:flex-row items-start gap-4 lg:gap-5">
 			<!-- Far-left Plan 9 stats sparkline telemetry rail (desktop only) -->
 			<StatsRail />
@@ -95,5 +104,6 @@ const themeColorsCss = config.systems
 		</div>
 
 		<WindowManager />
+		<TextScramble />
 	</body>
 </html>

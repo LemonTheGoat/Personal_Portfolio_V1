@@ -1,0 +1,201 @@
+---
+// Shared 60fps TextScramble engine for the Gentoo + Plan 9 rio desktop.
+// Cascades across ~40-70 visible leaf text elements on reveal (1200ms + 20ms stagger)
+// and supports snappy 550ms hover re-scrambles on links, project titles, and window tags.
+---
+
+<script>
+	const GLYPHS = "#%&*01/\\<>_[]";
+	const CASCADE_DURATION_MS = 1200;
+	const HOVER_DURATION_MS = 550;
+	const STAGGER_MS = 20;
+
+	interface ActiveJob {
+		el: HTMLElement;
+		original: string;
+		startTime: number;
+		duration: number;
+		lastTick: number;
+		cachedFrame: string;
+	}
+
+	const activeJobs = new Map<HTMLElement, ActiveJob>();
+	let rafId: number | null = null;
+
+	function cacheOriginal(el: HTMLElement): string {
+		if (el.dataset.scrambleText === undefined) {
+			el.dataset.scrambleText = el.textContent ?? "";
+		}
+		return el.dataset.scrambleText;
+	}
+
+	function isVisibleLeaf(el: HTMLElement): boolean {
+		if (el.children.length > 0) return false;
+		if (el.closest("#openrc-boot, pre, svg, .rio-cursor, [data-uptime], [data-clock-digital]")) {
+			return false;
+		}
+		const text = cacheOriginal(el);
+		if (!text.trim()) return false;
+		if (el.closest("[hidden]")) return false;
+		if (el.getClientRects().length === 0) return false;
+		const cs = getComputedStyle(el);
+		if (cs.display === "none" || cs.visibility === "hidden") return false;
+		return true;
+	}
+
+	function collectCascadeTargets(): HTMLElement[] {
+		const root = document.querySelector("main");
+		if (!root) return [];
+
+		const selector = [
+			'nav[aria-label="Portfolio sections"] a',
+			'nav[aria-label="Portfolio sections"] button',
+			".rio-window .rio-title-path",
+			".rio-window [data-acme-action]",
+			"#hero span, #hero h1",
+			"#about span, #about p, #about li",
+			"#projects span, #projects button, #projects a, #projects div",
+			"#contact span, #contact a",
+			"#uses span",
+		].join(", ");
+
+		const seen = new Set<HTMLElement>();
+		const list: HTMLElement[] = [];
+
+		root.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+			if (seen.has(el)) return;
+			if (!isVisibleLeaf(el)) return;
+			seen.add(el);
+			list.push(el);
+		});
+
+		return list;
+	}
+
+	function renderScrambled(original: string, progress: number): string {
+		const len = original.length;
+		// Smooth left-to-right progressive resolve
+		const lockCount = Math.floor(progress * len);
+		let out = "";
+		for (let i = 0; i < len; i++) {
+			const ch = original[i];
+			if (ch === " " || ch === "\n" || ch === "\r" || ch === "\t") {
+				out += ch;
+			} else if (i < lockCount) {
+				out += ch;
+			} else {
+				out += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+			}
+		}
+		return out;
+	}
+
+	function tick(now: number) {
+		for (const [el, job] of activeJobs.entries()) {
+			const elapsed = now - job.startTime;
+			if (elapsed < 0) {
+				// Before this element's staggered start, show subtle scrambled glyphs (preserving spaces)
+				if (now - job.lastTick > 75 || !job.cachedFrame) {
+					job.cachedFrame = renderScrambled(job.original, 0);
+					job.lastTick = now;
+					el.textContent = job.cachedFrame;
+				}
+				continue;
+			}
+
+			const progress = Math.min(1, elapsed / job.duration);
+			if (progress >= 1) {
+				el.textContent = job.original;
+				activeJobs.delete(el);
+				continue;
+			}
+
+			// Throttle glyph cycling to ~33ms (~30fps glyph churn inside 60fps loop) for crisp readability
+			if (now - job.lastTick >= 33 || !job.cachedFrame) {
+				job.cachedFrame = renderScrambled(job.original, progress);
+				job.lastTick = now;
+				el.textContent = job.cachedFrame;
+			}
+		}
+
+		if (activeJobs.size > 0) {
+			rafId = window.requestAnimationFrame(tick);
+		} else {
+			rafId = null;
+		}
+	}
+
+	function ensureLoop() {
+		if (rafId === null && activeJobs.size > 0) {
+			rafId = window.requestAnimationFrame(tick);
+		}
+	}
+
+	function scheduleScramble(el: HTMLElement, duration: number, delayMs: number) {
+		const original = cacheOriginal(el);
+		if (!original.trim()) return;
+		const now = performance.now();
+		activeJobs.set(el, {
+			el,
+			original,
+			startTime: now + delayMs,
+			duration,
+			lastTick: 0,
+			cachedFrame: "",
+		});
+		ensureLoop();
+	}
+
+	function runCascade() {
+		const targets = collectCascadeTargets();
+		targets.forEach((el, idx) => {
+			scheduleScramble(el, CASCADE_DURATION_MS, idx * STAGGER_MS);
+		});
+	}
+
+	// Bind snappy 550ms hover re-scramble on links, project titles, and window tags
+	function bindHoverTriggers() {
+		const hoverSelectors = [
+			'nav[aria-label="Portfolio sections"] a',
+			'nav[aria-label="Portfolio sections"] button',
+			".rio-window .rio-title-path",
+			".rio-window [data-acme-action]",
+			"#projects button[data-tree-item]",
+			"#projects a",
+			"#contact a",
+		].join(", ");
+
+		document.querySelectorAll<HTMLElement>(hoverSelectors).forEach((el) => {
+			el.addEventListener("pointerenter", () => {
+				if (el.children.length === 0) {
+					scheduleScramble(el, HOVER_DURATION_MS, 0);
+				} else {
+					el.querySelectorAll<HTMLElement>("span").forEach((child, idx) => {
+						if (isVisibleLeaf(child)) {
+							scheduleScramble(child, HOVER_DURATION_MS, idx * 25);
+						}
+					});
+				}
+			});
+		});
+	}
+
+	bindHoverTriggers();
+
+	// Fire cascade when OpenRC / welcome Phase C begins unblurring
+	window.addEventListener("portfolio:reveal", runCascade);
+
+	// Also fire automatically on normal page loads when sessionStorage skips the boot sequence
+	let alreadyBooted = false;
+	try {
+		alreadyBooted = sessionStorage.getItem("gentoo_booted") === "true";
+	} catch (_) {}
+
+	if (alreadyBooted) {
+		if (document.readyState === "loading") {
+			document.addEventListener("DOMContentLoaded", runCascade, { once: true });
+		} else {
+			runCascade();
+		}
+	}
+</script>
