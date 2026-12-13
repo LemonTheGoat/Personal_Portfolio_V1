@@ -261,14 +261,108 @@ const info: {
 				</RioWindow>
 			</div>
 
-			<!-- Right Column: Analog Clock + Compact Contact Pane -> Projects Pane -->
+			<!-- Right Column: Analog Clock + xeyes + Compact Contact Pane -> Projects Pane -->
 			<div class="flex flex-col gap-4 lg:col-span-6 lg:pl-1.5">
-				<!-- Clock + Contact row closes the space cleanly above ranger Projects -->
+				<!-- Clock + xeyes stack beside Contact closes the space cleanly above ranger Projects -->
 				<div class="flex flex-col gap-4 lg:flex-row lg:items-stretch lg:gap-3">
-					<ClockWidget
-						zIndex={34}
-						class="hidden lg:flex w-[134px] shrink-0 self-start"
-					/>
+					<div class="hidden lg:flex lg:flex-col lg:gap-3 w-[134px] shrink-0">
+						<ClockWidget
+							zIndex={34}
+							class="w-full shrink-0"
+						/>
+
+						<!-- Cursor-tracking xeyes widget matching clock's rio frame -->
+						<div
+							id="rio-xeyes"
+							data-rio-window="xeyes"
+							data-focused="false"
+							style="z-index: 33;"
+							title="X11 xeyes"
+							class="rio-window select-none !bg-[#0D0C14] flex flex-col items-center justify-between p-2 flex-1 min-h-0"
+						>
+							<div
+								data-rio-drag-handle
+								class="w-full flex items-center justify-between text-[9px] text-dim leading-none px-0.5 lg:cursor-grab lg:active:cursor-grabbing"
+							>
+								<span>xeyes</span>
+							</div>
+							<div class="flex-1 w-full flex items-center justify-center py-0.5">
+								<svg
+									id="xeyes-svg"
+									viewBox="0 0 112 56"
+									class="w-[104px] h-[52px] block overflow-visible"
+									role="img"
+									aria-label="Cursor-tracking xeyes"
+								>
+									<g class="xeyes-blink">
+										<!-- Left Eye -->
+										<ellipse
+											cx="32"
+											cy="28"
+											rx="20"
+											ry="23"
+											fill="#0D0C14"
+											stroke="#8B7EC8"
+											stroke-width="2.2"
+										/>
+										<ellipse
+											cx="32"
+											cy="28"
+											rx="17.5"
+											ry="20.5"
+											fill="none"
+											stroke="#A78BFA"
+											stroke-opacity="0.22"
+											stroke-width="1"
+										/>
+										<circle
+											data-xeyes-pupil="left"
+											data-cx="32"
+											data-cy="28"
+											cx="32"
+											cy="28"
+											r="6.2"
+											fill="#E2DDF8"
+											stroke="#A78BFA"
+											stroke-width="1.3"
+										/>
+
+										<!-- Right Eye -->
+										<ellipse
+											cx="80"
+											cy="28"
+											rx="20"
+											ry="23"
+											fill="#0D0C14"
+											stroke="#8B7EC8"
+											stroke-width="2.2"
+										/>
+										<ellipse
+											cx="80"
+											cy="28"
+											rx="17.5"
+											ry="20.5"
+											fill="none"
+											stroke="#A78BFA"
+											stroke-opacity="0.22"
+											stroke-width="1"
+										/>
+										<circle
+											data-xeyes-pupil="right"
+											data-cx="80"
+											data-cy="28"
+											cx="80"
+											cy="28"
+											r="6.2"
+											fill="#E2DDF8"
+											stroke="#A78BFA"
+											stroke-width="1.3"
+										/>
+									</g>
+								</svg>
+							</div>
+						</div>
+					</div>
 
 					<RioWindow
 						id="contact"
@@ -330,6 +424,39 @@ const info: {
 
 	update();
 	setInterval(update, 1000);
+
+	// ── Cursor-tracking xeyes pupils ─────────────────────────────────────
+	const xeyesSvg = document.getElementById("xeyes-svg");
+	const xeyesPupils = Array.from(document.querySelectorAll("[data-xeyes-pupil]"));
+	if (xeyesSvg && xeyesPupils.length > 0) {
+		const MAX_RX = 10.5;
+		const MAX_RY = 13.5;
+
+		window.addEventListener("mousemove", (e) => {
+			const rect = xeyesSvg.getBoundingClientRect();
+			if (rect.width === 0 || rect.height === 0) return;
+
+			for (const pupil of xeyesPupils) {
+				const baseX = Number(pupil.getAttribute("data-cx") || 0);
+				const baseY = Number(pupil.getAttribute("data-cy") || 0);
+
+				const eyeScreenX = rect.left + (baseX / 112) * rect.width;
+				const eyeScreenY = rect.top + (baseY / 56) * rect.height;
+
+				const dx = e.clientX - eyeScreenX;
+				const dy = e.clientY - eyeScreenY;
+				const angle = Math.atan2(dy, dx);
+				const dist = Math.hypot(dx, dy);
+				const reach = Math.min(1, dist / 90);
+
+				const nx = baseX + Math.cos(angle) * MAX_RX * reach;
+				const ny = baseY + Math.sin(angle) * MAX_RY * reach;
+
+				pupil.setAttribute("cx", nx.toFixed(2));
+				pupil.setAttribute("cy", ny.toFixed(2));
+			}
+		});
+	}
 </script>
 
 <style is:global>
@@ -339,5 +466,27 @@ const info: {
 		white-space: pre;
 		font-family: inherit;
 		transform: none;
+	}
+
+	@keyframes xeyes-blink {
+		0%,
+		92%,
+		100% {
+			transform: scaleY(1);
+		}
+		95% {
+			transform: scaleY(0.08);
+		}
+	}
+
+	.xeyes-blink {
+		transform-origin: 56px 28px;
+		animation: xeyes-blink 5.2s ease-in-out infinite;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.xeyes-blink {
+			animation: none;
+		}
 	}
 </style>
