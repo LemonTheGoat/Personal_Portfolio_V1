@@ -47,7 +47,7 @@ const metrics: Metric[] = [
 	data-rio-window="stats"
 	data-focused="false"
 	aria-label="Plan 9 stats system telemetry"
-	class="rio-window hidden lg:flex flex-col w-[148px] h-auto shrink-0 self-start select-none z-30"
+	class="rio-window hidden lg:flex flex-col w-[148px] shrink-0 self-stretch select-none z-30"
 >
 	<!-- Dual column Plan 9 stats header matching plan9rice.png -->
 	<div class="shrink-0 grid grid-cols-2 border-b-2 border-border bg-[var(--color-acme-bar)] text-[10px] font-bold tracking-tight text-fg">
@@ -55,13 +55,13 @@ const metrics: Metric[] = [
 		<div class="px-1.5 py-1 text-accent truncate">rio9</div>
 	</div>
 
-	<!-- Stacked telemetry sparkline cells -->
-	<div class="flex flex-col divide-y divide-border">
+	<!-- Stacked telemetry sparkline cells evenly distributed across full rail height -->
+	<div class="flex-1 min-h-0 grid grid-cols-1 auto-rows-fr divide-y divide-border">
 		{metrics.map((m) => (
-			<div class="flex h-[120px] shrink-0 relative bg-panel">
+			<div class="flex min-h-0 relative bg-panel overflow-hidden">
 				{/* Vertical stacked letter gutter (Plan 9 stats signature) */}
 				<div
-					class="w-[15px] shrink-0 border-r border-border bg-[var(--color-acme-bar)] flex flex-col items-center justify-center py-0.5 text-[9px] leading-[1.02] font-bold text-dim uppercase"
+					class="w-[15px] shrink-0 border-r border-border bg-[var(--color-acme-bar)] flex flex-col items-center justify-center py-0.5 text-[8px] leading-none font-bold text-dim uppercase overflow-hidden"
 					aria-hidden="true"
 				>
 					{m.label.split("").map((ch) => (
@@ -302,6 +302,13 @@ const metrics: Metric[] = [
 		window.addEventListener("resize", () => {
 			for (const s of states) drawSeries(s);
 		});
+
+		if (typeof ResizeObserver !== "undefined") {
+			const ro = new ResizeObserver(() => {
+				for (const s of states) drawSeries(s);
+			});
+			ro.observe(rail);
+		}
 
 		if (!reducedMotion) {
 			setInterval(() => {
