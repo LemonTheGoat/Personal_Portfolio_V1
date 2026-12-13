@@ -65,6 +65,13 @@ const info: {
 			<a href="#contact" data-rio-focus="contact" class="text-fg hover:text-accent transition-colors">
 				Contact
 			</a>
+			<button
+				type="button"
+				data-openrc-reboot
+				class="cursor-pointer text-accent hover:text-fg transition-colors border-l border-border pl-2.5"
+			>
+				[ reboot ]
+			</button>
 			<span data-clock-digital class="lg:hidden text-accent font-medium tabular-nums border-l border-border pl-2.5">--:--</span>
 		</div>
 	</nav>
@@ -106,7 +113,10 @@ const info: {
 
 					<div class="min-w-0 flex-1 text-xs sm:text-[13px] leading-snug">
 						<div class="font-bold text-accent">
-							<h1 class="inline text-sm sm:text-base font-bold tracking-tight">
+							<h1
+								data-hero-scramble={`${site.author}${site.handle_suffix ? `@${site.handle_suffix}` : ""}`}
+								class="inline text-sm sm:text-base font-bold tracking-tight"
+							>
 								{site.author}
 								{site.handle_suffix && (
 									<>
@@ -117,7 +127,7 @@ const info: {
 							</h1>
 						</div>
 						<div class="text-fg font-medium mt-0.5">
-							{displayName}
+							<span data-hero-scramble={displayName}>{displayName}</span>
 							<span class="text-border mx-1.5">·</span>
 							<span class="text-c2">{site.job_title}</span>
 						</div>

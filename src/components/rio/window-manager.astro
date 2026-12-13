@@ -155,6 +155,13 @@
 		btn.addEventListener("click", resetLayout);
 	});
 
+	// Top bar OpenRC reboot trigger
+	document.querySelectorAll<HTMLButtonElement>("[data-openrc-reboot]").forEach((btn) => {
+		btn.addEventListener("click", () => {
+			window.dispatchEvent(new CustomEvent("openrc:reboot"));
+		});
+	});
+
 	// Top nav quick-focus triggers
 	document.querySelectorAll<HTMLAnchorElement>("[data-rio-focus]").forEach((link) => {
 		link.addEventListener("click", () => {

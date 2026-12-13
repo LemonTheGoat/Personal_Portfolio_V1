@@ -1,0 +1,962 @@
+---
+// Three-stage 60fps Gentoo Linux TTY boot + Portage compile + osu!lazer-inspired blurred "welcome" reveal:
+// Stage 1 (5.0s): ~230+ kernel dmesg lines (0-3s) + ~50 OpenRC runlevel checks (3-5s) -> `startx` prompt
+// Stage 2 (5.0s): Wall-to-wall Portage/GCC compiler flood [1/1305..1305/1305] + pinned purple bar
+// Stage 3 (~3.7s): 400ms crossfade -> frosted 20px blur + Outfit 200 "welcome" expansion -> 900ms unblur + TextScramble
+---
+
+<div
+	id="openrc-boot"
+	tabindex="-1"
+	role="dialog"
+	aria-modal="true"
+	aria-label="Gentoo OpenRC TTY boot and welcome screen"
+	class="fixed inset-0 z-[9999] w-full max-w-none select-none overflow-hidden focus:outline-none"
+>
+	<!-- Instant escape hatch pinned at top-right across all 3 stages -->
+	<button
+		id="openrc-skip-btn"
+		type="button"
+		class="absolute top-2.5 right-3 z-30 cursor-pointer border border-[#6E56AF] bg-[#0D0C14] px-2.5 py-1 text-[11px] font-mono text-[#9B87F5] hover:bg-[#6E56AF] hover:text-[#EAE8F5] transition-opacity duration-300"
+	>
+		[ ESC: SKIP ALL ]
+	</button>
+
+	<!-- Stage 3 Layer (z-10, sits directly behind black TTY layer for zero-flash crossfade) -->
+	<div
+		id="openrc-welcome-layer"
+		aria-hidden="true"
+		class="absolute inset-0 z-10 flex items-center justify-center bg-[#0D0C14]/55"
+		style="backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); opacity: 1;"
+	>
+		<span
+			id="openrc-welcome-word"
+			class="text-3xl sm:text-5xl lowercase leading-none text-[#EAE8F5] pointer-events-none select-none"
+			style="font-family: 'Outfit', sans-serif; font-weight: 200; opacity: 0; letter-spacing: 0.15em; padding-left: 0.15em; transform: scale(0.96);"
+		>
+			welcome
+		</span>
+	</div>
+
+	<!-- Stage 1 & 2 Pitch-Black TTY Layer (z-20) -->
+	<div
+		id="openrc-tty-layer"
+		class="absolute inset-0 z-20 bg-[#000000] text-[#EAE8F5] font-mono w-full max-w-none flex flex-col overflow-hidden cursor-pointer"
+	>
+		<!-- Full-width 60fps Linux framebuffer console -->
+		<div
+			id="openrc-scroll"
+			class="flex-1 min-h-0 w-full max-w-none overflow-y-auto px-3 sm:px-4 pt-2.5 pb-4 text-[11px] sm:text-xs leading-[1.2]"
+		>
+			<div id="openrc-log" class="w-full space-y-[1px]" aria-live="off"></div>
+
+			<!-- Stage 1 -> Stage 2 pause prompt -->
+			<div id="openrc-prompt" class="mt-3 hidden text-xs sm:text-[13px] leading-[1.35]">
+				<div class="text-[#EAE8F5]">
+					This is <span class="text-[#9B87F5] font-bold">gentoo</span> (Linux x86_64 6.18.40-cachyos) tty1
+				</div>
+				<div class="mt-2">
+					<span class="text-[#4ADE80] font-bold">liamneosalcedo@gentoo</span>
+					<span class="text-[#8882A6]"> ~ $ </span>
+					<span class="text-[#EAE8F5]">startx</span>
+					<span class="rio-cursor ml-1" aria-hidden="true"></span>
+				</div>
+				<div class="mt-2.5 text-[#9B87F5]">
+					[ Press ENTER or click to compile &amp; launch portfolio ]
+				</div>
+			</div>
+		</div>
+
+		<!-- Stage 1 pinned TTY status footer -->
+		<div
+			id="openrc-tty-footer"
+			class="shrink-0 w-full border-t border-[#54487A]/40 bg-[#000000] px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#8882A6]"
+		>
+			<span>tty1 · Gentoo Linux (x86_64) · 6.18.40-cachyos · OpenRC 0.54</span>
+			<span id="openrc-stage-hint" class="text-[#9B87F5]">[ BOOTING KERNEL &amp; OPENRC ]</span>
+		</div>
+
+		<!-- Stage 2 pinned Gentoo purple emerge compilation progress bar -->
+		<div
+			id="openrc-compile-bar"
+			class="hidden shrink-0 w-full bg-[#0D0C14] border-t-2 border-[#6E56AF] px-4 py-3 font-mono text-xs"
+		>
+			<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+				<div class="flex items-center gap-2 min-w-0">
+					<span class="inline-block w-2 h-2 bg-[#9B87F5] shrink-0" aria-hidden="true"></span>
+					<span class="text-[#EAE8F5] font-bold">compiling personal portfolio</span>
+					<span class="text-[#54487A] hidden sm:inline">|</span>
+					<span id="openrc-compile-job" class="text-[#8882A6] truncate">initializing portage...</span>
+				</div>
+				<div class="flex items-center gap-3 shrink-0 tabular-nums">
+					<span id="openrc-compile-count" class="text-[#9B87F5] font-bold">[0/1305]</span>
+					<span id="openrc-compile-pct" class="text-[#EAE8F5] font-bold w-10 text-right">0%</span>
+				</div>
+			</div>
+			<div class="w-full h-3.5 bg-[#151320] border border-[#54487A] overflow-hidden">
+				<div
+					id="openrc-compile-fill"
+					class="h-full bg-[#9B87F5]"
+					style="width: 0%;"
+				></div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script is:inline>
+	(() => {
+		const STORAGE_KEY = "gentoo_booted";
+		const TOTAL_TARGETS = 1305;
+		const MAX_STAGE1_NODES = 105;
+		const MAX_STAGE2_NODES = 55;
+
+		const overlay = document.getElementById("openrc-boot");
+		const ttyLayer = document.getElementById("openrc-tty-layer");
+		const welcomeLayer = document.getElementById("openrc-welcome-layer");
+		const welcomeWord = document.getElementById("openrc-welcome-word");
+		const scrollEl = document.getElementById("openrc-scroll");
+		const logEl = document.getElementById("openrc-log");
+		const promptEl = document.getElementById("openrc-prompt");
+		const skipBtn = document.getElementById("openrc-skip-btn");
+		const ttyFooter = document.getElementById("openrc-tty-footer");
+		const stageHint = document.getElementById("openrc-stage-hint");
+		const compileBar = document.getElementById("openrc-compile-bar");
+		const compileJob = document.getElementById("openrc-compile-job");
+		const compileCount = document.getElementById("openrc-compile-count");
+		const compilePct = document.getElementById("openrc-compile-pct");
+		const compileFill = document.getElementById("openrc-compile-fill");
+
+		if (
+			!overlay ||
+			!ttyLayer ||
+			!welcomeLayer ||
+			!welcomeWord ||
+			!scrollEl ||
+			!logEl ||
+			!promptEl ||
+			!skipBtn ||
+			!ttyFooter ||
+			!stageHint ||
+			!compileBar ||
+			!compileJob ||
+			!compileCount ||
+			!compilePct ||
+			!compileFill
+		) {
+			return;
+		}
+
+		// ── Stage 1A: Programmatic ~235-line Kernel dmesg flood (0.000000 -> 2.984112) ──
+		function generateDmesgLines() {
+			const raw = [];
+			const push = (msg) => raw.push(msg);
+
+			push("Linux version 6.18.40-cachyos (root@gentoo) (gcc (Gentoo 14.2.1_p20241221 p7) 14.2.1, GNU ld 2.43.1) #1 SMP PREEMPT_DYNAMIC x86_64");
+			push("Command line: BOOT_IMAGE=/vmlinuz-6.18.40-cachyos root=/dev/nvme0n1p2 ro nvidia-drm.modeset=1 amd_pstate=active mitigations=auto");
+			push("x86/split lock detection: #AC: crashing the kernel on kernel split_locks and warning on user-space split_locks");
+			push("BIOS-provided physical RAM map:");
+
+			const e820 = [
+				"BIOS-e820: [mem 0x0000000000000000-0x000000000009ffff] usable",
+				"BIOS-e820: [mem 0x00000000000a0000-0x00000000000fffff] reserved",
+				"BIOS-e820: [mem 0x0000000000100000-0x0000000009afffff] usable",
+				"BIOS-e820: [mem 0x0000000009b00000-0x0000000009dfffff] reserved",
+				"BIOS-e820: [mem 0x0000000009e00000-0x0000000009efffff] usable",
+				"BIOS-e820: [mem 0x0000000009f00000-0x0000000009f0efff] ACPI NVS",
+				"BIOS-e820: [mem 0x0000000009f0f000-0x00000000b9f7ffff] usable",
+				"BIOS-e820: [mem 0x00000000b9f80000-0x00000000bc17ffff] reserved",
+				"BIOS-e820: [mem 0x00000000bc180000-0x00000000bc24ffff] ACPI data",
+				"BIOS-e820: [mem 0x00000000bc250000-0x00000000bd24ffff] ACPI NVS",
+				"BIOS-e820: [mem 0x00000000bd250000-0x00000000bd7fefff] usable",
+				"BIOS-e820: [mem 0x00000000bd7ff000-0x00000000bfffffff] reserved",
+				"BIOS-e820: [mem 0x00000000f8000000-0x00000000fbffffff] reserved",
+				"BIOS-e820: [mem 0x0000000100000000-0x000000043f3fffff] usable (16384MB DDR4)",
+			];
+			for (const line of e820) push(line);
+
+			push("NX (Execute Disable) protection: active");
+			push("efi: EFI v2.7 by American Megatrends");
+			push("efi: ACPI=0xbc24f000 ACPI 2.0=0xbc24f014 TPMFinalLog=0xbd120000 SMBIOS=0xbc012000 SMBIOS 3.0=0xbc011000");
+			push("SMBIOS 3.3.0 present. DMI: Micro-Star International Co., Ltd. B550M PRO / Gentoo Linux Workstation");
+			push("tsc: Fast TSC calibration using PIT");
+			push("tsc: Detected 3600.000 MHz processor (AMD Ryzen 5 5600GT)");
+			push("e820: update [mem 0x00000000-0x00000fff] usable ==> reserved");
+			push("last_pfn = 0x43f400 max_arch_pfn = 0x400000000");
+			push("MTRR map: 6 entries (3 fixed + 3 variable; max 20), built from 8 variable MTRRs");
+			push("x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT");
+			push("e820: update [mem 0xc0000000-0xffffffff] usable ==> reserved");
+			push("found SMP MP-table at [mem 0x000fd900-0x000fd90f]");
+
+			const acpiTables = [
+				"RSDP 0x00000000BC24F014 000024 (v02 ALASKA)",
+				"XSDT 0x00000000BC24E728 0000E4 (v01 ALASKA A M I    01072009 AMI  01000013)",
+				"FACP 0x00000000BC249000 000114 (v06 ALASKA A M I    01072009 AMI  00010013)",
+				"DSDT 0x00000000BC23E000 00A921 (v02 ALASKA A M I    01072009 INTL 20120913)",
+				"FACS 0x00000000BD228000 000040",
+				"SSD1 0x00000000BC24A000 001B84 (v02 AMD    AmdTable 00000001 AMD  00000001)",
+				"SSD2 0x00000000BC24C000 001420 (v02 AMD    AmdTable 00000001 AMD  00000001)",
+				"APIC 0x00000000BC248000 00015E (v03 ALASKA A M I    01072009 AMI  00010013)",
+				"MCFG 0x00000000BC247000 00003C (v01 ALASKA A M I    01072009 MSFT 00010013)",
+				"HPET 0x00000000BC246000 000038 (v01 ALASKA A M I    01072009 AMI  00000005)",
+				"IVRS 0x00000000BC245000 0000D0 (v02 AMD    AmdTable 00000001 AMD  00000001)",
+				"PCCT 0x00000000BC244000 00006E (v02 AMD    AmdTable 00000001 AMD  00000001)",
+				"CRAT 0x00000000BC243000 000EE8 (v01 AMD    AmdTable 00000001 AMD  00000001)",
+				"CDIT 0x00000000BC242000 000029 (v01 AMD    AmdTable 00000001 AMD  00000001)",
+				"BGRT 0x00000000BC241000 000038 (v01 ALASKA A M I    01072009 AMI  00010013)",
+				"FPDT 0x00000000BC240000 000044 (v01 ALASKA A M I    01072009 AMI  00010013)",
+				"TPM2 0x00000000BC23F000 00004C (v04 ALASKA A M I    00000001 AMI  00000000)",
+			];
+			for (const t of acpiTables) push(`ACPI: ${t}`);
+
+			push("Zone ranges:");
+			push("  DMA      [mem 0x0000000000001000-0x0000000000ffffff]");
+			push("  DMA32    [mem 0x0000000001000000-0x00000000ffffffff]");
+			push("  Normal   [mem 0x0000000100000000-0x000000043f3fffff]");
+			push("Movable zone start for each node");
+			push("Early memory node ranges: node 0: [mem 0x0000000100000000-0x000000043f3fffff]");
+			push("Initmem setup node 0 [mem 0x0000000000001000-0x000000043f3fffff]");
+			push("Memory: 16142880K/16777216K available (16384MB DDR4 @ 3200MT/s, 22528K kernel code, 3812K rwdata)");
+			push("SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=12, Nodes=1");
+			push("rcu: Preemptible hierarchical RCU implementation (12 CPUs, RCU_FANOUT_LEAF=16)");
+			push("NR_IRQS: 524544, nr_irqs: 1096, preallocated irqs: 16");
+			push("Console: colour dummy device 80x25");
+			push("printk: legacy console [tty0] enabled");
+			push("ACPI: Core revision 20240827");
+			push("clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 133484873504 ns");
+			push("APIC: Switch to symmetric I/O mode setup");
+			push("AMD-Vi: Using global IVHD EFR:0x206d73ef22254ade, EFR2:0x0");
+			push("smpboot: Allowing 12 CPUs, 0 hotplug CPUs");
+			push("PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]");
+			push("setup_percpu: NR_CPUS:320 nr_cpumask_bits:12 nr_cpu_ids:12 nr_node_ids:1");
+			push("percpu: Embedded 65 pages/cpu s229376 r8192 d28672 u262144");
+			push("CPU0: AMD Ryzen 5 5600GT with Radeon Graphics (family: 0x19, model: 0x50, stepping: 0x0)");
+			push("Performance Events: Fam17h+ core perfctr, AMD PMU driver (6 counters, 48-bit)");
+			push("smp: Bringing up secondary CPUs ...");
+
+			for (let c = 1; c < 12; c++) {
+				push(`smpboot: Booting Node 0 Processor ${c} APIC 0x${c.toString(16).padStart(2, "0")} — AMD Ryzen 5 5600GT (Zen 3 @ 3.60GHz, L2 512KB)`);
+				push(`x86/cpu: CPU#${c} microcode: 0xa50000f, SME/SEV/AVX2/AES-NI/SHA-NI enabled`);
+			}
+			push("smp: Brought up 1 node, 12 CPUs (86400.00 BogoMIPS total)");
+			push("devtmpfs: initialized");
+			push("clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff");
+			push("NET: Registered PF_NETLINK/PF_ROUTE protocol family");
+			push("DMA: preallocated 2048 KiB GFP_KERNEL pool for atomic allocations");
+			push("thermal_sys: Registered thermal governor 'step_wise'");
+			push("thermal_sys: Registered thermal governor 'power_allocator'");
+			push("cpuidle: using governor teo");
+			push("ACPI: bus type PCI registered");
+			push("acpiphp: ACPI Hot Plug PCI Controller Driver version: 0.5");
+			push("PCI: MMCONFIG for domain 0000 [bus 00-ff] at [mem 0xf0000000-0xffffffff] (base 0xf0000000)");
+			push("PCI: Using configuration type 1 for base access");
+			push("ACPI: Added _OSI(Module Device)");
+			push("ACPI: Added _OSI(Processor Device)");
+			push("ACPI: Added _OSI(3.0 _SCP Extensions)");
+			push("ACPI: Added _OSI(Processor Aggregator Device)");
+			push("ACPI: 12 ACPI AML tables successfully acquired and loaded");
+			push("ACPI: Interpreter enabled");
+			push("ACPI: PM: (supports S0 S3 S4 S5)");
+			push("ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])");
+
+			const pciDevices = [
+				"0000:00:00.0: [1022:1630] type 00 class 0x060000 (AMD Renoir/Cezanne Root Complex)",
+				"0000:00:00.2: [1022:1631] type 00 class 0x080600 (AMD Renoir/Cezanne IOMMU)",
+				"0000:00:01.0: [1022:1632] type 00 class 0x060000 (AMD PCIe Dummy Host Bridge)",
+				"0000:00:01.1: [1022:1634] type 01 class 0x060400 (PCIe 3.0 x16 GPP Bridge -> [bus 01])",
+				"0000:00:02.0: [1022:1632] type 00 class 0x060000 (AMD PCIe Dummy Host Bridge)",
+				"0000:00:02.1: [1022:1634] type 01 class 0x060400 (PCIe 3.0 x4 NVMe Bridge -> [bus 02])",
+				"0000:00:02.2: [1022:1634] type 01 class 0x060400 (PCIe 3.0 x4 Chipset Bridge -> [bus 03-07])",
+				"0000:00:08.0: [1022:1632] type 00 class 0x060000 (AMD Internal PCIe Bridge)",
+				"0000:00:08.1: [1022:1635] type 01 class 0x060400 (Internal GPP Bridge -> [bus 08])",
+				"0000:00:14.0: [1022:790b] type 00 class 0x0c0500 (AMD FCH SMBus Controller)",
+				"0000:00:14.3: [1022:790e] type 00 class 0x060100 (AMD FCH LPC Bridge)",
+				"0000:00:18.0: [1022:166a] type 00 class 0x060000 (AMD Cezanne Data Fabric Function 0)",
+				"0000:00:18.1: [1022:166b] type 00 class 0x060000 (AMD Cezanne Data Fabric Function 1)",
+				"0000:00:18.2: [1022:166c] type 00 class 0x060000 (AMD Cezanne Data Fabric Function 2)",
+				"0000:00:18.3: [1022:166d] type 00 class 0x060000 (AMD Cezanne Data Fabric Function 3)",
+				"0000:00:18.4: [1022:166e] type 00 class 0x060000 (AMD Cezanne Data Fabric Function 4)",
+				"0000:00:18.5: [1022:166f] type 00 class 0x060000 (AMD Cezanne Data Fabric Function 5)",
+				"0000:00:18.6: [1022:1670] type 00 class 0x060000 (AMD Cezanne Data Fabric Function 6)",
+				"0000:00:18.7: [1022:1671] type 00 class 0x060000 (AMD Cezanne Data Fabric Function 7)",
+				"0000:01:00.0: [10de:13c2] type 00 class 0x030000 (NVIDIA GeForce GTX 970 GM204)",
+				"0000:01:00.0: BAR 0 [mem 0xf6000000-0xf6ffffff] BAR 1 [mem 0xe0000000-0xefffffff 64bit pref]",
+				"0000:01:00.1: [10de:0fbb] type 00 class 0x040300 (GM204 High Definition Audio Controller)",
+				"0000:02:00.0: [144d:a808] type 00 class 0x010802 (Samsung NVMe SSD Controller PM981/970 EVO)",
+				"0000:02:00.0: BAR 0 [mem 0xf7a00000-0xf7a03fff 64bit] IRQ 34 MSI-X 12 vectors",
+				"0000:03:00.0: [1022:43ee] type 00 class 0x0c0330 (AMD 500 Series Chipset USB 3.1 xHCI)",
+				"0000:03:00.1: [1022:43eb] type 00 class 0x010601 (AMD 500 Series Chipset SATA AHCI)",
+				"0000:03:00.2: [1022:43e9] type 01 class 0x060400 (AMD 500 Series PCIe Switch Upstream)",
+				"0000:04:00.0: [1022:43ea] type 01 class 0x060400 (AMD 500 Series PCIe Switch Downstream)",
+				"0000:05:00.0: [10ec:8168] type 00 class 0x020000 (Realtek RTL8111/8168/8411 PCIe GbE)",
+				"0000:06:00.0: [1022:1639] type 00 class 0x0c0330 (AMD Renoir USB 3.1 xHCI Host Controller)",
+				"0000:06:00.3: [1022:1639] type 00 class 0x0c0330 (AMD Cezanne USB 3.1 xHCI Host Controller)",
+				"0000:07:00.0: [1022:15df] type 00 class 0x108000 (AMD Family 17h/19h Platform Security Processor)",
+				"0000:08:00.0: [1022:15e3] type 00 class 0x040300 (AMD Family 17h/19h HD Audio Controller)",
+			];
+			for (const p of pciDevices) {
+				push(`pci ${p}`);
+				push(`pci ${p.slice(0, 12)}: PME# supported from D0 D3hot D3cold; reg 0x10-0x24 mapped`);
+			}
+
+			for (let g = 0; g < 18; g++) {
+				push(`pci 0000:0${Math.min(8, Math.floor(g / 2))}:00.${g % 4}: Adding to iommu group ${g}`);
+			}
+
+			push("SCSI subsystem initialized");
+			push("libata version 3.00 loaded.");
+			push("acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI EDR HPX-Type3]");
+			push("usbcore: registered new interface driver usbfs");
+			push("usbcore: registered new interface driver hub");
+			push("usbcore: registered new device driver usb");
+			push("usbcore: registered new interface driver usbhid");
+			push("usbhid: USB HID core driver initialized");
+			push("pps_core: LinuxPPS API ver. 1 registered");
+			push("PTP clock support registered");
+			push("PCI: CLS 64 bytes, default 64");
+			push("Trying to unpack rootfs image as initramfs...");
+			push("Initramfs: zstd compressed archive detected (24.2 MiB)");
+			push("Freeing initrd memory: 24832K");
+			push("AMD-Vi: Interrupt remapping enabled");
+			push("AMD-Vi: Virtual APIC enabled");
+			push("amd_pstate: driver load is successful (active EPP mode, 400MHz-4600MHz)");
+			push("audit: type=2000 audit(1734067200.012:1): state=initialized audit_enabled=0");
+			push("workingset: timestamp_bits=36 max_order=22 bucket_order=0");
+			push("squashfs: version 4.0 (2009/01/31) Phillip Lougher");
+			push("fuse: init (API version 7.41)");
+			push("io scheduler mq-deadline registered");
+			push("io scheduler kyber registered");
+			push("io scheduler bfq registered");
+
+			push("nvme nvme0: pci function 0000:02:00.0 (PCIe 3.0 x4 8.0 GT/s)");
+			push("nvme nvme0: 12/0/0 default/read/poll queues allocated");
+			for (let q = 0; q < 12; q++) {
+				push(`nvme0: I/O submission queue #${q + 1} bound to CPU#${q} (IRQ ${35 + q}, depth=1024)`);
+			}
+			push("nvme0n1: detected capacity change from 0 to 1000215216 sectors (512GB NVMe)");
+			push(" nvme0n1: p1 (EFI System 512M) p2 (Gentoo Root EXT4 460G) p3 (Linux Swap 16G)");
+
+			for (let bus = 1; bus <= 4; bus++) {
+				push(`xhci_hcd 0000:06:00.${bus % 2 === 0 ? 3 : 0}: new USB bus registered, assigned bus number ${bus}`);
+				push(`hub ${bus}-0:1.0: USB hub found (${bus % 2 === 0 ? 4 : 6} ports detected)`);
+			}
+			push("usb 1-2: new full-speed USB device number 2 using xhci_hcd (Mechanical Keyboard)");
+			push("input: Mechanical Keyboard as /devices/pci0000:00/0000:06:00.3/usb1/1-2/1-2:1.0/input/input2");
+			push("usb 1-3: new full-speed USB device number 3 using xhci_hcd (Optical Gaming Mouse)");
+			push("input: Optical Gaming Mouse as /devices/pci0000:00/0000:06:00.3/usb1/1-3/1-3:1.0/input/input3");
+			push("usb 3-1: new SuperSpeed USB device number 2 using xhci_hcd (USB 3.1 Root Hub)");
+
+			push("r8169 0000:05:00.0: enabling device (0000 -> 0003)");
+			push("r8169 0000:05:00.0 eth0: RTL8168h/8111h, 74:56:3c:9a:10:e4, XID 541, IRQ 48");
+			push("r8169 0000:05:00.0 eth0: jumbo features [frames: 9194 bytes, tx checksumming: ko]");
+			push("RTL8211F Gigabit Ethernet r8169-0-500:00: attached PHY driver (mii_bus:phy_addr=r8169-0-500:00)");
+
+			push("nvidia: loading out-of-tree module taints kernel.");
+			push("nvidia: module verification failed: signature and/or required key missing - tainting kernel");
+			push("nvidia-nvlink: Nvlink Core is being initialized, major device number 239");
+			push("nvidia 0000:01:00.0: vgaarb: VGA decodes changed: olddecodes=io+mem,decodes=none:owns=io+mem");
+			push("NVRM: loading NVIDIA UNIX x86_64 Kernel Module  565.77  (GeForce GTX 970 GM204, 4096MB GDDR5)");
+			push("nvidia-modeset: Loading NVIDIA Kernel Mode Setting Driver for UNIX platforms  565.77");
+			push("nvidia_uvm: module uses symbols nvUvmInterfaceDisableAccessCntr from proprietary module nvidia");
+			push("[drm] [nvidia-drm] [GPU ID 0x00000100] Loading driver (GeForce GTX 970)");
+			push("[drm] Initialized nvidia-drm 0.0.0 for 0000:01:00.0 on minor 0");
+			push("fbcon: nvidia-drmdrmfb (fb0) is primary device");
+			push("Console: switching to colour frame buffer device 240x67");
+			push("nvidia 0000:01:00.0: [drm] fb0: nvidia-drmdrmfb frame buffer device (1920x1080 @ 60Hz)");
+			push("snd_hda_intel 0000:01:00.1: Handle vga_switcheroo audio client");
+			push("snd_hda_intel 0000:01:00.1: bound 0000:01:00.0 (ops nv_audio_ops)");
+			push("input: HDA NVidia HDMI/DP,pcm=3 as /devices/pci0000:00/0000:00:01.1/0000:01:00.1/sound/card0/input4");
+
+			push("EXT4-fs (nvme0n1p2): INFO: recovery not required on readonly filesystem");
+			push("EXT4-fs (nvme0n1p2): mounted filesystem 9f4e2a10-7b3c-4d8e-a12f ro with ordered data mode. Quota mode: none.");
+			push("VFS: Mounted root (ext4 filesystem) readonly on device 259:2.");
+			push("devtmpfs: mounted");
+			push("Freeing unused decrypted memory: 2040K");
+			push("Freeing unused kernel image (initmem) memory: 3128K");
+			push("Write protecting the kernel read-only data: 28672k");
+			push("Freeing unused kernel image (rodata/data gap) memory: 1412K");
+			push("x86/mm: Checked W+X mappings: passed, no W+X pages found.");
+			push("Run /sbin/init as init process (OpenRC 0.54)");
+			push("EXT4-fs (nvme0n1p2): re-mounted 9f4e2a10-7b3c-4d8e-a12f r/w.");
+			push("random: crng init done (Gentoo Linux 6.18.40-cachyos x86_64 ready)");
+
+			const count = raw.length;
+			return raw.map((msg, i) => {
+				const t = i < 10 ? 0 : (i / (count - 1)) * 2.984112;
+				return { kind: "dmesg", ts: t.toFixed(6), text: msg };
+			});
+		}
+
+		// ── Stage 1B: OpenRC Runlevels (~50 lines, 3.0s -> 5.0s) ────────────
+		const OPENRC_LINES = [
+			{ kind: "gap" },
+			{ kind: "banner", text: "   OpenRC 0.54 is starting up Gentoo Linux (x86_64)" },
+			{ kind: "info", text: "/proc is already mounted" },
+			{ kind: "svc", text: "Mounting /run ..." },
+			{ kind: "star-only", text: "/run/openrc: creating directory" },
+			{ kind: "star-only", text: "/run/lock: creating directory" },
+			{ kind: "svc", text: "Caching service dependencies ..." },
+			{ kind: "svc", text: "Mounting /sys/fs/cgroup ..." },
+			{ kind: "svc", text: "Mounting devpts at /dev/pts ..." },
+			{ kind: "svc", text: "Mounting shm at /dev/shm ..." },
+			{ kind: "svc", text: "Mounting efivarfs at /sys/firmware/efi/efivars ..." },
+			{ kind: "svc", text: "Mounting debug filesystem ..." },
+			{ kind: "svc", text: "Starting udev ..." },
+			{ kind: "svc", text: "Generating udev rules and populating /dev ..." },
+			{ kind: "svc", text: "Waiting for udev events to be processed ..." },
+			{ kind: "svc", text: "Loading kernel modules (nvidia, nvidia_drm, nvidia_uvm, snd_hda_intel, r8169) ..." },
+			{ kind: "svc", text: "Setting system clock using the hardware clock [UTC] ..." },
+			{ kind: "svc", text: "Checking local filesystems ..." },
+			{ kind: "info", text: "/dev/nvme0n1p2: clean, 412891/31256576 files, 18429012/125026304 blocks" },
+			{ kind: "svc", text: "Remounting root filesystem read/write ..." },
+			{ kind: "svc", text: "Mounting local filesystems ..." },
+			{ kind: "svc", text: "Activating swap devices (/dev/nvme0n1p3) ..." },
+			{ kind: "svc", text: "Updating /etc/mtab ..." },
+			{ kind: "svc", text: "Configuring kernel parameters (sysctl) ..." },
+			{ kind: "svc", text: "Setting kernel binfmt_misc handlers ..." },
+			{ kind: "svc", text: "Initializing random number generator ..." },
+			{ kind: "svc", text: "Creating user login records (/var/run/utmp) ..." },
+			{ kind: "svc", text: "Cleaning /tmp directory ..." },
+			{ kind: "svc", text: "Cleaning /var/lock and /var/run ..." },
+			{ kind: "svc", text: "Setting hostname to gentoo ..." },
+			{ kind: "svc", text: "Setting terminal encoding [UTF-8] ..." },
+			{ kind: "svc", text: "Setting console font (ter-v16n) ..." },
+			{ kind: "svc", text: "Setting keyboard mode [UTF-8] ..." },
+			{ kind: "svc", text: "Bringing up interface lo ..." },
+			{ kind: "svc", text: "Bringing up interface eth0 (DHCP) ..." },
+			{ kind: "info", text: "eth0: leased 192.168.1.42/24 for 86400 seconds (r8169 GbE)" },
+			{ kind: "svc", text: "Starting syslog-ng ..." },
+			{ kind: "svc", text: "Starting dbus ..." },
+			{ kind: "svc", text: "Starting elogind ..." },
+			{ kind: "svc", text: "Starting polkitd ..." },
+			{ kind: "svc", text: "Starting acpid ..." },
+			{ kind: "svc", text: "Starting chronyd ..." },
+			{ kind: "svc", text: "Starting cronie ..." },
+			{ kind: "svc", text: "Starting sshd ..." },
+			{ kind: "svc", text: "Starting nvidia-persistenced ..." },
+			{ kind: "svc", text: "Starting pipewire-pulse ..." },
+			{ kind: "svc", text: "Starting local (/etc/local.d/*.start) ..." },
+			{ kind: "svc", text: "Initializing X11 / rio window manager ..." },
+			{ kind: "svc", text: "Mounting /usr/dev/portfolio ..." },
+		];
+
+		const DMESG_LINES = generateDmesgLines();
+		const STAGE1_QUEUE = [...DMESG_LINES, ...OPENRC_LINES];
+
+		// ── Stage 2: Wall-to-wall Portage / GCC / Ninja compiler block generator ──
+		const COMPILE_SOURCES = [
+			{ dir: "rio", lib: "lib/Rio/CMakeFiles/obj.rioCompositor.dir", file: "StatsRail.cpp" },
+			{ dir: "tty", lib: "lib/TTY/CMakeFiles/obj.openrcTty.dir", file: "OpenRCTty.cpp" },
+			{ dir: "rio", lib: "lib/Rio/CMakeFiles/obj.rioCompositor.dir", file: "RioCompositor.cpp" },
+			{ dir: "rio", lib: "lib/Rio/CMakeFiles/obj.acmeChrome.dir", file: "AcmeChrome.cpp" },
+			{ dir: "gfetch", lib: "lib/Gfetch/CMakeFiles/obj.gfetchHero.dir", file: "GfetchHero.cpp" },
+			{ dir: "tui/lazygit", lib: "lib/Tui/CMakeFiles/obj.lazygitBio.dir", file: "LazygitBio.cpp" },
+			{ dir: "tui/ranger", lib: "lib/Tui/CMakeFiles/obj.rangerTree.dir", file: "RangerProjects.cpp" },
+			{ dir: "tui/mutt", lib: "lib/Tui/CMakeFiles/obj.muttInbox.dir", file: "MuttContact.cpp" },
+			{ dir: "gfx", lib: "lib/Gfx/CMakeFiles/obj.portraitDither.dir", file: "PortraitDither.cpp" },
+			{ dir: "styles", lib: "lib/Css/CMakeFiles/obj.tailwindJit.dir", file: "TailwindJit.cpp" },
+			{ dir: "runtime", lib: "lib/Astro/CMakeFiles/obj.astroHydrate.dir", file: "AstroHydrate.cpp" },
+			{ dir: "rio", lib: "lib/Rio/CMakeFiles/obj.rioCompositor.dir", file: "WindowFocusStack.cpp" },
+			{ dir: "rio", lib: "lib/Rio/CMakeFiles/obj.rioCompositor.dir", file: "ClockWidgetSvg.cpp" },
+			{ dir: "tui/btop", lib: "lib/Tui/CMakeFiles/obj.btopMetrics.dir", file: "BtopTelemetry.cpp" },
+			{ dir: "net", lib: "lib/Sync/CMakeFiles/obj.githubSync.dir", file: "GitHubRepoSync.cpp" },
+			{ dir: "gfx", lib: "lib/Gfx/CMakeFiles/obj.sparklineCanvas.dir", file: "SparklineCanvas.cpp" },
+		];
+
+		const EXTRA_FLAG_SETS = [
+			"-D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -DGENTOO_OPENRC=1 -DRIO_BORDER_PX=3",
+			"-D_GNU_SOURCE -D_REENTRANT -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -DNVIDIA_DRM_MODESET=1 -DPORTFOLIO_VER=100",
+			"-D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -DASTRO_STATIC_BUILD=1 -DJETBRAINS_MONO=1",
+		];
+
+		function makeCompilerBlock(targetNum, srcIdx) {
+			const s = COMPILE_SOURCES[srcIdx % COMPILE_SOURCES.length];
+			const defines = EXTRA_FLAG_SETS[targetNum % EXTRA_FLAG_SETS.length];
+			const objPath = `${s.lib}/${s.file}.o`;
+			const depPath = `${objPath}.d`;
+			const srcPath = `/var/tmp/portage/www-apps/personal-portfolio-1.0/work/src/${s.dir}/${s.file}`;
+			const incBase = "/var/tmp/portage/www-apps/personal-portfolio-1.0/work";
+
+			const text =
+				`[${targetNum}/${TOTAL_TARGETS}] /usr/bin/x86_64-pc-linux-gnu-g++ ${defines} ` +
+				`-I${incBase}/build/${s.dir} -I${incBase}/src/components -I${incBase}/include -I/usr/lib/llvm/19/include -I/usr/include/plan9 ` +
+				`-DNDEBUG -march=znver3 -mtune=znver3 -O3 -pipe -flto=thin -fPIC -fno-semantic-interposition -fvisibility-inlines-hidden ` +
+				`-Werror=date-time -fno-lifetime-dse -Wall -Wextra -Wno-unused-parameter -Wwrite-strings -Wcast-qual -Wno-missing-field-initializers ` +
+				`-Wimplicit-fallthrough -Wno-nonnull -Wno-class-memaccess -Wno-redundant-move -Wno-pessimizing-move -Wno-noexcept-type ` +
+				`-Wdelete-non-virtual-dtor -Wsuggest-override -Wno-comment -Wno-misleading-indentation -fdiagnostics-color ` +
+				`-ffunction-sections -fdata-sections -fno-common -Woverloaded-virtual -fno-strict-aliasing -pedantic -Wno-long-long -std=c++17 ` +
+				`-MD -MT ${objPath} -MF ${depPath} -o ${objPath} -c ${srcPath}`;
+
+			return { text, job: `${s.dir}/${s.file}` };
+		}
+
+		let rafId = null;
+		let timers = [];
+		let stage = "idle"; // idle | stage1 | prompt | stage2 | welcome | done
+
+		function addTimer(fn, ms) {
+			const id = window.setTimeout(fn, ms);
+			timers.push(id);
+			return id;
+		}
+
+		function stopTimers() {
+			if (rafId !== null) {
+				window.cancelAnimationFrame(rafId);
+				rafId = null;
+			}
+			for (const id of timers) {
+				window.clearTimeout(id);
+			}
+			timers = [];
+		}
+
+		function pruneNodes(maxNodes) {
+			while (logEl.childElementCount > maxNodes && logEl.firstElementChild) {
+				logEl.firstElementChild.remove();
+			}
+		}
+
+		function makeOkBadge() {
+			const wrap = document.createElement("span");
+			wrap.className = "shrink-0 font-bold whitespace-pre";
+			wrap.innerHTML =
+				'<span class="text-[#9B87F5]">[ </span><span class="text-[#4ADE80]">ok</span><span class="text-[#9B87F5]"> ]</span>';
+			return wrap;
+		}
+
+		function buildStage1Node(entry) {
+			if (entry.kind === "gap") {
+				const spacer = document.createElement("div");
+				spacer.className = "h-2";
+				return spacer;
+			}
+
+			const row = document.createElement("div");
+
+			if (entry.kind === "dmesg") {
+				row.className = "whitespace-pre-wrap break-all";
+				const ts = document.createElement("span");
+				ts.className = "text-[#6E56AF]";
+				ts.textContent = `[${entry.ts.padStart(12, " ")}] `;
+				const msg = document.createElement("span");
+				msg.className = "text-[#CFCDE0]";
+				msg.textContent = entry.text;
+				row.appendChild(ts);
+				row.appendChild(msg);
+				return row;
+			}
+
+			if (entry.kind === "banner") {
+				row.className = "mb-1 font-bold text-[#22D3EE] whitespace-pre-wrap";
+				row.textContent = entry.text;
+				return row;
+			}
+
+			if (entry.kind === "info") {
+				row.className = "pl-4 text-[#A7A3C2] break-all";
+				row.textContent = entry.text;
+				return row;
+			}
+
+			if (entry.kind === "star-only") {
+				row.className = "flex items-baseline gap-2";
+				const star = document.createElement("span");
+				star.className = "text-[#4ADE80] font-bold shrink-0";
+				star.textContent = "*";
+				const msg = document.createElement("span");
+				msg.className = "text-[#EAE8F5]";
+				msg.textContent = entry.text;
+				row.appendChild(star);
+				row.appendChild(msg);
+				return row;
+			}
+
+			row.className = "flex items-baseline justify-between gap-4";
+			const left = document.createElement("span");
+			left.className = "min-w-0 flex items-baseline gap-2";
+			const star = document.createElement("span");
+			star.className = "text-[#4ADE80] font-bold shrink-0";
+			star.textContent = "*";
+			const msg = document.createElement("span");
+			msg.className = "text-[#EAE8F5]";
+			msg.textContent = entry.text;
+			left.appendChild(star);
+			left.appendChild(msg);
+			row.appendChild(left);
+			row.appendChild(makeOkBadge());
+			return row;
+		}
+
+		function buildEmergeHeaderNode(text) {
+			const row = document.createElement("div");
+			row.className = "text-[#4ADE80] font-bold break-all";
+			row.textContent = text;
+			return row;
+		}
+
+		function buildCompilerBlockNode(text, highlight) {
+			const row = document.createElement("div");
+			row.className = highlight
+				? "break-all text-[#D4D2E3]"
+				: "break-all text-[#9E99B8]";
+			row.textContent = text;
+			return row;
+		}
+
+		function resetVisualLayers() {
+			ttyLayer.style.transition = "none";
+			ttyLayer.style.opacity = "1";
+			ttyLayer.style.pointerEvents = "auto";
+
+			welcomeLayer.style.transition = "none";
+			welcomeLayer.style.opacity = "1";
+			welcomeLayer.style.backdropFilter = "blur(20px)";
+			welcomeLayer.style.webkitBackdropFilter = "blur(20px)";
+
+			welcomeWord.style.transition = "none";
+			welcomeWord.style.opacity = "0";
+			welcomeWord.style.letterSpacing = "0.15em";
+			welcomeWord.style.paddingLeft = "0.15em";
+			welcomeWord.style.transform = "scale(0.96)";
+
+			skipBtn.style.opacity = "1";
+			skipBtn.style.pointerEvents = "auto";
+		}
+
+		function showPrompt() {
+			stopTimers();
+			stage = "prompt";
+			promptEl.classList.remove("hidden");
+			stageHint.textContent = "[ PRESS ENTER OR CLICK TO COMPILE ]";
+			scrollEl.scrollTop = scrollEl.scrollHeight;
+		}
+
+		// ── Stage 1: Exactly 5.0s (0-3s dmesg flood, 3-5s OpenRC runlevels) ──
+		function startStage1() {
+			stopTimers();
+			if (document.activeElement instanceof HTMLElement) {
+				document.activeElement.blur();
+			}
+			stage = "stage1";
+			resetVisualLayers();
+			logEl.innerHTML = "";
+			promptEl.classList.add("hidden");
+			compileBar.classList.add("hidden");
+			ttyFooter.classList.remove("hidden");
+			stageHint.textContent = "[ BOOTING KERNEL & OPENRC ]";
+			overlay.style.display = "block";
+			overlay.style.opacity = "1";
+			document.body.style.overflow = "hidden";
+			scrollEl.scrollTop = 0;
+			overlay.focus({ preventScroll: true });
+
+			const DMESG_END_MS = 3000;
+			const STAGE1_DURATION_MS = 5000;
+			const dmesgCount = DMESG_LINES.length;
+			const totalLines = STAGE1_QUEUE.length;
+			const startTime = performance.now();
+			let emitted = 0;
+
+			function tick(now) {
+				if (stage !== "stage1") return;
+				const elapsed = now - startTime;
+
+				let targetIdx;
+				if (elapsed <= DMESG_END_MS) {
+					targetIdx = Math.floor((elapsed / DMESG_END_MS) * dmesgCount);
+				} else {
+					const openrcProgress = Math.min(
+						1,
+						(elapsed - DMESG_END_MS) / (STAGE1_DURATION_MS - DMESG_END_MS),
+					);
+					targetIdx =
+						dmesgCount + Math.floor(openrcProgress * (totalLines - dmesgCount));
+				}
+
+				if (targetIdx > emitted) {
+					const maxStep = elapsed >= STAGE1_DURATION_MS ? totalLines - emitted : 8;
+					const endIdx = Math.min(targetIdx, emitted + maxStep, totalLines);
+					const frag = document.createDocumentFragment();
+					while (emitted < endIdx) {
+						frag.appendChild(buildStage1Node(STAGE1_QUEUE[emitted]));
+						emitted += 1;
+					}
+					logEl.appendChild(frag);
+					pruneNodes(MAX_STAGE1_NODES);
+					scrollEl.scrollTop = scrollEl.scrollHeight;
+				}
+
+				if (elapsed >= STAGE1_DURATION_MS && emitted >= totalLines) {
+					showPrompt();
+					return;
+				}
+
+				rafId = window.requestAnimationFrame(tick);
+			}
+
+			rafId = window.requestAnimationFrame(tick);
+		}
+
+		// ── Stage 3: osu!lazer-inspired Frosted Blur "welcome" Transition ────
+		function startWelcomeStage() {
+			stopTimers();
+			stage = "welcome";
+
+			// Phase A (400ms): Fade out pitch-black TTY + progress bar over frosted 20px blur
+			ttyLayer.style.transition = "opacity 400ms cubic-bezier(0.22, 1, 0.36, 1)";
+			ttyLayer.style.opacity = "0";
+			ttyLayer.style.pointerEvents = "none";
+
+			// Phase B (~2.4s): Silky Outfit 200 "welcome" fade-in + letter-spacing expansion
+			addTimer(() => {
+				if (stage !== "welcome") return;
+				// Force style flush so CSS transition triggers reliably
+				void welcomeWord.offsetWidth;
+				welcomeWord.style.transition =
+					"opacity 900ms cubic-bezier(0.16, 1, 0.3, 1), letter-spacing 1850ms cubic-bezier(0.16, 1, 0.3, 1), padding-left 1850ms cubic-bezier(0.16, 1, 0.3, 1), transform 1850ms cubic-bezier(0.16, 1, 0.3, 1)";
+				welcomeWord.style.opacity = "1";
+				welcomeWord.style.letterSpacing = "0.48em";
+				welcomeWord.style.paddingLeft = "0.48em";
+				welcomeWord.style.transform = "scale(1.03)";
+			}, 160);
+
+			// Gentle hold -> fade "welcome" word out
+			addTimer(() => {
+				if (stage !== "welcome") return;
+				welcomeWord.style.transition =
+					"opacity 620ms cubic-bezier(0.4, 0, 0.2, 1), letter-spacing 700ms cubic-bezier(0.22, 1, 0.36, 1), padding-left 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1)";
+				welcomeWord.style.opacity = "0";
+				welcomeWord.style.letterSpacing = "0.54em";
+				welcomeWord.style.paddingLeft = "0.54em";
+				welcomeWord.style.transform = "scale(1.045)";
+			}, 1950);
+
+			// Phase C (900ms): Unblur backdrop-filter blur(20px) -> blur(0px) & fade overlay out
+			addTimer(() => {
+				if (stage !== "welcome") return;
+				skipBtn.style.opacity = "0";
+				skipBtn.style.pointerEvents = "none";
+
+				welcomeLayer.style.transition =
+					"opacity 900ms cubic-bezier(0.22, 1, 0.36, 1), backdrop-filter 900ms cubic-bezier(0.22, 1, 0.36, 1), -webkit-backdrop-filter 900ms cubic-bezier(0.22, 1, 0.36, 1)";
+				welcomeLayer.style.backdropFilter = "blur(0px)";
+				welcomeLayer.style.webkitBackdropFilter = "blur(0px)";
+				welcomeLayer.style.opacity = "0";
+
+				// Fire full-page TextScramble cascade right as unblur begins
+				window.dispatchEvent(new CustomEvent("portfolio:reveal"));
+
+				addTimer(() => {
+					if (stage !== "welcome") return;
+					finalizeBoot();
+				}, 900);
+			}, 2560);
+		}
+
+		// ── Stage 2: Exactly 5.0s Wall-to-Wall Portage / GCC Compilation ────
+		function startStage2() {
+			stopTimers();
+			stage = "stage2";
+			promptEl.classList.add("hidden");
+			ttyFooter.classList.add("hidden");
+			compileBar.classList.remove("hidden");
+
+			const introFrag = document.createDocumentFragment();
+			const cmdEcho = document.createElement("div");
+			cmdEcho.className = "mt-2 mb-1";
+			cmdEcho.innerHTML =
+				'<span class="text-[#4ADE80] font-bold">liamneosalcedo@gentoo</span><span class="text-[#8882A6]"> ~ $ </span><span class="text-[#EAE8F5]">emerge --ask=n www-apps/personal-portfolio &amp;&amp; startx</span>';
+			introFrag.appendChild(cmdEcho);
+			introFrag.appendChild(
+				buildEmergeHeaderNode(">>> Emerging (1 of 1) www-apps/personal-portfolio-1.0::gentoo"),
+			);
+			introFrag.appendChild(buildEmergeHeaderNode(">>> Unpacking source..."));
+			introFrag.appendChild(
+				buildEmergeHeaderNode(
+					">>> Compiling source in /var/tmp/portage/www-apps/personal-portfolio-1.0/work ...",
+				),
+			);
+			logEl.appendChild(introFrag);
+			pruneNodes(MAX_STAGE2_NODES);
+			scrollEl.scrollTop = scrollEl.scrollHeight;
+
+			const COMPILE_DURATION_MS = 5000;
+			const startTime = performance.now();
+			let srcCounter = 0;
+			let displayedTarget = 1;
+
+			function tick(now) {
+				if (stage !== "stage2") return;
+				const elapsed = now - startTime;
+				const progress = Math.min(1, elapsed / COMPILE_DURATION_MS);
+				const currentTarget = Math.min(
+					TOTAL_TARGETS,
+					Math.max(1, Math.round(progress * TOTAL_TARGETS)),
+				);
+
+				const blocksThisFrame = progress < 1 ? 3 : 2;
+				const frag = document.createDocumentFragment();
+				let lastJob = "rio/RioCompositor.cpp";
+
+				for (let b = 0; b < blocksThisFrame; b++) {
+					const stepTarget = Math.min(
+						TOTAL_TARGETS,
+						Math.max(
+							displayedTarget,
+							currentTarget - (blocksThisFrame - 1 - b),
+						),
+					);
+					displayedTarget = stepTarget;
+					const block = makeCompilerBlock(stepTarget, srcCounter);
+					lastJob = block.job;
+					frag.appendChild(
+						buildCompilerBlockNode(block.text, srcCounter % 2 === 0),
+					);
+					srcCounter += 1;
+				}
+
+				if (progress >= 1) {
+					frag.appendChild(buildEmergeHeaderNode(">>> Source compiled."));
+					frag.appendChild(
+						buildEmergeHeaderNode(
+							">>> Installing (1 of 1) www-apps/personal-portfolio-1.0::gentoo",
+						),
+					);
+					frag.appendChild(
+						buildEmergeHeaderNode(">>> GNU info directory index is up-to-date."),
+					);
+				}
+
+				logEl.appendChild(frag);
+				pruneNodes(MAX_STAGE2_NODES);
+				scrollEl.scrollTop = scrollEl.scrollHeight;
+
+				const pct = Math.min(100, Math.round(progress * 100));
+				compileFill.style.width = `${(progress * 100).toFixed(1)}%`;
+				compilePct.textContent = `${pct}%`;
+				compileCount.textContent = `[${currentTarget}/${TOTAL_TARGETS}]`;
+				compileJob.textContent = progress >= 1 ? "launching rio desktop" : lastJob;
+
+				if (progress >= 1) {
+					compileFill.style.width = "100%";
+					compilePct.textContent = "100%";
+					compileCount.textContent = `[${TOTAL_TARGETS}/${TOTAL_TARGETS}]`;
+					addTimer(() => {
+						if (stage === "stage2") {
+							startWelcomeStage();
+						}
+					}, 120);
+					return;
+				}
+
+				rafId = window.requestAnimationFrame(tick);
+			}
+
+			rafId = window.requestAnimationFrame(tick);
+		}
+
+		// Clean completion after Phase C unblur
+		function finalizeBoot() {
+			if (stage === "done" || stage === "idle") return;
+			stage = "done";
+			stopTimers();
+			try {
+				sessionStorage.setItem(STORAGE_KEY, "true");
+			} catch (_) {}
+			document.body.style.overflow = "";
+			overlay.style.display = "none";
+		}
+
+		// Immediate escape hatch skip (works in Stage 1, Prompt, Stage 2, and Stage 3 Welcome)
+		function skipAllNow() {
+			if (stage === "done" || stage === "idle") return;
+			stage = "done";
+			stopTimers();
+			try {
+				sessionStorage.setItem(STORAGE_KEY, "true");
+			} catch (_) {}
+			document.body.style.overflow = "";
+			welcomeLayer.style.transition = "none";
+			welcomeLayer.style.backdropFilter = "blur(0px)";
+			welcomeLayer.style.webkitBackdropFilter = "blur(0px)";
+			overlay.style.display = "none";
+			window.dispatchEvent(new CustomEvent("portfolio:reveal"));
+		}
+
+		skipBtn.addEventListener("click", (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			skipAllNow();
+		});
+
+		ttyLayer.addEventListener("click", () => {
+			if (stage === "prompt") {
+				startStage2();
+			} else if (stage === "stage1") {
+				const frag = document.createDocumentFragment();
+				logEl.innerHTML = "";
+				const tail = STAGE1_QUEUE.slice(-MAX_STAGE1_NODES);
+				for (const item of tail) {
+					frag.appendChild(buildStage1Node(item));
+				}
+				logEl.appendChild(frag);
+				showPrompt();
+			}
+		});
+
+		document.addEventListener(
+			"keydown",
+			(e) => {
+				if (stage === "done" || stage === "idle") return;
+
+				if (e.key === "Escape") {
+					e.preventDefault();
+					e.stopPropagation();
+					skipAllNow();
+					return;
+				}
+
+				if (e.key === "Enter" || e.key === " ") {
+					if (stage === "prompt") {
+						e.preventDefault();
+						e.stopPropagation();
+						startStage2();
+					} else if (stage === "stage1") {
+						e.preventDefault();
+						e.stopPropagation();
+						const frag = document.createDocumentFragment();
+						logEl.innerHTML = "";
+						const tail = STAGE1_QUEUE.slice(-MAX_STAGE1_NODES);
+						for (const item of tail) {
+							frag.appendChild(buildStage1Node(item));
+						}
+						logEl.appendChild(frag);
+						showPrompt();
+					}
+				}
+			},
+			true,
+		);
+
+		window.addEventListener("openrc:reboot", () => {
+			try {
+				sessionStorage.removeItem(STORAGE_KEY);
+			} catch (_) {}
+			startStage1();
+		});
+
+		let alreadyBooted = false;
+		try {
+			alreadyBooted = sessionStorage.getItem(STORAGE_KEY) === "true";
+		} catch (_) {}
+
+		if (alreadyBooted) {
+			stage = "done";
+			overlay.style.display = "none";
+			document.body.style.overflow = "";
+		} else {
+			startStage1();
+		}
+	})();
+</script>
