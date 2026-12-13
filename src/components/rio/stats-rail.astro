@@ -3,7 +3,23 @@ interface Metric {
 	id: string;
 	label: string;
 	initial: string;
-	mode: "load" | "mem" | "intr" | "syscall" | "context" | "etherin" | "etherou" | "swap" | "net" | "disk" | "temp" | "proc" | "uptm";
+	mode:
+		| "load"
+		| "mem"
+		| "intr"
+		| "syscall"
+		| "context"
+		| "etherin"
+		| "etherou"
+		| "swap"
+		| "net"
+		| "disk"
+		| "temp"
+		| "proc"
+		| "uptm"
+		| "io"
+		| "ctxt"
+		| "sock";
 }
 
 const metrics: Metric[] = [
@@ -20,6 +36,9 @@ const metrics: Metric[] = [
 	{ id: "temp", label: "temp", initial: "47C", mode: "temp" },
 	{ id: "proc", label: "proc", initial: "312", mode: "proc" },
 	{ id: "uptm", label: "uptm", initial: "114d", mode: "uptm" },
+	{ id: "io", label: "i/o", initial: "642K", mode: "io" },
+	{ id: "ctxt", label: "ctxt", initial: "18.4K", mode: "ctxt" },
+	{ id: "sock", label: "sock", initial: "128", mode: "sock" },
 ];
 ---
 
@@ -145,6 +164,20 @@ const metrics: Metric[] = [
 				case "uptm": {
 					const v = Math.max(0.4, Math.min(0.6, prev + (Math.random() - 0.5) * 0.01));
 					return { y: v, display: "114d" };
+				}
+				case "io": {
+					const burst = Math.random() > 0.76 ? 0.45 * Math.random() : 0;
+					const v = Math.max(0.08, Math.min(0.92, 0.16 + Math.random() * 0.14 + burst));
+					return { y: v, display: `${Math.round(280 + v * 920)}K` };
+				}
+				case "ctxt": {
+					const burst = Math.random() > 0.8 ? 0.38 * Math.random() : 0;
+					const v = Math.max(0.12, Math.min(0.9, 0.22 + Math.random() * 0.15 + burst));
+					return { y: v, display: `${(12 + v * 14).toFixed(1)}K` };
+				}
+				case "sock": {
+					const v = Math.max(0.18, Math.min(0.76, prev + (Math.random() - 0.5) * 0.12));
+					return { y: v, display: String(Math.round(92 + v * 96)) };
 				}
 				default: {
 					const burst = Math.random() > 0.78 ? 0.48 * Math.random() : 0;

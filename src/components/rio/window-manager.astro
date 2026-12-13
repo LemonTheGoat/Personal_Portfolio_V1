@@ -111,38 +111,6 @@
 		flashStatus("layout reset");
 	}
 
-	// ── KWin Origin-Aware FLIP Geometry Helper ────────────────────────────
-	function computeKwinFlip(srcTile: HTMLElement | null, dstRect: DOMRect) {
-		if (!srcTile) {
-			return {
-				originX: dstRect.width / 2,
-				originY: dstRect.height / 2,
-				tx: 0,
-				ty: 0,
-				scale: 0.92,
-			};
-		}
-
-		const srcRect = srcTile.getBoundingClientRect();
-		const srcCx = srcRect.left + srcRect.width / 2;
-		const srcCy = srcRect.top + srcRect.height / 2;
-
-		const originX = srcCx - dstRect.left;
-		const originY = srcCy - dstRect.top;
-
-		const ratioW = srcRect.width / Math.max(1, dstRect.width);
-		const ratioH = srcRect.height / Math.max(1, dstRect.height);
-		const scale = Math.max(0.22, Math.min(0.88, Math.min(ratioW, ratioH)));
-
-		// Exact center alignment at t=0 when transform-origin is (originX, originY)
-		const scaledCenterX = dstRect.left + originX * (1 - scale) + (dstRect.width * scale) / 2;
-		const scaledCenterY = dstRect.top + originY * (1 - scale) + (dstRect.height * scale) / 2;
-		const tx = srcCx - scaledCenterX;
-		const ty = srcCy - scaledCenterY;
-
-		return { originX, originY, tx, ty, scale };
-	}
-
 	function setActiveFsContent(paneId: string) {
 		activePaneId = paneId;
 		for (const pane of fsPanes) {
@@ -161,7 +129,7 @@
 		}
 	}
 
-	// ── Maximize Window with KWin Spring-Deceleration Curve ───────────────
+	// ── Windows 11-Style True FLIP Maximize Animation ─────────────────────
 	function maximizeWindow(paneId: string, explicitSource?: HTMLElement | null) {
 		if (!fsWindow || !fsBackdrop || !EXPANDABLE_IDS.has(paneId)) return;
 
@@ -193,16 +161,15 @@
 			return;
 		}
 
+		// First: measure source pane's exact viewport coordinates BEFORE locking scroll
+		const srcRect = srcTile ? srcTile.getBoundingClientRect() : null;
+
 		fsOpen = true;
 		fsAnimating = true;
 
 		fsBackdrop.hidden = false;
 		fsWindow.hidden = false;
 		document.body.style.overflow = "hidden";
-
-		// Measure target fullscreen bounds and compute origin-aware FLIP start transform
-		const dstRect = fsWindow.getBoundingClientRect();
-		const { originX, originY, tx, ty, scale } = computeKwinFlip(srcTile, dstRect);
 
 		if (srcTile) {
 			srcTile.style.opacity = "0.25";
@@ -211,31 +178,61 @@
 		fsBackdrop.style.transition = "none";
 		fsBackdrop.style.opacity = "0";
 
+		// Invert: place fullscreen window at exact source pane rect (left, top, width, height)
 		fsWindow.style.transition = "none";
-		fsWindow.style.transformOrigin = `${originX.toFixed(1)}px ${originY.toFixed(1)}px`;
-		fsWindow.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
-		fsWindow.style.opacity = "0.85";
+		fsWindow.style.transform = "";
+		fsWindow.style.transformOrigin = "";
+		fsWindow.style.right = "auto";
+		fsWindow.style.bottom = "auto";
 
-		// Force layout flush before applying KWin decelerating spring curve
+		if (srcRect && srcRect.width > 0 && srcRect.height > 0) {
+			fsWindow.style.left = `${srcRect.left.toFixed(1)}px`;
+			fsWindow.style.top = `${srcRect.top.toFixed(1)}px`;
+			fsWindow.style.width = `${srcRect.width.toFixed(1)}px`;
+			fsWindow.style.height = `${srcRect.height.toFixed(1)}px`;
+		} else {
+			fsWindow.style.left = "10vw";
+			fsWindow.style.top = "10vh";
+			fsWindow.style.width = "80vw";
+			fsWindow.style.height = "80vh";
+		}
+		fsWindow.style.opacity = "0.88";
+
+		if (fsBody) {
+			fsBody.style.transition = "none";
+			fsBody.style.opacity = "0";
+		}
+
+		// Force layout flush before playing Windows 11-style FLIP transition
 		void fsWindow.offsetWidth;
 
-		fsBackdrop.style.transition = "opacity 260ms cubic-bezier(0.16, 1, 0.3, 1)";
+		const flipEase = "260ms cubic-bezier(0.2, 0.9, 0.2, 1)";
+		fsBackdrop.style.transition = `opacity ${flipEase}`;
 		fsBackdrop.style.opacity = "1";
 
+		// Play: smoothly expand to full viewport (left: 0, top: 0, width: 100vw, height: 100vh)
 		fsWindow.style.transition =
-			"transform 285ms cubic-bezier(0.16, 1, 0.3, 1), opacity 240ms cubic-bezier(0.16, 1, 0.3, 1)";
-		fsWindow.style.transform = "translate3d(0, 0, 0) scale(1)";
+			`left ${flipEase}, top ${flipEase}, width ${flipEase}, height ${flipEase}, opacity 200ms cubic-bezier(0.2, 0.9, 0.2, 1)`;
+		fsWindow.style.left = "0px";
+		fsWindow.style.top = "0px";
+		fsWindow.style.width = "100vw";
+		fsWindow.style.height = "100vh";
 		fsWindow.style.opacity = "1";
+
+		if (fsBody) {
+			fsBody.style.transition = "opacity 200ms ease 90ms";
+			fsBody.style.opacity = "1";
+		}
 
 		fsWindow.focus({ preventScroll: true });
 		flashStatus(`maximized ${paneId}`);
 
 		window.setTimeout(() => {
 			fsAnimating = false;
-		}, 290);
+		}, 270);
 	}
 
-	// ── Smooth KWin Restore Shrink Back to Original Tile ──────────────────
+	// ── Windows 11-Style True FLIP Restore Back to Source Pane Rect ───────
 	function restoreWindow() {
 		if (!fsOpen || !fsWindow || !fsBackdrop) return;
 		fsOpen = false;
@@ -247,16 +244,32 @@
 				? document.querySelector<HTMLElement>(`[data-rio-window="${activePaneId}"]`)
 				: null);
 
-		const dstRect = fsWindow.getBoundingClientRect();
-		const { originX, originY, tx, ty, scale } = computeKwinFlip(srcTile, dstRect);
+		// Re-measure source pane's live coordinates before reversing FLIP
+		const srcRect = srcTile ? srcTile.getBoundingClientRect() : null;
 
-		fsWindow.style.transformOrigin = `${originX.toFixed(1)}px ${originY.toFixed(1)}px`;
+		if (fsBody) {
+			fsBody.style.transition = "opacity 110ms ease";
+			fsBody.style.opacity = "0";
+		}
+
+		const flipEase = "250ms cubic-bezier(0.2, 0.9, 0.2, 1)";
 		fsWindow.style.transition =
-			"transform 220ms cubic-bezier(0.4, 0, 0.2, 1), opacity 200ms cubic-bezier(0.4, 0, 0.2, 1)";
-		fsWindow.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+			`left ${flipEase}, top ${flipEase}, width ${flipEase}, height ${flipEase}, opacity 210ms ease`;
+
+		if (srcRect && srcRect.width > 0 && srcRect.height > 0) {
+			fsWindow.style.left = `${srcRect.left.toFixed(1)}px`;
+			fsWindow.style.top = `${srcRect.top.toFixed(1)}px`;
+			fsWindow.style.width = `${srcRect.width.toFixed(1)}px`;
+			fsWindow.style.height = `${srcRect.height.toFixed(1)}px`;
+		} else {
+			fsWindow.style.left = "10vw";
+			fsWindow.style.top = "10vh";
+			fsWindow.style.width = "80vw";
+			fsWindow.style.height = "80vh";
+		}
 		fsWindow.style.opacity = "0";
 
-		fsBackdrop.style.transition = "opacity 220ms cubic-bezier(0.4, 0, 0.2, 1)";
+		fsBackdrop.style.transition = `opacity ${flipEase}`;
 		fsBackdrop.style.opacity = "0";
 
 		if (srcTile) {
@@ -268,11 +281,21 @@
 			fsWindow.hidden = true;
 			fsBackdrop.hidden = true;
 			fsWindow.style.transition = "none";
-			fsWindow.style.transform = "";
+			fsWindow.style.left = "";
+			fsWindow.style.top = "";
+			fsWindow.style.width = "";
+			fsWindow.style.height = "";
+			fsWindow.style.right = "";
+			fsWindow.style.bottom = "";
+			fsWindow.style.opacity = "";
+			if (fsBody) {
+				fsBody.style.transition = "none";
+				fsBody.style.opacity = "";
+			}
 			fsAnimating = false;
 			restoreTimer = null;
 			flashStatus("restored rio tile");
-		}, 225);
+		}, 260);
 	}
 
 	// ── Tiled Desktop Window Interactions (Focus, Drag, Double-Click) ─────

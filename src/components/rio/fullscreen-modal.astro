@@ -112,7 +112,7 @@ const uses = sections.uses;
 	class="fixed inset-0 z-[900] bg-[#0D0C14]/85 backdrop-blur-md opacity-0 transition-opacity duration-250"
 ></div>
 
-<!-- Plan 9 rio Fullscreen Window with KWin Origin-Aware FLIP Morph -->
+<!-- Plan 9 rio Fullscreen Window with Windows 11-Style FLIP Morph -->
 <div
 	id="rio-fs-window"
 	hidden
@@ -120,7 +120,7 @@ const uses = sections.uses;
 	aria-modal="true"
 	aria-labelledby="rio-fs-path"
 	tabindex="-1"
-	class="fixed inset-4 sm:inset-8 z-[910] bg-[#151320] border-2 border-[#9B87F5] rio-kwin-glow flex flex-col overflow-hidden focus:outline-none"
+	class="fixed left-0 top-0 w-screen h-screen z-[910] bg-[#151320] border-2 border-[#9B87F5] rio-kwin-glow flex flex-col overflow-hidden focus:outline-none"
 >
 	<!-- Two-tier Plan 9 acme Fullscreen Window Chrome -->
 	<header id="rio-fs-header" class="select-none shrink-0">
@@ -186,12 +186,12 @@ const uses = sections.uses;
 	<!-- Scrollable Fullscreen Viewport Body: full-height flex wrapper, content centered -->
 	<div id="rio-fs-body" class="flex-1 min-h-0 flex items-center justify-center overflow-y-auto p-6 sm:p-10 bg-[#151320]">
 		<!-- ═══════════════════════════════════════════════════════════════
-		     1. PORTRAIT PANE -> Personal fastfetch Developer Card
+		     1. PORTRAIT PANE -> Personal fastfetch Developer Card (proportionally scaled)
 		     ═══════════════════════════════════════════════════════════════ -->
-		<div data-fs-pane="portrait" hidden class="w-full h-full">
-			<div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+		<div data-fs-pane="portrait" hidden class="w-full my-auto">
+			<div class="w-full max-w-[1360px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
 				<!-- Left: Clear visible /portrait2.png inside 2px Gentoo-purple frame -->
-				<div class="lg:col-span-5 flex flex-col">
+				<div class="lg:col-span-5 flex flex-col justify-between">
 					<div class="border-2 border-[#9B87F5] bg-[#08070C] overflow-hidden">
 						<img
 							id="rio-fs-portrait2"
@@ -202,38 +202,38 @@ const uses = sections.uses;
 							class="portrait-pixel block w-full aspect-square object-cover"
 						/>
 					</div>
-					<div class="mt-2 border border-[#54487A] bg-[#0D0C14] px-3 py-1.5 flex items-center justify-between text-[11px] text-dim">
+					<div class="mt-3 border border-[#54487A] bg-[#0D0C14] px-4 py-2 flex items-center justify-between text-xs sm:text-sm text-dim">
 						<span>page /public/portrait2.png</span>
 						<span class="text-accent">1024×1024 · object-cover</span>
 					</div>
 				</div>
 
 				<!-- Right: Personal fastfetch Readout about Liam Neo C. Salcedo -->
-				<div class="lg:col-span-7 flex flex-col justify-between border-2 border-[#54487A] bg-[#0D0C14]/75 p-4 sm:p-6">
+				<div class="lg:col-span-7 flex flex-col justify-between border-2 border-[#54487A] bg-[#0D0C14]/75 p-6 sm:p-8 lg:p-10">
 					<div>
-						<div class="text-xs text-dim border-b border-[#54487A]/50 pb-2 mb-4 flex items-center justify-between">
+						<div class="text-xs sm:text-sm text-dim border-b border-[#54487A]/50 pb-3 mb-5 flex items-center justify-between">
 							<span>
 								<span class="text-accent font-bold">liamneosalcedo@gentoo</span>{" "}
 								<span class="text-dim">%</span>{" "}
 								<span class="text-fg">fastfetch --config personal.jsonc</span>
 							</span>
-							<span class="text-[11px] text-accent">profile</span>
+							<span class="text-xs text-accent">profile</span>
 						</div>
 
-						<div class="mb-1">
-							<span class="text-base sm:text-lg font-bold text-accent">
+						<div class="mb-1.5">
+							<span class="text-xl sm:text-2xl font-bold text-accent">
 								liamneosalcedo<span class="text-dim">@</span>gentoo
 							</span>
-							<span class="text-dim ml-2 text-xs sm:text-sm">({displayName})</span>
+							<span class="text-dim ml-2.5 text-sm sm:text-base">({displayName})</span>
 						</div>
-						<div class="text-[#54487A] mb-3 select-none" aria-hidden="true">
-							--------------------------------------------------
+						<div class="text-[#54487A] mb-4 select-none text-sm" aria-hidden="true">
+							--------------------------------------------------------
 						</div>
 
-						<div class="space-y-1.5 text-xs sm:text-sm">
+						<div class="space-y-2.5 text-sm sm:text-base lg:text-[17px]">
 							{personalFastfetch.map(({ k, v }) => (
-								<div class="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-3">
-									<span class="font-bold text-accent sm:min-w-[115px] shrink-0">
+								<div class="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-4">
+									<span class="font-bold text-accent sm:min-w-[140px] shrink-0">
 										{k}:
 									</span>
 									<span class="text-fg">{v}</span>
@@ -241,50 +241,50 @@ const uses = sections.uses;
 							))}
 						</div>
 
-						<div class="mt-5 border border-[#54487A] bg-[#151320] p-3 text-xs text-dim leading-relaxed">
+						<div class="mt-6 border border-[#54487A] bg-[#151320] p-4 sm:p-5 text-sm text-dim leading-relaxed">
 							<span class="text-accent font-bold">note:</span> Building fast, keyboard-centric web apps and Linux setups while studying BSIT—combining low-level C/Linux fundamentals with modern full-stack TypeScript frameworks.
 						</div>
 					</div>
 
 					<!-- Gentoo Palette Swatches & Quick Switcher -->
-					<div class="mt-6 pt-4 border-t border-[#54487A]/50 flex flex-wrap items-center justify-between gap-4">
+					<div class="mt-7 pt-5 border-t border-[#54487A]/50 flex flex-wrap items-center justify-between gap-5">
 						<div>
-							<div class="text-[10px] uppercase tracking-wider text-dim mb-1.5">
+							<div class="text-[11px] uppercase tracking-wider text-dim mb-2">
 								gentoo-rio palette
 							</div>
-							<div class="flex items-center gap-1.5">
+							<div class="flex items-center gap-2">
 								{paletteSwatches.map((s) => (
-									<div class="flex flex-col items-center gap-0.5">
+									<div class="flex flex-col items-center gap-1">
 										<span
-											class="w-6 h-4 border border-[#54487A]"
+											class="w-9 h-6 border border-[#54487A]"
 											style={`background-color: ${s.hex};`}
 											title={`${s.label}: ${s.hex}`}
 										/>
-										<span class="text-[9px] text-dim">{s.label}</span>
+										<span class="text-[11px] text-dim">{s.label}</span>
 									</div>
 								))}
 							</div>
 						</div>
 
-						<div class="flex flex-wrap gap-2 text-xs">
+						<div class="flex flex-wrap gap-2.5 text-sm">
 							<button
 								type="button"
 								data-fs-switch="about"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-2.5 py-1 text-accent hover:border-[#9B87F5]"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3.5 py-1.5 text-accent hover:border-[#9B87F5]"
 							>
 								→ about.md
 							</button>
 							<button
 								type="button"
 								data-fs-switch="projects"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-2.5 py-1 text-accent hover:border-[#9B87F5]"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3.5 py-1.5 text-accent hover:border-[#9B87F5]"
 							>
 								→ projects/
 							</button>
 							<button
 								type="button"
 								data-fs-switch="contact"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-2.5 py-1 text-accent hover:border-[#9B87F5]"
+								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3.5 py-1.5 text-accent hover:border-[#9B87F5]"
 							>
 								→ contact
 							</button>
