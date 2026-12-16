@@ -457,39 +457,56 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 		     ═══════════════════════════════════════════════════════════════ -->
 		<div data-fs-pane="hero" hidden class="w-full my-auto">
 			<div class="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-				<!-- Left: Full System & Compiler Toolchain Specs -->
+				<!-- Left: Full Portfolio & Workstation Specs -->
 				<div class="lg:col-span-7 border-2 border-border bg-bg/85 p-6 sm:p-8">
-					<div class="text-sm sm:text-base text-dim border-b border-border/50 pb-3 mb-6">
-						<span class="text-accent font-bold">liamneosalcedo@gentoo</span>{" "}
+					<div class="text-xs sm:text-sm text-dim border-b border-border/50 pb-3 mb-5">
+						<span class="text-accent font-bold">liam@dev</span>{" "}
 						<span class="text-dim">%</span>{" "}
-						<span class="text-fg">gfetch --verbose &amp;&amp; emerge --info</span>
+						<span class="text-fg">gfetch --verbose</span>
 					</div>
 
 					<div class="flex flex-col sm:flex-row items-start gap-6">
-						<div class="shrink-0 overflow-x-auto">
-							<DistroLogo />
+						<div class="shrink-0 overflow-x-auto max-w-full">
+							<DistroLogo
+								class="gfetch-ascii-logo"
+								style="font-size: 0.74rem; line-height: 1.18; white-space: pre; font-family: 'JetBrains Mono', ui-monospace, monospace; transform: none; letter-spacing: normal;"
+							/>
 						</div>
 
-						<div class="flex-1 min-w-0 text-sm sm:text-base leading-relaxed space-y-1.5">
-							<div class="text-base sm:text-xl font-bold text-accent">
-								{site.author}<span class="text-dim">@</span>{site.handle_suffix}
+						<div class="flex-1 min-w-0 text-[0.8rem] leading-[1.35] space-y-1">
+							<div class="text-base sm:text-lg font-bold text-accent">
+								Liam Neo C. Salcedo
 							</div>
 							<div class="text-fg font-medium">
-								{displayName} · <span class="text-c2">{site.job_title}</span>
+								{site.job_title} · <span class="text-c2">Caraga State University</span>
 							</div>
 							<div class="text-border py-1 select-none">--------------------------------------</div>
-							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">os:</span> Gentoo Linux (rolling) x86_64</div>
-							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">init:</span> OpenRC 0.54 (runlevel: default)</div>
-							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">kernel:</span> 6.18.40-cachyos SMP PREEMPT_DYNAMIC</div>
-							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">wm:</span> rio / Window Maker (X11)</div>
-							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">shell:</span> fish 3.7 + POSIX bash</div>
-							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">terminal:</span> 9term / alacritty</div>
-							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">compiler:</span> GCC 14.2.1 (-O3 -march=znver3 -pipe)</div>
-							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">cpu:</span> {current.cpu} (6C / 12T)</div>
-							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">gpu:</span> {current.gpu} (nvidia-drm)</div>
-							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">ram:</span> {current.memory}</div>
-							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">display:</span> {current.resolution} @ 60Hz</div>
-							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">font:</span> JetBrains Mono</div>
+							{personalFastfetch.map(({ k, v }) => (
+								<div class="flex items-baseline gap-2">
+									<span class="text-accent font-bold inline-block min-w-[92px] shrink-0">{k}:</span>
+									<span class="text-fg">{v}</span>
+								</div>
+							))}
+							<div class="flex items-baseline gap-2">
+								<span class="text-accent font-bold inline-block min-w-[92px] shrink-0">os:</span>
+								<span class="text-fg">Linux (x86_64)</span>
+							</div>
+							<div class="flex items-baseline gap-2">
+								<span class="text-accent font-bold inline-block min-w-[92px] shrink-0">cpu:</span>
+								<span class="text-fg">{current.cpu}</span>
+							</div>
+							<div class="flex items-baseline gap-2">
+								<span class="text-accent font-bold inline-block min-w-[92px] shrink-0">gpu:</span>
+								<span class="text-fg">{current.gpu}</span>
+							</div>
+							<div class="flex items-baseline gap-2">
+								<span class="text-accent font-bold inline-block min-w-[92px] shrink-0">ram:</span>
+								<span class="text-fg">{current.memory}</span>
+							</div>
+							<div class="flex items-baseline gap-2">
+								<span class="text-accent font-bold inline-block min-w-[92px] shrink-0">font:</span>
+								<span class="text-fg">JetBrains Mono</span>
+							</div>
 						</div>
 					</div>
 				</div>
