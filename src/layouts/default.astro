@@ -60,13 +60,13 @@ const themeColorsCss = config.systems
 		<style is:global set:html={themeColorsCss}></style>
 	</head>
 	<body
-		class="min-h-screen bg-bg p-3 sm:p-4 lg:p-5 font-mono text-[13px] sm:text-sm leading-normal text-fg antialiased selection:bg-accent selection:text-bg"
+		class="relative min-h-screen bg-bg p-3 sm:p-4 lg:p-5 font-mono text-[13px] sm:text-sm leading-normal text-fg antialiased selection:bg-accent selection:text-bg"
 	>
 		<!-- Static Fine-Grain Dark Dried Cement / Raw Concrete Desktop Backdrop -->
 		<div
 			id="rio-cement-backdrop"
 			aria-hidden="true"
-			class="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none"
+			class="absolute inset-0 min-h-full pointer-events-none z-0 select-none"
 		></div>
 
 		<OpenRCBoot />
@@ -127,5 +127,6 @@ const themeColorsCss = config.systems
 			linear-gradient(155deg, color-mix(in srgb, var(--panel) 85%, var(--bg) 15%) 0%, var(--bg) 54%, color-mix(in srgb, var(--panel) 60%, var(--bg) 40%) 100%);
 		background-size: 100% 100%, 240px 240px, 480px 480px, 100% 100%;
 		background-repeat: no-repeat, repeat, repeat, no-repeat;
+		background-attachment: scroll;
 	}
 </style>
