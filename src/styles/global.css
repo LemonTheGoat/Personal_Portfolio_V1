@@ -10,9 +10,9 @@
 	/* Gentoo obsidian-indigo & violet palette */
 	--color-bg: #0d0c14;
 	--color-panel: #151320;
-	--color-border: #54487a;
+	--color-border: #6a5c96;
 	--color-fg: #eae8f5;
-	--color-dim: #8882a6;
+	--color-dim: #a69ec4;
 	--color-accent: #9b87f5;
 
 	/* Gentoo accent tiers */
@@ -36,6 +36,7 @@
 	--bg: var(--color-bg);
 	--panel: var(--color-panel);
 	--border: var(--color-border);
+	--dim: var(--color-dim);
 	--accent: var(--color-accent);
 	--accent-dim: var(--color-c1);
 	--color-rio-active: var(--color-accent);

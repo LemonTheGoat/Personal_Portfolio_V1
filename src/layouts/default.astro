@@ -31,7 +31,7 @@ const distroVisibilityCss = [
 const themeColorsCss = config.systems
 	.map(
 		(s) =>
-			`[data-theme="${s.slug}"]{--color-bg:${s.colors.bg};--color-panel:${s.colors.panel};--color-border:${s.colors.border};--color-fg:${s.colors.fg};--color-dim:${s.colors.dim};--color-accent:${s.colors.accent};--color-c1:${s.colors.c1};--color-c2:${s.colors.c2};--color-c3:${s.colors.c3};--bg:${s.colors.bg};--panel:${s.colors.panel};--border:${s.colors.border};--accent:${s.colors.accent};--accent-dim:${s.colors.c1};--font-mono:${fontStack("JetBrains Mono")};}`,
+			`[data-theme="${s.slug}"]{--color-bg:${s.colors.bg};--color-panel:${s.colors.panel};--color-border:${s.colors.border};--color-fg:${s.colors.fg};--color-dim:${s.colors.dim};--color-accent:${s.colors.accent};--color-c1:${s.colors.c1};--color-c2:${s.colors.c2};--color-c3:${s.colors.c3};--bg:${s.colors.bg};--panel:${s.colors.panel};--border:${s.colors.border};--dim:${s.colors.dim};--accent:${s.colors.accent};--accent-dim:${s.colors.c1};--font-mono:${fontStack("JetBrains Mono")};}`,
 	)
 	.join("");
 ---
