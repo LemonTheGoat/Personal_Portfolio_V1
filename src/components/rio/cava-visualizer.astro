@@ -8,22 +8,22 @@
 <section
 	id="cava"
 	aria-label="cava audio spectrum visualizer"
-	class="mt-4 lg:mt-5 w-full bg-[#151320] border border-[#2A2640] flex flex-col min-w-0 select-none"
+	class="mt-4 lg:mt-5 w-full bg-panel border border-border flex flex-col min-w-0 select-none"
 >
 	<!-- Plan 9 acme-style cava header bar -->
-	<header class="flex flex-wrap items-center justify-between gap-2 bg-[var(--color-acme-tag)] border-b border-[#2A2640] px-2.5 py-1 text-xs leading-tight">
+	<header class="flex flex-wrap items-center justify-between gap-2 bg-[var(--color-acme-tag)] border-b border-border px-2.5 py-1 text-xs leading-tight">
 		<div class="flex items-center gap-2 min-w-0">
 			<span
 				id="cava-indicator"
-				class="inline-block w-2.5 h-2.5 border border-[#54487A] bg-[#9B87F5] shrink-0"
+				class="inline-block w-2.5 h-2.5 border border-border bg-accent shrink-0"
 				aria-hidden="true"
 			></span>
-			<span class="rio-title-path truncate font-medium text-[#EAE8F5]">
+			<span class="rio-title-path truncate font-medium text-fg">
 				/usr/bin/cava — spectrum visualizer
 			</span>
 			<span
 				id="cava-mode-badge"
-				class="hidden sm:inline text-[10px] text-[#8882A6] border-l border-[#2A2640] pl-2"
+				class="hidden sm:inline text-[10px] text-dim border-l border-border pl-2"
 			>
 				mode: synth
 			</span>
@@ -35,7 +35,7 @@
 				type="button"
 				aria-pressed="false"
 				title="Toggle between the internal player and captured tab audio"
-				class="cursor-pointer border border-[#54487A] bg-[#0D0C14] px-2 py-0.5 text-[#9B87F5] hover:border-[#9B87F5] hover:text-[#EAE8F5] transition-colors"
+				class="cursor-pointer border border-border bg-bg px-2 py-0.5 text-accent hover:border-accent hover:text-fg transition-colors"
 			>
 				[ ♫ source: internal ]
 			</button>
@@ -43,11 +43,11 @@
 	</header>
 
 	<!-- 60fps HTML5 Canvas bar equalizer with peak-hold caps -->
-	<div class="relative w-full h-[76px] sm:h-[88px] bg-[#151320] px-2 py-1.5 overflow-hidden">
+	<div class="relative w-full h-[76px] sm:h-[88px] bg-panel px-2 py-1.5 overflow-hidden">
 		<canvas
 			id="cava-canvas"
 			class="block w-full h-full"
-			aria-label="Live Gentoo purple cava spectrum bars"
+			aria-label="Live cava spectrum bars"
 		></canvas>
 	</div>
 </section>
@@ -100,9 +100,9 @@
 			const tab = state.captureMode === "tab";
 			audioBtn.textContent = tab ? "[ ♫ capture tab audio ]" : "[ ♫ source: internal ]";
 			audioBtn.setAttribute("aria-pressed", String(tab));
-			audioBtn.classList.toggle("bg-[#6E56AF]/30", tab);
-			audioBtn.classList.toggle("border-[#9B87F5]", tab);
-			audioBtn.classList.toggle("text-[#EAE8F5]", tab);
+			audioBtn.classList.toggle("bg-c1/30", tab);
+			audioBtn.classList.toggle("border-accent", tab);
+			audioBtn.classList.toggle("text-fg", tab);
 
 			if (modeBadge) {
 				if (state.live) {
@@ -112,7 +112,7 @@
 				}
 			}
 			if (indicator) {
-				indicator.style.backgroundColor = state.live ? "#4ADE80" : "#9B87F5";
+				indicator.style.backgroundColor = state.live ? "#4ADE80" : "var(--accent)";
 			}
 		}
 
@@ -205,16 +205,25 @@
 
 			ctx.clearRect(0, 0, w, h);
 
+			const cs = getComputedStyle(document.documentElement);
+			const themeBorder = cs.getPropertyValue("--color-border").trim() || "#54487A";
+			const themeC1 = cs.getPropertyValue("--color-c1").trim() || "#6E56AF";
+			const themeAccent = cs.getPropertyValue("--color-accent").trim() || "#9B87F5";
+			const themeFg = cs.getPropertyValue("--color-fg").trim() || "#EAE8F5";
+
 			// Subtle horizontal guide lines
-			ctx.fillStyle = "rgba(84, 72, 122, 0.2)";
+			ctx.save();
+			ctx.globalAlpha = 0.25;
+			ctx.fillStyle = themeBorder;
 			ctx.fillRect(0, Math.floor(h * 0.33), w, Math.max(1, Math.floor(dpr)));
 			ctx.fillRect(0, Math.floor(h * 0.66), w, Math.max(1, Math.floor(dpr)));
+			ctx.restore();
 
-			// Gentoo purple vertical gradient (#54487A -> #6E56AF -> #9B87F5)
+			// Active theme vertical gradient
 			const grad = ctx.createLinearGradient(0, h, 0, 0);
-			grad.addColorStop(0, "#54487A");
-			grad.addColorStop(0.55, "#6E56AF");
-			grad.addColorStop(1, "#9B87F5");
+			grad.addColorStop(0, themeBorder);
+			grad.addColorStop(0.55, themeC1);
+			grad.addColorStop(1, themeAccent);
 
 			const gap = Math.max(2, Math.round(3 * dpr));
 			const totalGaps = gap * (barCount - 1);
@@ -233,7 +242,7 @@
 
 				// Crisp peak-hold cap
 				const peakY = Math.max(0, h - Math.round(peaks[i] * (h - capH - 3 * dpr)) - capH - Math.round(dpr));
-				ctx.fillStyle = "#EAE8F5";
+				ctx.fillStyle = themeFg;
 				ctx.fillRect(x, peakY, barW, capH);
 			}
 

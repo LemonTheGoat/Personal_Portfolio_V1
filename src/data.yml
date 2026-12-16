@@ -121,20 +121,17 @@ uses:
 
 contact:
   command: mutt -f /usr/dev/contact
-  # Replace the placeholder email below with your real email address
-  email: your.email@example.com
+  email: salcedoliamneo@gmail.com
   inbox:
-    - from: github.com/LemonTheGoat
+    - from: GitHub
       label: GitHub
       date: active
       href: https://github.com/LemonTheGoat
-    # Replace placeholder email below with your real mailto: link
-    - from: salcedoliamneo@gmail.com
+    - from: Email
       label: Email
       date: inbox
       href: mailto:salcedoliamneo@gmail.com
-    # Replace placeholder social link below with your LinkedIn / social profile URL
-    - from: linkedin.com/in/liam-salcedo-351557410
+    - from: LinkedIn
       label: LinkedIn
       date: connect
       href: https://www.linkedin.com/in/liam-salcedo-351557410/
@@ -152,15 +149,15 @@ projects_ui:
 
 projects:
   - url: https://github.com/Caeilanlightwood77/it109_emfv1/tree/emfv1-error404-fullcrud
-    name: it109_emfv1
+    name: Full-Stack CRUD Web App (IT 109)
     branch: emfv1-error404-fullcrud
-    description: Full-stack CRUD web application built for IT 109 on the emfv1-error404-fullcrud branch, implementing create, read, update, and delete workflows with structured backend integration.
+    description: Full-stack CRUD web application built for IT 109, implementing create, read, update, and delete workflows with structured backend integration.
   - url: https://github.com/LemonTheGoat/bank-frontend
-    name: bank-frontend
+    name: SecureBank Mobile Web App
     description: Modern banking web interface focused on responsive account dashboards, transaction views, and clean component-driven frontend architecture.
   - url: https://github.com/LemonTheGoat/firstnuxtapplication
-    name: firstnuxtapplication
-    description: Introductory Nuxt and Vue web application exploring file-based routing, reusable components, and reactive state management.
-  - url: https://github.com/LemonTheGoat/devuan-xfce-rice
-    name: devuan-xfce-rice
-    description: Minimalist Devuan Linux + XFCE desktop rice featuring curated dotfiles, custom theming, and a lightweight systemd-free configuration.
+    name: Nuxt Component Web App
+    description: Nuxt and Vue web application built with file-based routing, reusable components, and reactive state management.
+  - url: https://github.com/LemonTheGoat/Personal_Portfolio_V1
+    name: Personal Developer Portfolio
+    description: Interactive desktop-inspired developer portfolio built with Astro, TypeScript, and Tailwind CSS featuring modular TUI panels and dynamic theming.

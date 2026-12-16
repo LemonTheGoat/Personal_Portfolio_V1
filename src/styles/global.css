@@ -32,6 +32,20 @@
 	--text-3xs: 0.5rem;
 }
 
+:root {
+	--bg: var(--color-bg);
+	--panel: var(--color-panel);
+	--border: var(--color-border);
+	--accent: var(--color-accent);
+	--accent-dim: var(--color-c1);
+	--color-rio-active: var(--color-accent);
+	--color-rio-active-mid: var(--color-c1);
+	--color-rio-inactive: var(--color-border);
+	--color-acme-bar: color-mix(in srgb, var(--color-panel) 88%, var(--color-border) 12%);
+	--color-acme-tag: color-mix(in srgb, var(--color-panel) 78%, var(--color-c1) 22%);
+	--color-acme-tag-active: color-mix(in srgb, var(--color-panel) 62%, var(--color-c1) 38%);
+}
+
 /* Strictly 0px geometry everywhere (except circular vinyl player elements); zero drop shadows except KWin active fullscreen glow */
 *:not(.vinyl-round),
 *:not(.vinyl-round)::before,
@@ -50,7 +64,7 @@
 }
 
 .rio-kwin-glow {
-	box-shadow: 0 0 32px rgba(155, 135, 245, 0.22) !important;
+	box-shadow: 0 0 32px color-mix(in srgb, var(--color-accent) 24%, transparent) !important;
 }
 
 html,

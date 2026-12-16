@@ -52,12 +52,12 @@
 	const fsSwitchBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-fs-switch]"));
 
 	const PANE_PATHS: Record<string, string> = {
-		portrait: "/usr/dev/portrait.png — fastfetch --config personal.jsonc",
+		portrait: "/usr/dev/portrait.png — fastfetch --config portfolio.jsonc",
 		hero: "term% gfetch --verbose — system & workstation",
-		about: "/usr/dev/about.md — lazygit + nvim & /etc/portage/make.conf",
+		about: "/usr/dev/about.md — lazygit + nvim & skills matrix",
 		projects: "/usr/dev/projects — ranger 3-column inspector",
 		contact: "/usr/dev/contact — mutt client & composer",
-		uses: "/usr/dev/uses.conf — btop++ workstation telemetry",
+		uses: "/usr/dev/uses.conf — dev stack & workstation",
 	};
 
 	const EXPANDABLE_IDS = new Set(Object.keys(PANE_PATHS));
@@ -125,7 +125,7 @@
 		clone.style.margin = "0";
 		clone.style.boxSizing = "border-box";
 		clone.style.overflow = "hidden";
-		clone.style.backgroundColor = "#0D0C14";
+		clone.style.backgroundColor = "var(--bg)";
 		clone.style.transformOrigin = "0 0";
 		clone.style.transform = `scale(${wsW / bodyW}, ${wsH / bodyH})`;
 
@@ -734,8 +734,8 @@
 		fsProjectBtns.forEach((btn, i) => {
 			const active = i === index;
 			btn.className = active
-				? "w-full text-left px-4 py-3 border transition-colors cursor-pointer flex flex-col gap-1 bg-[#6E56AF]/30 border-[#9B87F5] text-fg"
-				: "w-full text-left px-4 py-3 border transition-colors cursor-pointer flex flex-col gap-1 bg-[#0D0C14]/60 border-[#54487A]/60 text-dim hover:border-[#9B87F5] hover:text-fg";
+				? "w-full text-left px-4 py-3 border transition-colors cursor-pointer flex flex-col gap-1 bg-c1/30 border-accent text-fg"
+				: "w-full text-left px-4 py-3 border transition-colors cursor-pointer flex flex-col gap-1 bg-bg/60 border-border/60 text-dim hover:border-accent hover:text-fg";
 			if (active && fsRangerSlug) {
 				fsRangerSlug.textContent = btn.dataset.projectName || "";
 			}
@@ -752,6 +752,42 @@
 	// Sync tiled ranger clicks so fullscreen opens on the currently selected project
 	document.querySelectorAll<HTMLButtonElement>("button[data-tree-item]").forEach((btn, idx) => {
 		btn.addEventListener("click", () => selectFsProject(idx));
+	});
+
+	// ── Project Screenshots / Modules Gallery Switcher ───────────────────
+	document.querySelectorAll<HTMLElement>("[data-proj-gallery]").forEach((gallery) => {
+		const slides = Array.from(gallery.querySelectorAll<HTMLElement>("[data-proj-slide]"));
+		const tabs = Array.from(gallery.querySelectorAll<HTMLButtonElement>("[data-proj-tab]"));
+		const prevBtn = gallery.querySelector<HTMLButtonElement>("[data-proj-prev]");
+		const nextBtn = gallery.querySelector<HTMLButtonElement>("[data-proj-next]");
+		const counterEl = gallery.querySelector<HTMLElement>("[data-proj-counter]");
+		if (slides.length === 0) return;
+
+		let current = 0;
+		function showSlide(nextIdx: number) {
+			current = ((nextIdx % slides.length) + slides.length) % slides.length;
+			slides.forEach((slide, i) => {
+				slide.hidden = i !== current;
+			});
+			tabs.forEach((tab, i) => {
+				const active = i === current;
+				tab.classList.toggle("border-accent", active);
+				tab.classList.toggle("bg-c1/30", active);
+				tab.classList.toggle("text-fg", active);
+				tab.classList.toggle("border-border", !active);
+				tab.classList.toggle("bg-bg", !active);
+				tab.classList.toggle("text-dim", !active);
+			});
+			if (counterEl) {
+				counterEl.textContent = `${current + 1}/${slides.length}`;
+			}
+		}
+
+		prevBtn?.addEventListener("click", () => showSlide(current - 1));
+		nextBtn?.addEventListener("click", () => showSlide(current + 1));
+		tabs.forEach((tab, idx) => {
+			tab.addEventListener("click", () => showSlide(idx));
+		});
 	});
 
 	// ── Copy-to-Clipboard Buttons (Contact & Ranger) ──────────────────────
@@ -824,21 +860,21 @@
 		timestamp: string;
 	}
 
-	const GUESTBOOK_KEY = "gentoo_guestbook_notes";
+	const GUESTBOOK_KEY = "gentoo_guestbook_notes_v2";
 	const DEFAULT_GUESTBOOK_NOTES: GuestbookNote[] = [
 		{
-			handle: "caeilan@bsit",
-			note: "Clean Plan 9 rio rice! The OpenRC + Portage compile intro goes crazy.",
+			handle: "caeil@bsit",
+			note: "Clean terminal layout! The window transitions and interactive UI feel super smooth.",
 			timestamp: "Dec 11 · 21:14",
 		},
 		{
-			handle: "kenji@arch",
-			note: "Respect for running Gentoo + OpenRC. Solid IT 110 finals portfolio!",
+			handle: "kenji@dev",
+			note: "Nice work on the full-stack projects and responsive grid. Solid IT 110 finals portfolio!",
 			timestamp: "Dec 12 · 14:38",
 		},
 		{
-			handle: "mika@devuan",
-			note: "Love the 3-column ranger project inspector and the dithered portrait.",
+			handle: "mika@csu",
+			note: "Love the 3-column project inspector and the retro desktop aesthetic.",
 			timestamp: "Dec 13 · 09:05",
 		},
 	];
@@ -875,7 +911,7 @@
 
 		for (const entry of notes) {
 			const card = document.createElement("div");
-			card.className = "border border-[#54487A]/80 bg-[#151320] p-4 space-y-2";
+			card.className = "border border-border/80 bg-panel p-4 space-y-2";
 
 			const top = document.createElement("div");
 			top.className = "flex items-center justify-between gap-2 text-xs sm:text-sm";

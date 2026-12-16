@@ -186,15 +186,15 @@ const info: {
 							<span data-uptime class="text-dim">—</span>
 						</div>
 
-						<!-- Gentoo color palette swatches -->
-						<div class="mt-2.5 flex items-center gap-1" aria-label="Gentoo rio color palette">
-							<span class="w-4 h-3 bg-[#0D0C14] border border-border" title="#0D0C14" />
-							<span class="w-4 h-3 bg-[#151320] border border-border" title="#151320" />
-							<span class="w-4 h-3 bg-[#54487A]" title="#54487A" />
-							<span class="w-4 h-3 bg-[#6E56AF]" title="#6E56AF" />
-							<span class="w-4 h-3 bg-[#9B87F5]" title="#9B87F5" />
-							<span class="w-4 h-3 bg-[#8882A6]" title="#8882A6" />
-							<span class="w-4 h-3 bg-[#EAE8F5]" title="#EAE8F5" />
+						<!-- Active theme color palette swatches -->
+						<div class="mt-2.5 flex items-center gap-1" aria-label="Theme color palette">
+							<span class="w-4 h-3 bg-bg border border-border" title="bg" />
+							<span class="w-4 h-3 bg-panel border border-border" title="panel" />
+							<span class="w-4 h-3 bg-border" title="border" />
+							<span class="w-4 h-3 bg-c1" title="c1" />
+							<span class="w-4 h-3 bg-accent" title="accent" />
+							<span class="w-4 h-3 bg-dim" title="dim" />
+							<span class="w-4 h-3 bg-fg" title="fg" />
 						</div>
 					</div>
 				</div>
@@ -229,8 +229,12 @@ const info: {
 						alt={`${displayName} dithered developer portrait`}
 						width="1024"
 						height="1024"
-						class="portrait-pixel block w-full aspect-square lg:aspect-auto lg:absolute lg:inset-0 lg:w-full lg:h-full object-cover object-top"
+						class="portrait-pixel portrait-theme-duotone block w-full aspect-square lg:aspect-auto lg:absolute lg:inset-0 lg:w-full lg:h-full object-cover object-top"
 					/>
+					<div
+						aria-hidden="true"
+						class="portrait-theme-tint pointer-events-none absolute inset-0"
+					></div>
 				</RioWindow>
 			</div>
 		</div>
@@ -278,7 +282,7 @@ const info: {
 							data-focused="false"
 							style="z-index: 33;"
 							title="X11 xeyes"
-							class="rio-window select-none !bg-[#0D0C14] flex flex-col items-center justify-between p-2 flex-1 min-h-0"
+							class="rio-window select-none !bg-bg flex flex-col items-center justify-between p-2 flex-1 min-h-0"
 						>
 							<div
 								data-rio-drag-handle
@@ -301,8 +305,8 @@ const info: {
 											cy="28"
 											rx="20"
 											ry="23"
-											fill="#0D0C14"
-											stroke="#8B7EC8"
+											fill="var(--bg)"
+											stroke="var(--accent-dim)"
 											stroke-width="2.2"
 										/>
 										<ellipse
@@ -311,8 +315,8 @@ const info: {
 											rx="17.5"
 											ry="20.5"
 											fill="none"
-											stroke="#A78BFA"
-											stroke-opacity="0.22"
+											stroke="var(--accent)"
+											stroke-opacity="0.28"
 											stroke-width="1"
 										/>
 										<circle
@@ -322,8 +326,8 @@ const info: {
 											cx="32"
 											cy="28"
 											r="6.2"
-											fill="#E2DDF8"
-											stroke="#A78BFA"
+											fill="var(--color-fg)"
+											stroke="var(--accent)"
 											stroke-width="1.3"
 										/>
 
@@ -333,8 +337,8 @@ const info: {
 											cy="28"
 											rx="20"
 											ry="23"
-											fill="#0D0C14"
-											stroke="#8B7EC8"
+											fill="var(--bg)"
+											stroke="var(--accent-dim)"
 											stroke-width="2.2"
 										/>
 										<ellipse
@@ -343,8 +347,8 @@ const info: {
 											rx="17.5"
 											ry="20.5"
 											fill="none"
-											stroke="#A78BFA"
-											stroke-opacity="0.22"
+											stroke="var(--accent)"
+											stroke-opacity="0.28"
 											stroke-width="1"
 										/>
 										<circle
@@ -354,8 +358,8 @@ const info: {
 											cx="80"
 											cy="28"
 											r="6.2"
-											fill="#E2DDF8"
-											stroke="#A78BFA"
+											fill="var(--color-fg)"
+											stroke="var(--accent)"
 											stroke-width="1.3"
 										/>
 									</g>
@@ -466,6 +470,16 @@ const info: {
 		white-space: pre;
 		font-family: inherit;
 		transform: none;
+	}
+
+	.portrait-theme-duotone {
+		filter: grayscale(1) contrast(1.1);
+	}
+
+	.portrait-theme-tint {
+		background-color: var(--accent);
+		mix-blend-mode: color;
+		opacity: 0.85;
 	}
 
 	@keyframes xeyes-blink {

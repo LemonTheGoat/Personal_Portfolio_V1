@@ -1,22 +1,70 @@
 ---
+import Container from "@/components/tui/commons/container.astro";
+import Content from "@/components/tui/commons/content.astro";
+import Label from "@/components/tui/commons/label.astro";
 import Prompt from "@/components/tui/commons/prompt.astro";
 import config from "@/config.json";
-import Cpu from "./cpu.astro";
-import Hardware from "./hardware.astro";
-import Mem from "./mem.astro";
-import Peripherals from "./peripherals.astro";
 
 const uses = config.sections.uses;
+
+const devStackRows = [
+	{
+		key: "frontend",
+		stack: "React, Vue/Nuxt, Astro, Tailwind CSS",
+		desc: "Component-driven interfaces and responsive web apps.",
+	},
+	{
+		key: "backend",
+		stack: "Node.js/Express, PostgreSQL, Supabase, Render",
+		desc: "REST APIs, normalized relational schemas, and cloud hosting.",
+	},
+	{
+		key: "languages",
+		stack: "TypeScript, JavaScript, Python, C, SQL",
+		desc: "Full-stack web development, coursework, and systems programming.",
+	},
+	{
+		key: "tooling",
+		stack: "Git/GitHub, Zed, Linux CLI, Bash & Lua",
+		desc: "Daily development workflow, automation, and version control.",
+	},
+	{
+		key: "networking",
+		stack: "Cisco Fundamentals, TCP/IP, App Security",
+		desc: "Network infrastructure and secure application design basics.",
+	},
+];
 ---
 
-<Prompt cmd={uses.command} class="mb-5" />
-<div class="my-2 flex flex-col gap-5">
-  <Cpu usage={uses.cpu.usage} />
-  <Mem mem={uses.memory} />
-  <Hardware
-    device={uses.hardware.device}
-    ram={uses.hardware.ram}
-    os={uses.hardware.os}
-  />
-  <Peripherals peripherals={uses.peripherals} />
+<Prompt cmd={uses.command} class="mb-4" />
+<div class="my-2 flex flex-col gap-4">
+	<Container>
+		<Label>dev stack &amp; workflow</Label>
+		<Content class="space-y-2.5 text-xs">
+			{devStackRows.map((row) => (
+				<div class="flex flex-col gap-0.5 border-b border-border/40 pb-2 last:border-b-0 last:pb-0">
+					<div class="flex flex-wrap items-baseline gap-x-2">
+						<span class="font-bold text-accent min-w-[82px] shrink-0">{row.key}:</span>
+						<span class="text-fg font-medium">{row.stack}</span>
+					</div>
+					<div class="text-dim sm:pl-[90px] leading-snug">{row.desc}</div>
+				</div>
+			))}
+		</Content>
+	</Container>
+
+	<Container>
+		<Label>workstation</Label>
+		<Content>
+			<div class="font-mono flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+				<span><span class="text-dim">cpu:</span> <span class="text-fg">AMD Ryzen 5 5600GT</span></span>
+				<span class="text-border">·</span>
+				<span><span class="text-dim">gpu:</span> <span class="text-fg">NVIDIA GeForce GTX 970</span></span>
+				<span class="text-border">·</span>
+				<span><span class="text-dim">ram:</span> <span class="text-fg">16 GB DDR4</span></span>
+				<span class="text-border">·</span>
+				<span><span class="text-dim">os:</span> <span class="text-accent">Linux</span></span>
+			</div>
+		</Content>
+	</Container>
 </div>

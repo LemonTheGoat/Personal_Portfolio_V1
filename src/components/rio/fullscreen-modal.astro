@@ -1,4 +1,6 @@
 ---
+import fs from "node:fs";
+import path from "node:path";
 import DistroLogo from "@/components/logos/distro-logo.astro";
 import config from "@/config.json";
 
@@ -6,71 +8,166 @@ const { current, site, sections } = config;
 const displayName =
 	"display_name" in site && site.display_name ? site.display_name : site.title;
 
+const publicAssetExists = (relPath: string) =>
+	fs.existsSync(path.join(process.cwd(), "public", relPath.replace(/^\/+/, "")));
+
 const personalFastfetch = [
-	{ k: "role", v: "3rd-Year BSIT Student" },
-	{ k: "focus", v: "Linux Systems, Full-Stack Web & Cybersecurity" },
-	{ k: "editor", v: "vim / neovim" },
-	{ k: "wm", v: "rio / Window Maker" },
-	{ k: "shell", v: "fish" },
-	{ k: "languages", v: "C, Python, TypeScript, SQL" },
-	{ k: "frameworks", v: "Astro, Nuxt/Vue, Node.js, Tailwind" },
-	{ k: "status", v: "Open to Internships & Collaborations" },
+	{ k: "role", v: "Full-Stack Web Developer & BSIT Junior" },
+	{ k: "focus", v: "Full-Stack Web Apps, REST APIs & Networking" },
+	{ k: "frontend", v: "React, Vue/Nuxt, Astro, Tailwind CSS" },
+	{ k: "backend", v: "Node.js, Express, PostgreSQL, Supabase" },
+	{ k: "languages", v: "TypeScript, JavaScript, Python, C, SQL" },
+	{ k: "featured", v: "Banking PWA, Allowance Tracker, Web Portfolio" },
+	{ k: "deploy", v: "Vercel, Render, Git / GitHub" },
 ];
 
 const paletteSwatches = [
-	{ hex: "#0D0C14", label: "bg" },
-	{ hex: "#151320", label: "panel" },
-	{ hex: "#54487A", label: "border" },
-	{ hex: "#6E56AF", label: "violet" },
-	{ hex: "#9B87F5", label: "accent" },
-	{ hex: "#8882A6", label: "dim" },
-	{ hex: "#EAE8F5", label: "fg" },
+	{ cssVar: "var(--bg)", label: "bg" },
+	{ cssVar: "var(--panel)", label: "panel" },
+	{ cssVar: "var(--border)", label: "border" },
+	{ cssVar: "var(--accent-dim)", label: "c1" },
+	{ cssVar: "var(--accent)", label: "accent" },
+	{ cssVar: "var(--color-dim)", label: "dim" },
+	{ cssVar: "var(--color-fg)", label: "fg" },
 ];
+
+const certifications = [
+	{
+		file: "intro-html.png",
+		src: "/certificates/intro-html.png",
+		title: "Introduction to HTML",
+	},
+	{
+		file: "intro-css.png",
+		src: "/certificates/intro-css.png",
+		title: "Introduction to CSS",
+	},
+	{
+		file: "intro-js.png",
+		src: "/certificates/intro-js.png",
+		title: "Introduction to JavaScript",
+	},
+].map((cert) => ({
+	...cert,
+	exists: publicAssetExists(cert.src),
+}));
 
 const skillsMatrix = [
 	{
 		category: "Languages",
-		flag: 'LANGUAGES="c python typescript sql bash"',
-		items: ["C", "Python", "TypeScript / JavaScript", "SQL", "Bash / Fish", "HTML5 / CSS3"],
+		flag: 'LANGUAGES="c python typescript sql bash lua"',
+		description:
+			"Core languages used across full-stack web apps, database queries, coursework, and shell automation.",
+		items: ["C", "Python", "TypeScript / JavaScript", "SQL", "Bash / Lua", "HTML5 / CSS3"],
 	},
 	{
 		category: "Frontend",
-		flag: 'FRONTEND="astro nuxt vue tailwindcss"',
-		items: ["Astro", "Nuxt 3", "Vue.js", "Tailwind CSS v4", "Responsive TUI & Web UI"],
+		flag: 'FRONTEND="react astro nuxt vue tailwindcss"',
+		description:
+			"Building responsive, component-driven interfaces and interactive web layouts with modern frameworks.",
+		items: ["React", "Astro", "Nuxt 3", "Vue.js", "Tailwind CSS v4", "Responsive TUI & Web UI"],
 	},
 	{
 		category: "Backend & DB",
-		flag: 'BACKEND="nodejs express postgresql rest"',
-		items: ["Node.js", "Express.js", "PostgreSQL", "Relational Schema Design", "Full CRUD & REST APIs"],
+		flag: 'BACKEND="nodejs express postgresql supabase render rest"',
+		description:
+			"Designing REST APIs, normalized relational schemas, and cloud-hosted backend workflows.",
+		items: [
+			"Node.js",
+			"Express.js",
+			"PostgreSQL",
+			"Supabase",
+			"Render",
+			"Relational Schema Design",
+			"Full CRUD & REST APIs",
+		],
 	},
 	{
-		category: "Systems & Security",
-		flag: 'USE="openrc rio x11 hardening git -systemd"',
+		category: "Systems & Networking",
+		flag: 'SYSTEMS="linux bash lua git cisco networking"',
+		description:
+			"Managing Linux development environments, Git workflows, networking fundamentals, and application security basics.",
 		items: [
-			"Gentoo Linux (OpenRC)",
-			"Devuan Linux",
-			"Linux CLI & Shell Scripting",
+			"Linux Environment & CLI",
+			"Bash & Lua Scripting",
 			"Git & GitHub Workflows",
-			"Cybersecurity & Network Fundamentals",
+			"Cisco Networking Fundamentals",
+			"Application Security Basics",
 		],
 	},
 ];
 
-// Enriched metadata per project for the 3-column fullscreen ranger inspector
-const projectExtras: Record<
-	string,
-	{ stack: string[]; features: string[]; mode: string }
-> = {
-	it109_emfv1: {
+const devStackRows = [
+	{
+		key: "frontend",
+		stack: "React, Vue/Nuxt, Astro, Tailwind CSS",
+		desc: "Component-driven interfaces and responsive web apps.",
+	},
+	{
+		key: "backend",
+		stack: "Node.js/Express, PostgreSQL, Supabase, Render",
+		desc: "REST APIs, normalized relational schemas, and cloud hosting.",
+	},
+	{
+		key: "languages",
+		stack: "TypeScript, JavaScript, Python, C, SQL",
+		desc: "Full-stack web development, coursework, and systems programming.",
+	},
+	{
+		key: "tooling",
+		stack: "Git/GitHub, Zed, Linux CLI, Bash & Lua",
+		desc: "Daily development workflow, automation, and version control.",
+	},
+	{
+		key: "networking",
+		stack: "Cisco Fundamentals, TCP/IP, App Security",
+		desc: "Network infrastructure and secure application design basics.",
+	},
+];
+
+interface ProjectShot {
+	src: string;
+	file: string;
+	caption: string;
+	exists: boolean;
+}
+
+interface ProjectMeta {
+	title: string;
+	subtitle: string;
+	mode: string;
+	stack: string[];
+	features: string[];
+	shots: ProjectShot[];
+}
+
+const makeShots = (items: { src: string; caption: string }[]): ProjectShot[] =>
+	items.map((item) => ({
+		...item,
+		file: item.src.split("/").pop() || item.src,
+		exists: publicAssetExists(item.src),
+	}));
+
+// Clean metadata & screenshot modules per project (matched by index / key)
+const projectCatalog: ProjectMeta[] = [
+	{
+		title: "Full-Stack CRUD Web App (IT 109)",
+		subtitle: "Full-Stack CRUD & Relational DB",
 		mode: "drwxr-xr-x  full-crud",
 		stack: ["Full-Stack Web", "SQL / Relational DB", "CRUD Architecture", "Git Branch Workflow"],
 		features: [
-			"End-to-end Create, Read, Update, and Delete workflows built for IT 109 on the emfv1-error404-fullcrud branch.",
+			"End-to-end Create, Read, Update, and Delete workflows built for IT 109.",
 			"Structured form validation, database persistence, and error-safe route handling.",
 			"Collaborative multi-branch Git development under team conventions.",
 		],
+		shots: makeShots([
+			{ src: "/projects/it109-1.png", caption: "Dashboard & Records" },
+			{ src: "/projects/it109-2.png", caption: "Create / Edit Module" },
+		]),
 	},
-	"bank-frontend": {
+	{
+		title: "SecureBank Mobile Web App",
+		subtitle: "Digital Banking Frontend UI",
 		mode: "drwxr-xr-x  frontend",
 		stack: ["Frontend UI", "Responsive CSS", "Component Architecture", "JavaScript"],
 		features: [
@@ -78,8 +175,14 @@ const projectExtras: Record<
 			"Responsive dashboard cards, transaction history tables, and balance summaries.",
 			"Modular UI structure ready to pair with RESTful financial APIs.",
 		],
+		shots: makeShots([
+			{ src: "/projects/bank-1.png", caption: "Account Overview" },
+			{ src: "/projects/bank-2.png", caption: "Transfers & History" },
+		]),
 	},
-	firstnuxtapplication: {
+	{
+		title: "Nuxt Component Web App",
+		subtitle: "Vue 3 & Nuxt 3 SPA",
 		mode: "drwxr-xr-x  nuxt-vue",
 		stack: ["Nuxt 3", "Vue 3", "File-Based Routing", "Reactive State"],
 		features: [
@@ -87,19 +190,40 @@ const projectExtras: Record<
 			"Directory-driven routing, reusable layout shells, and reactive component state.",
 			"Fast developer feedback loop and clean component hierarchy.",
 		],
+		shots: makeShots([
+			{ src: "/projects/nuxt-1.png", caption: "Main Interface" },
+			{ src: "/projects/nuxt-2.png", caption: "Reusable Components" },
+		]),
 	},
-	"devuan-xfce-rice": {
-		mode: "drwxr-xr-x  dotfiles",
-		stack: ["Devuan Linux", "XFCE4", "SysVinit / OpenRC", "Shell Dotfiles"],
+	{
+		title: "Personal Developer Portfolio",
+		subtitle: "Astro + TypeScript Interactive Desktop Web App",
+		mode: "drwxr-xr-x  portfolio",
+		stack: ["Astro", "TypeScript", "Tailwind CSS v4", "Web Audio / Canvas"],
 		features: [
-			"Minimalist systemd-free Devuan Linux + XFCE desktop customization focused on low memory overhead.",
-			"Curated GTK/window theming, panel layout, terminal palette, and keybindings.",
-			"Reproducible dotfile layout for crisp, distraction-free daily coding.",
+			"Desktop-inspired interactive portfolio with focusable windows, smooth morph transitions, and dynamic theming.",
+			"Modular TUI-style sections covering profile, skills, certifications, project screenshots, and contact.",
+			"Static-first build with responsive single-column mobile layout and zero heavy runtime bloat.",
 		],
+		shots: makeShots([
+			{ src: "/projects/portfolio-1.png", caption: "Desktop Workspace" },
+			{ src: "/projects/portfolio-2.png", caption: "Project Inspector" },
+		]),
 	},
-};
+];
 
-const projects = sections.projects.projects;
+const projects = sections.projects.projects.map((proj, idx) => {
+	const meta = projectCatalog[idx] ?? {
+		title: proj.name,
+		subtitle: "Web Application",
+		mode: "drwxr-xr-x  web-app",
+		stack: ["Web Development", "Git"],
+		features: [proj.description],
+		shots: [],
+	};
+	return { ...proj, meta };
+});
+
 const contact = sections.contact;
 const uses = sections.uses;
 
@@ -112,7 +236,7 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 	id="rio-fs-backdrop"
 	hidden
 	aria-hidden="true"
-	class="fixed inset-0 z-[900] bg-[#0D0C14]/85 backdrop-blur-md opacity-0"
+	class="fixed inset-0 z-[900] bg-bg/85 backdrop-blur-md opacity-0"
 ></div>
 
 <!-- Plan 9 rio Fullscreen Window with Smooth WAAPI FLIP Morph -->
@@ -123,16 +247,16 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 	aria-modal="true"
 	aria-labelledby="rio-fs-path"
 	tabindex="-1"
-	class="fixed inset-0 z-[910] bg-[#151320] border-2 border-[#9B87F5] rio-kwin-glow flex flex-col overflow-hidden focus:outline-none"
+	class="fixed inset-0 z-[910] bg-panel border-2 border-accent rio-kwin-glow flex flex-col overflow-hidden focus:outline-none"
 >
 	<!-- Two-tier Plan 9 acme Fullscreen Window Chrome -->
 	<header id="rio-fs-header" class="relative z-20 select-none shrink-0">
 		<!-- Row 1: Workspace / Buffer Switcher Bar -->
-		<div class="flex items-center justify-between gap-2 bg-[var(--color-acme-bar)] border-b border-[#54487A] px-3 py-1 text-[11px] text-dim">
+		<div class="flex items-center justify-between gap-2 bg-[var(--color-acme-bar)] border-b border-border px-3 py-1 text-[11px] text-dim">
 			<div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap">
-				<span class="inline-block w-2.5 h-2.5 bg-[#9B87F5] shrink-0" aria-hidden="true"></span>
+				<span class="inline-block w-2.5 h-2.5 bg-accent shrink-0" aria-hidden="true"></span>
 				<span class="text-fg font-bold">rio::fullscreen</span>
-				<span class="text-[#54487A]">|</span>
+				<span class="text-border">|</span>
 				<button type="button" data-fs-switch="hero" class="cursor-pointer hover:text-accent transition-colors">gfetch</button>
 				<button type="button" data-fs-switch="portrait" class="cursor-pointer hover:text-accent transition-colors">portrait</button>
 				<button type="button" data-fs-switch="about" class="cursor-pointer hover:text-accent transition-colors">about.md</button>
@@ -149,11 +273,11 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 		<div
 			id="rio-fs-titlebar"
 			title="Double-click title bar to restore window"
-			class="flex items-center justify-between gap-2 bg-[var(--color-acme-tag-active)] border-b-2 border-[#9B87F5] px-3 py-1.5 text-xs cursor-pointer"
+			class="flex items-center justify-between gap-2 bg-[var(--color-acme-tag-active)] border-b-2 border-accent px-3 py-1.5 text-xs cursor-pointer"
 		>
 			<div class="flex items-center gap-2 min-w-0">
-				<span class="inline-block w-3 h-3 bg-[#9B87F5] border border-[#9B87F5] shrink-0" aria-hidden="true"></span>
-				<span id="rio-fs-path" class="truncate font-bold text-[#EAE8F5]">
+				<span class="inline-block w-3 h-3 bg-accent border border-accent shrink-0" aria-hidden="true"></span>
+				<span id="rio-fs-path" class="truncate font-bold text-fg">
 					/usr/dev/portrait.png
 				</span>
 			</div>
@@ -166,11 +290,11 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 				>
 					Snarf
 				</button>
-				<span class="text-[#54487A] hidden sm:inline">|</span>
+				<span class="text-border hidden sm:inline">|</span>
 				<button
 					type="button"
 					data-fs-close
-					class="cursor-pointer border border-[#54487A] bg-[#0D0C14] px-2 py-0.5 text-[#EAE8F5] hover:border-[#9B87F5] hover:text-[#9B87F5] transition-colors"
+					class="cursor-pointer border border-border bg-bg px-2 py-0.5 text-fg hover:border-accent hover:text-accent transition-colors"
 				>
 					Restore
 				</button>
@@ -178,7 +302,7 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 					type="button"
 					data-fs-close
 					aria-label="Close fullscreen window"
-					class="cursor-pointer border border-[#9B87F5] bg-[#6E56AF]/30 px-2 py-0.5 font-bold text-[#EAE8F5] hover:bg-[#9B87F5] hover:text-[#0D0C14] transition-colors"
+					class="cursor-pointer border border-accent bg-c1/30 px-2 py-0.5 font-bold text-fg hover:bg-accent hover:text-bg transition-colors"
 				>
 					[ × ]
 				</button>
@@ -187,7 +311,7 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 	</header>
 
 	<!-- Fullscreen Workspace with Static Cartesian Coordinate Drafting Grid -->
-	<div id="rio-fs-workspace" class="relative flex-1 min-h-0 overflow-hidden bg-[#0D0C14]">
+	<div id="rio-fs-workspace" class="relative flex-1 min-h-0 overflow-hidden bg-bg">
 		<div
 			id="rio-fs-grid-backdrop"
 			aria-hidden="true"
@@ -195,7 +319,7 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 		>
 			{xTicks.map((x) => (
 				<span
-					class="absolute top-0 font-mono text-[10px] leading-none text-[rgba(155,135,245,0.25)] border-l border-[rgba(155,135,245,0.22)] pl-1 pt-0.5 tabular-nums"
+					class="rio-fs-tick-x absolute top-0 font-mono text-[10px] leading-none pl-1 pt-0.5 tabular-nums"
 					style={`left: ${x}px;`}
 				>
 					{x}
@@ -203,7 +327,7 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 			))}
 			{yTicks.slice(1).map((y) => (
 				<span
-					class="absolute left-0 font-mono text-[10px] leading-none text-[rgba(155,135,245,0.25)] border-t border-[rgba(155,135,245,0.22)] pl-0.5 pt-0.5 tabular-nums"
+					class="rio-fs-tick-y absolute left-0 font-mono text-[10px] leading-none pl-0.5 pt-0.5 tabular-nums"
 					style={`top: ${y}px;`}
 				>
 					{y}
@@ -216,53 +340,51 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 			id="rio-fs-snapshot"
 			hidden
 			aria-hidden="true"
-			class="absolute inset-0 z-20 pointer-events-none overflow-hidden bg-[#0D0C14]"
+			class="absolute inset-0 z-20 pointer-events-none overflow-hidden bg-bg"
 		></div>
 
 		<!-- Layer B: Scrollable Fullscreen Viewport Body -->
 		<div id="rio-fs-body" class="absolute inset-0 z-10 flex items-center justify-center overflow-y-auto p-6 sm:p-10">
 		<!-- ═══════════════════════════════════════════════════════════════
-		     1. PORTRAIT PANE -> Personal fastfetch Developer Card (proportionally scaled)
+		     1. PORTRAIT PANE -> Personal fastfetch Developer Card
 		     ═══════════════════════════════════════════════════════════════ -->
 		<div data-fs-pane="portrait" hidden class="w-full my-auto">
 			<div class="w-full max-w-[1360px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-				<!-- Left: Clear visible /portrait2.png inside 2px Gentoo-purple frame -->
+				<!-- Left: Clear visible /portrait2.png inside 2px accent frame -->
 				<div class="lg:col-span-5 flex flex-col justify-between">
-					<div class="border-2 border-[#9B87F5] bg-[#08070C] overflow-hidden">
+					<div class="border-2 border-accent bg-bg overflow-hidden">
 						<img
 							id="rio-fs-portrait2"
 							src="/portrait2.png"
-							alt={`${displayName} full-color dithered portrait`}
+							alt={`${displayName} developer portrait`}
 							width="1024"
 							height="1024"
 							class="portrait-pixel block w-full aspect-square object-cover"
 						/>
 					</div>
-					<div class="mt-3 border border-[#54487A] bg-[#0D0C14] px-4 py-2 flex items-center justify-between text-xs sm:text-sm text-dim">
+					<div class="mt-3 border border-border bg-bg px-4 py-2 flex items-center justify-between text-xs sm:text-sm text-dim">
 						<span>page /public/portrait2.png</span>
-						<span class="text-accent">1024×1024 · object-cover</span>
+						<span class="text-accent">1024×1024 · portrait</span>
 					</div>
 				</div>
 
-				<!-- Right: Personal fastfetch Readout about Liam Neo C. Salcedo -->
-				<div class="lg:col-span-7 flex flex-col justify-between border-2 border-[#54487A] bg-[#0D0C14]/75 p-6 sm:p-8 lg:p-10">
+				<!-- Right: Personal fastfetch Readout -->
+				<div class="lg:col-span-7 flex flex-col justify-between border-2 border-border bg-bg/80 p-6 sm:p-8 lg:p-10">
 					<div>
-						<div class="text-xs sm:text-sm text-dim border-b border-[#54487A]/50 pb-3 mb-5 flex items-center justify-between">
+						<div class="text-xs sm:text-sm text-dim border-b border-border/50 pb-3 mb-5 flex items-center justify-between">
 							<span>
-								<span class="text-accent font-bold">liamneosalcedo@gentoo</span>{" "}
+								<span class="text-accent font-bold">liam@dev</span>{" "}
 								<span class="text-dim">%</span>{" "}
-								<span class="text-fg">fastfetch --config personal.jsonc</span>
+								<span class="text-fg">fastfetch --config portfolio.jsonc</span>
 							</span>
-							<span class="text-xs text-accent">profile</span>
 						</div>
 
 						<div class="mb-1.5">
 							<span class="text-xl sm:text-2xl font-bold text-accent">
-								liamneosalcedo<span class="text-dim">@</span>gentoo
+								Liam Neo C. Salcedo
 							</span>
-							<span class="text-dim ml-2.5 text-sm sm:text-base">({displayName})</span>
 						</div>
-						<div class="text-[#54487A] mb-4 select-none text-sm" aria-hidden="true">
+						<div class="text-border mb-4 select-none text-sm" aria-hidden="true">
 							--------------------------------------------------------
 						</div>
 
@@ -277,24 +399,24 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 							))}
 						</div>
 
-						<div class="mt-6 border border-[#54487A] bg-[#151320] p-4 sm:p-5 text-sm text-dim leading-relaxed">
-							<span class="text-accent font-bold">note:</span> Building fast, keyboard-centric web apps and Linux setups while studying BSIT—combining low-level C/Linux fundamentals with modern full-stack TypeScript frameworks.
+						<div class="mt-6 border border-border bg-panel p-4 sm:p-5 text-sm text-dim leading-relaxed">
+							<span class="text-accent font-bold">note:</span> Designing responsive full-stack web applications and normalized relational databases—taking projects from schema design to cloud deployment.
 						</div>
 					</div>
 
-					<!-- Gentoo Palette Swatches & Quick Switcher -->
-					<div class="mt-7 pt-5 border-t border-[#54487A]/50 flex flex-wrap items-center justify-between gap-5">
+					<!-- Active Theme Palette Swatches & Quick Switcher -->
+					<div class="mt-7 pt-5 border-t border-border/50 flex flex-wrap items-center justify-between gap-5">
 						<div>
 							<div class="text-[11px] uppercase tracking-wider text-dim mb-2">
-								gentoo-rio palette
+								THEME PALETTE
 							</div>
 							<div class="flex items-center gap-2">
 								{paletteSwatches.map((s) => (
 									<div class="flex flex-col items-center gap-1">
 										<span
-											class="w-9 h-6 border border-[#54487A]"
-											style={`background-color: ${s.hex};`}
-											title={`${s.label}: ${s.hex}`}
+											class="w-9 h-6 border border-border"
+											style={`background-color: ${s.cssVar};`}
+											title={s.label}
 										/>
 										<span class="text-[11px] text-dim">{s.label}</span>
 									</div>
@@ -306,21 +428,21 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 							<button
 								type="button"
 								data-fs-switch="about"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3.5 py-1.5 text-accent hover:border-[#9B87F5]"
+								class="cursor-pointer border border-border bg-panel px-3.5 py-1.5 text-accent hover:border-accent"
 							>
 								→ about.md
 							</button>
 							<button
 								type="button"
 								data-fs-switch="projects"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3.5 py-1.5 text-accent hover:border-[#9B87F5]"
+								class="cursor-pointer border border-border bg-panel px-3.5 py-1.5 text-accent hover:border-accent"
 							>
 								→ projects/
 							</button>
 							<button
 								type="button"
 								data-fs-switch="contact"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-3.5 py-1.5 text-accent hover:border-[#9B87F5]"
+								class="cursor-pointer border border-border bg-panel px-3.5 py-1.5 text-accent hover:border-accent"
 							>
 								→ contact
 							</button>
@@ -336,8 +458,8 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 		<div data-fs-pane="hero" hidden class="w-full my-auto">
 			<div class="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 				<!-- Left: Full System & Compiler Toolchain Specs -->
-				<div class="lg:col-span-7 border-2 border-[#54487A] bg-[#0D0C14]/80 p-6 sm:p-8">
-					<div class="text-sm sm:text-base text-dim border-b border-[#54487A]/50 pb-3 mb-6">
+				<div class="lg:col-span-7 border-2 border-border bg-bg/85 p-6 sm:p-8">
+					<div class="text-sm sm:text-base text-dim border-b border-border/50 pb-3 mb-6">
 						<span class="text-accent font-bold">liamneosalcedo@gentoo</span>{" "}
 						<span class="text-dim">%</span>{" "}
 						<span class="text-fg">gfetch --verbose &amp;&amp; emerge --info</span>
@@ -355,7 +477,7 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 							<div class="text-fg font-medium">
 								{displayName} · <span class="text-c2">{site.job_title}</span>
 							</div>
-							<div class="text-[#54487A] py-1 select-none">--------------------------------------</div>
+							<div class="text-border py-1 select-none">--------------------------------------</div>
 							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">os:</span> Gentoo Linux (rolling) x86_64</div>
 							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">init:</span> OpenRC 0.54 (runlevel: default)</div>
 							<div><span class="text-accent font-bold inline-block w-28 sm:w-32">kernel:</span> 6.18.40-cachyos SMP PREEMPT_DYNAMIC</div>
@@ -372,29 +494,29 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 					</div>
 				</div>
 
-				<!-- Right: Dotfile Philosophy + Interactive Quick Commands -->
+				<!-- Right: Philosophy + Interactive Quick Commands -->
 				<div class="lg:col-span-5 flex flex-col gap-6">
-					<div class="border-2 border-[#54487A] bg-[#0D0C14]/80 p-6 sm:p-8">
+					<div class="border-2 border-border bg-bg/85 p-6 sm:p-8">
 						<div class="text-base sm:text-xl font-bold text-accent uppercase tracking-wider mb-4">
 							cat ~/.config/rio/philosophy.txt
 						</div>
 						<ul class="space-y-3 text-sm sm:text-base text-fg/90 leading-relaxed">
 							<li>
 								<span class="text-accent font-bold">[01]</span>{" "}
-								<strong>Zero Bloat Geometry:</strong> Strictly 0px corners, crisp 2px–3px borders, high-contrast obsidian &amp; Gentoo violet surfaces.
+								<strong>Zero Bloat Geometry:</strong> Strictly 0px corners, crisp 2px–3px borders, high-contrast dark surfaces synced with live theme tokens.
 							</li>
 							<li>
 								<span class="text-accent font-bold">[02]</span>{" "}
-								<strong>Init &amp; System Clarity:</strong> Preference for transparent init scripts (OpenRC / SysVinit), declarative configs, and knowing every service running on the machine.
+								<strong>Systems &amp; Data Clarity:</strong> Clean relational schemas, transparent Linux tooling, and structured REST APIs.
 							</li>
 							<li>
 								<span class="text-accent font-bold">[03]</span>{" "}
-								<strong>Web Craft:</strong> Static-first Astro &amp; modern Vue/Nuxt engineering with 60fps native browser APIs instead of heavy runtime bloat.
+								<strong>Web Craft:</strong> Static-first Astro &amp; modern React/Vue/Nuxt engineering with 60fps native browser APIs instead of heavy runtime bloat.
 							</li>
 						</ul>
 					</div>
 
-					<div class="border-2 border-[#54487A] bg-[#0D0C14]/80 p-6 sm:p-8">
+					<div class="border-2 border-border bg-bg/85 p-6 sm:p-8">
 						<div class="text-base sm:text-xl font-bold text-accent uppercase tracking-wider mb-4">
 							term% interactive quick-commands
 						</div>
@@ -402,35 +524,35 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 							<button
 								type="button"
 								data-fs-switch="about"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-4 py-3 text-left hover:border-[#9B87F5] hover:text-accent transition-colors"
+								class="cursor-pointer border border-border bg-panel px-4 py-3 text-left hover:border-accent hover:text-accent transition-colors"
 							>
 								<span class="text-accent">$</span> about --skills
 							</button>
 							<button
 								type="button"
 								data-fs-switch="projects"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-4 py-3 text-left hover:border-[#9B87F5] hover:text-accent transition-colors"
+								class="cursor-pointer border border-border bg-panel px-4 py-3 text-left hover:border-accent hover:text-accent transition-colors"
 							>
 								<span class="text-accent">$</span> ranger ~/projects
 							</button>
 							<button
 								type="button"
 								data-fs-switch="portrait"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-4 py-3 text-left hover:border-[#9B87F5] hover:text-accent transition-colors"
+								class="cursor-pointer border border-border bg-panel px-4 py-3 text-left hover:border-accent hover:text-accent transition-colors"
 							>
 								<span class="text-accent">$</span> fastfetch --me
 							</button>
 							<button
 								type="button"
 								data-fs-switch="contact"
-								class="cursor-pointer border border-[#54487A] bg-[#151320] px-4 py-3 text-left hover:border-[#9B87F5] hover:text-accent transition-colors"
+								class="cursor-pointer border border-border bg-panel px-4 py-3 text-left hover:border-accent hover:text-accent transition-colors"
 							>
 								<span class="text-accent">$</span> mutt -f contact
 							</button>
 							<button
 								type="button"
 								data-fs-reboot
-								class="col-span-2 cursor-pointer border border-[#6E56AF] bg-[#6E56AF]/20 px-4 py-3 text-left text-accent hover:bg-[#6E56AF]/35 transition-colors"
+								class="col-span-2 cursor-pointer border border-c1 bg-c1/20 px-4 py-3 text-left text-accent hover:bg-c1/35 transition-colors"
 							>
 								<span class="text-fg font-bold">$</span> sudo /sbin/reboot (launch GNU GRUB 2.12)
 							</button>
@@ -441,14 +563,14 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 		</div>
 
 		<!-- ═══════════════════════════════════════════════════════════════
-		     3. ABOUT PANE -> lazygit + nvim Split View & make.conf Skills Matrix
+		     3. ABOUT PANE -> nvim about.md (+ Certifications) & Skills Matrix
 		     ═══════════════════════════════════════════════════════════════ -->
 		<div data-fs-pane="about" hidden class="w-full my-auto">
 			<div class="w-full">
 				<div class="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-					<!-- Left: nvim /usr/dev/about.md Academic Background & Interests -->
-					<div class="lg:col-span-6 border-2 border-[#54487A] bg-[#0D0C14]/85 flex flex-col">
-						<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-4 py-2.5 flex items-center justify-between text-sm sm:text-base">
+					<!-- Left: nvim /usr/dev/about.md Academic Background, Core Focus Areas & Certifications -->
+					<div class="lg:col-span-6 border-2 border-border bg-bg/90 flex flex-col">
+						<div class="border-b border-border bg-[var(--color-acme-bar)] px-4 py-2.5 flex items-center justify-between text-sm sm:text-base">
 							<span class="text-accent font-bold">nvim /usr/dev/about.md</span>
 							<span class="text-dim">utf-8 · markdown · [RO]</span>
 						</div>
@@ -457,67 +579,95 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 							<div>
 								<div class="text-base sm:text-xl text-accent font-bold mb-2">## Academic Background</div>
 								<p class="text-fg/95">
-									I am <strong>{displayName}</strong>, an enthusiastic <strong>3rd-Year Bachelor of Science in Information Technology (BSIT)</strong> student focused on systems literacy, full-stack software construction, and security-minded engineering.
+									I am <strong>Liam Neo C. Salcedo</strong>, a <strong>3rd-Year Bachelor of Science in Information Technology (BSIT)</strong> student at <strong>Caraga State University (CSU)</strong> focused on full-stack web development, relational databases, and computer networking.
 								</p>
 							</div>
 
 							<div>
 								<div class="text-base sm:text-xl text-accent font-bold mb-3">## Core Focus Areas</div>
 								<div class="space-y-4">
-									<div class="border-l-2 border-[#9B87F5] pl-4">
-										<div class="font-bold text-fg">1. Linux Systems &amp; Administration</div>
+									<div class="border-l-2 border-accent pl-4">
+										<div class="font-bold text-fg">1. Full-Stack Web Development</div>
 										<p class="text-dim mt-1">
-											Hands-on experience with Gentoo (OpenRC) and Devuan Linux, custom window manager ricing (Plan 9 rio, Window Maker, XFCE), shell automation, and understanding Linux from bootloader to user space.
+											Building responsive, accessible web applications using TypeScript, React, Vue/Nuxt, Astro, and Tailwind CSS, backed by Node.js/Express REST APIs and normalized SQL/PostgreSQL databases.
 										</p>
 									</div>
-									<div class="border-l-2 border-[#6E56AF] pl-4">
-										<div class="font-bold text-fg">2. Frontend &amp; Full-Stack Web Engineering</div>
+									<div class="border-l-2 border-c1 pl-4">
+										<div class="font-bold text-fg">2. Linux Systems &amp; Shell Automation</div>
 										<p class="text-dim mt-1">
-											Designing responsive, high-contrast interfaces with Astro, Nuxt/Vue, and Tailwind CSS, backed by Node.js/Express APIs and normalized SQL/PostgreSQL databases.
+											Daily-driving Linux environments for development and server workflows, writing Bash and Lua automation scripts, managing services, and maintaining clean Git version control practices.
 										</p>
 									</div>
-									<div class="border-l-2 border-[#54487A] pl-4">
-										<div class="font-bold text-fg">3. Cybersecurity Fundamentals</div>
+									<div class="border-l-2 border-border pl-4">
+										<div class="font-bold text-fg">3. Computer Networking &amp; Security Fundamentals</div>
 										<p class="text-dim mt-1">
-											Studying network security, Linux privilege separation, input validation, safe CRUD query patterns, and defensive system hardening.
+											Studying Cisco routing and switching fundamentals, network protocols, input validation, parameterized database queries, and secure application design principles.
 										</p>
 									</div>
 								</div>
 							</div>
 
-							<div class="border-t border-[#54487A]/50 pt-4 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-dim">
+							<div>
+								<div class="text-base sm:text-xl text-accent font-bold mb-3">## Certifications</div>
+								<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+									{certifications.map((cert) => (
+										<figure class="border border-border bg-panel flex flex-col overflow-hidden">
+											<div class="relative aspect-[4/3] bg-bg border-b border-border flex items-center justify-center overflow-hidden">
+												{cert.exists ? (
+													<img
+														src={cert.src}
+														alt={cert.title}
+														loading="lazy"
+														class="w-full h-full object-cover block"
+													/>
+												) : (
+													<div class="w-full h-full p-2.5 flex flex-col items-center justify-center text-center gap-1 bg-bg">
+														<span class="text-[10px] uppercase tracking-wider text-accent font-bold">[ CERT ]</span>
+														<span class="text-[11px] text-fg font-medium leading-tight">{cert.title}</span>
+														<span class="text-[10px] text-dim break-all">{cert.file}</span>
+													</div>
+												)}
+											</div>
+											<figcaption class="px-2.5 py-2 text-xs">
+												<div class="font-bold text-fg truncate" title={cert.title}>{cert.title}</div>
+												<div class="text-[10px] text-dim truncate">{cert.file}</div>
+											</figcaption>
+										</figure>
+									))}
+								</div>
+							</div>
+
+							<div class="border-t border-border/50 pt-4 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-dim">
 								<span>⎇ branch: main (since 2024)</span>
 								<span class="text-accent">NORMAL · 100%</span>
 							</div>
 						</div>
 					</div>
 
-					<!-- Right: /etc/portage/make.conf Categorized Skills Matrix -->
-					<div class="lg:col-span-6 border-2 border-[#54487A] bg-[#0D0C14]/85 flex flex-col">
-						<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-4 py-2.5 flex items-center justify-between text-sm sm:text-base">
-							<span class="text-accent font-bold">/etc/portage/make.conf — skills matrix</span>
-							<span class="text-dim">gentoo-portage</span>
+					<!-- Right: Categorized Skills Matrix (4 cards, zero percentages, 1-sentence descriptions) -->
+					<div class="lg:col-span-6 border-2 border-border bg-bg/90 flex flex-col">
+						<div class="border-b border-border bg-[var(--color-acme-bar)] px-4 py-2.5 flex items-center justify-between text-sm sm:text-base">
+							<span class="text-accent font-bold">/etc/portfolio/skills.conf — skills matrix</span>
+							<span class="text-dim">4 groups</span>
 						</div>
 
-						<div class="p-6 sm:p-8 space-y-5 flex-1">
-							<div class="border border-[#54487A] bg-[#151320] p-4 text-xs sm:text-sm text-dim font-mono">
-								<div>COMMON_FLAGS="-O3 -march=znver3 -pipe -flto=thin"</div>
-								<div>MAKEOPTS="-j12" &nbsp;# AMD Ryzen 5 5600GT</div>
-							</div>
-
+						<div class="p-6 sm:p-8 flex-1 flex flex-col justify-center">
 							<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 								{skillsMatrix.map((group) => (
-									<div class="border border-[#54487A] bg-[#151320] p-5 sm:p-6 flex flex-col justify-between">
+									<div class="border border-border bg-panel p-5 flex flex-col justify-between gap-3">
 										<div>
-											<div class="text-base sm:text-xl font-bold text-accent mb-2">
+											<div class="text-base sm:text-lg font-bold text-accent mb-1.5">
 												[{group.category}]
 											</div>
-											<div class="text-xs sm:text-sm text-dim mb-3 break-all">
+											<div class="text-[11px] sm:text-xs text-dim mb-2.5 break-all font-mono">
 												{group.flag}
 											</div>
-											<ul class="flex flex-wrap gap-2 text-sm sm:text-base">
+											<p class="text-xs sm:text-sm text-fg/85 leading-relaxed mb-3">
+												{group.description}
+											</p>
+											<ul class="flex flex-wrap gap-1.5 text-xs sm:text-sm">
 												{group.items.map((skill) => (
-													<li class="border border-[#54487A] bg-[#0D0C14] px-2.5 py-1 text-fg">
+													<li class="border border-border bg-bg px-2 py-0.5 text-fg">
 														<span class="text-accent mr-1">+</span>{skill}
 													</li>
 												))}
@@ -533,26 +683,26 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 		</div>
 
 		<!-- ═══════════════════════════════════════════════════════════════
-		     4. PROJECTS PANE -> True 3-Column ranger File Manager
+		     4. PROJECTS PANE -> 3-Column ranger Inspector + Screenshots Gallery
 		     ═══════════════════════════════════════════════════════════════ -->
 		<div data-fs-pane="projects" hidden class="w-full my-auto">
-			<div class="w-full max-w-[1440px] mx-auto flex flex-col border-2 border-[#54487A] bg-[#0D0C14]/90">
+			<div class="w-full max-w-[1440px] mx-auto flex flex-col border-2 border-border bg-bg/90">
 				<!-- Ranger Top Path Header -->
-				<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm sm:text-base">
+				<div class="border-b border-border bg-[var(--color-acme-bar)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm sm:text-base">
 					<div>
 						<span class="text-accent font-bold">ranger</span>{" "}
 						<span class="text-dim">/home/liamneosalcedo/projects/</span>
-						<span id="fs-ranger-current-slug" class="text-fg font-bold">{projects[0]?.name}</span>
+						<span id="fs-ranger-current-slug" class="text-fg font-bold">{projects[0]?.meta.title}</span>
 					</div>
-					<span class="text-xs sm:text-sm text-dim">3-column miller view · click project to inspect</span>
+					<span class="text-xs sm:text-sm text-dim">3-column inspector · click project to preview</span>
 				</div>
 
 				<!-- 3-Column Miller Panes -->
-				<div class="grid grid-cols-1 lg:grid-cols-12 items-stretch divide-y lg:divide-y-0 lg:divide-x divide-[#54487A]">
+				<div class="grid grid-cols-1 lg:grid-cols-12 items-stretch divide-y lg:divide-y-0 lg:divide-x divide-border">
 					<!-- Col 1: Parent Directory Tree -->
-					<div class="lg:col-span-3 p-5 text-sm sm:text-base space-y-1.5 bg-[#0D0C14]">
+					<div class="lg:col-span-3 p-5 text-sm sm:text-base space-y-1.5 bg-bg">
 						<div class="text-xs uppercase tracking-wider text-dim mb-3">/home/liamneosalcedo</div>
-						<div class="px-3 py-1.5 bg-[#6E56AF]/35 border-l-2 border-[#9B87F5] text-accent font-bold flex justify-between">
+						<div class="px-3 py-1.5 bg-c1/35 border-l-2 border-accent text-accent font-bold flex justify-between">
 							<span>projects/</span>
 							<span>{projects.length}</span>
 						</div>
@@ -575,113 +725,164 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 					</div>
 
 					<!-- Col 2: Middle Project Entries List -->
-					<div class="lg:col-span-4 p-5 text-sm sm:text-base space-y-2.5 bg-[#12101C]">
+					<div class="lg:col-span-4 p-5 text-sm sm:text-base space-y-2.5 bg-panel/70">
 						<div class="text-xs uppercase tracking-wider text-dim mb-3">
-							repositories ({projects.length} items)
+							featured projects ({projects.length} items)
 						</div>
 						{projects.map((proj, idx) => (
 							<button
 								type="button"
 								data-fs-project-btn={idx}
-								data-project-name={proj.name}
+								data-project-name={proj.meta.title}
 								class:list={[
 									"w-full text-left px-4 py-3 border transition-colors cursor-pointer flex flex-col gap-1",
 									idx === 0
-										? "bg-[#6E56AF]/30 border-[#9B87F5] text-fg"
-										: "bg-[#0D0C14]/60 border-[#54487A]/60 text-dim hover:border-[#9B87F5] hover:text-fg",
+										? "bg-c1/30 border-accent text-fg"
+										: "bg-bg/60 border-border/60 text-dim hover:border-accent hover:text-fg",
 								]}
 							>
 								<div class="flex items-center justify-between gap-2">
-									<span class="font-bold text-accent truncate">{proj.name}/</span>
-									<span class="text-xs sm:text-sm shrink-0">{proj.stars}</span>
+									<span class="font-bold text-accent truncate">{proj.meta.title}</span>
+									<span class="text-xs shrink-0">{proj.stars}</span>
 								</div>
-								<div class="flex items-center justify-between text-xs sm:text-sm text-dim">
-									<span class="truncate">{proj.repo}</span>
+								<div class="flex items-center justify-between text-xs text-dim">
+									<span class="truncate">{proj.meta.subtitle}</span>
 									<span class="shrink-0 ml-2">{proj.date}</span>
 								</div>
 							</button>
 						))}
 					</div>
 
-					<!-- Col 3: Detailed Preview Inspector -->
-					<div class="lg:col-span-5 p-6 sm:p-8 bg-[#151320]">
-						{projects.map((proj, idx) => {
-							const extra = projectExtras[proj.name] ?? {
-								mode: "drwxr-xr-x  git-repo",
-								stack: ["Git", "Software Engineering"],
-								features: [proj.description],
-							};
-							return (
-								<div data-fs-project-detail={idx} hidden={idx !== 0} class="space-y-6 text-sm sm:text-base">
-									<div class="border-b border-[#54487A] pb-4">
-										<div class="text-xs sm:text-sm text-dim">{extra.mode} · {proj.updated}</div>
-										<h3 class="text-base sm:text-xl font-bold text-accent mt-1">{proj.name}</h3>
-										<div class="text-dim break-all mt-1">{proj.repo}</div>
-										{"branch" in proj && proj.branch && (
-											<div class="mt-2 inline-block border border-[#6E56AF] bg-[#0D0C14] px-2.5 py-1 text-xs sm:text-sm text-accent">
-												⎇ branch: {proj.branch}
+					<!-- Col 3: Detailed Preview Inspector + Screenshots / Modules Gallery -->
+					<div class="lg:col-span-5 p-6 sm:p-8 bg-panel">
+						{projects.map((proj, idx) => (
+							<div data-fs-project-detail={idx} hidden={idx !== 0} class="space-y-5 text-sm sm:text-base">
+								<div class="border-b border-border pb-3.5">
+									<div class="text-xs text-dim">{proj.meta.mode} · {proj.updated}</div>
+									<h3 class="text-base sm:text-xl font-bold text-accent mt-1">{proj.meta.title}</h3>
+									<div class="text-dim text-xs sm:text-sm mt-0.5">{proj.meta.subtitle}</div>
+								</div>
+
+								<!-- Screenshots / Modules Gallery -->
+								{proj.meta.shots.length > 0 && (
+									<div data-proj-gallery class="border border-border bg-bg p-3 space-y-2.5">
+										<div class="flex items-center justify-between gap-2 text-[11px]">
+											<span class="uppercase tracking-wider text-accent font-bold">
+												SCREENSHOTS / MODULES
+											</span>
+											<div class="flex items-center gap-1.5">
+												<span data-proj-counter class="text-dim tabular-nums">1/{proj.meta.shots.length}</span>
+												<button
+													type="button"
+													data-proj-prev
+													aria-label="Previous screenshot"
+													class="cursor-pointer border border-border bg-panel px-1.5 py-0.5 text-fg hover:border-accent hover:text-accent transition-colors"
+												>
+													‹
+												</button>
+												<button
+													type="button"
+													data-proj-next
+													aria-label="Next screenshot"
+													class="cursor-pointer border border-border bg-panel px-1.5 py-0.5 text-fg hover:border-accent hover:text-accent transition-colors"
+												>
+													›
+												</button>
 											</div>
-										)}
-									</div>
+										</div>
 
-									<div>
-										<div class="text-xs uppercase tracking-wider text-dim mb-2">Overview</div>
-										<p class="text-fg leading-relaxed">{proj.description}</p>
-									</div>
+										<div class="relative border border-border/70 bg-panel aspect-[16/9] overflow-hidden">
+											{proj.meta.shots.map((shot, sIdx) => (
+												<figure data-proj-slide={sIdx} hidden={sIdx !== 0} class="w-full h-full flex flex-col">
+													{shot.exists ? (
+														<img
+															src={shot.src}
+															alt={`${proj.meta.title} — ${shot.caption}`}
+															loading="lazy"
+															class="w-full h-full object-cover block"
+														/>
+													) : (
+														<div class="w-full h-full flex flex-col items-center justify-center text-center p-4 gap-1.5 bg-bg/90">
+															<span class="text-[11px] uppercase tracking-wider text-accent font-bold">
+																[ MODULE PREVIEW ]
+															</span>
+															<span class="text-sm font-bold text-fg">{shot.caption}</span>
+															<span class="text-xs text-dim font-mono">public/projects/{shot.file}</span>
+														</div>
+													)}
+												</figure>
+											))}
+										</div>
 
-									<div>
-										<div class="text-xs uppercase tracking-wider text-dim mb-2">Tech Stack</div>
-										<div class="flex flex-wrap gap-2">
-											{extra.stack.map((tag) => (
-												<span class="border border-[#54487A] bg-[#0D0C14] px-2.5 py-1 text-fg">
-													{tag}
-												</span>
+										<div class="flex flex-wrap gap-1.5">
+											{proj.meta.shots.map((shot, sIdx) => (
+												<button
+													type="button"
+													data-proj-tab={sIdx}
+													class:list={[
+														"cursor-pointer border px-2 py-0.5 text-[11px] transition-colors",
+														sIdx === 0
+															? "border-accent bg-c1/30 text-fg"
+															: "border-border bg-bg text-dim hover:border-accent hover:text-fg",
+													]}
+												>
+													{String(sIdx + 1).padStart(2, "0")}. {shot.caption}
+												</button>
 											))}
 										</div>
 									</div>
+								)}
 
-									<div>
-										<div class="text-xs uppercase tracking-wider text-dim mb-2">Key Highlights</div>
-										<ul class="space-y-2.5 text-fg/90 leading-relaxed">
-											{extra.features.map((feat) => (
-												<li class="flex items-start gap-2">
-													<span class="text-accent font-bold">•</span>
-													<span>{feat}</span>
-												</li>
-											))}
-										</ul>
-									</div>
+								<div>
+									<div class="text-xs uppercase tracking-wider text-dim mb-1.5">Overview</div>
+									<p class="text-fg text-sm leading-relaxed">{proj.description}</p>
+								</div>
 
-									<div class="pt-5 border-t border-[#54487A] flex flex-wrap gap-3">
-										<a
-											href={proj.url}
-											target="_blank"
-											rel="noopener"
-											class="border-2 border-[#9B87F5] bg-[#6E56AF]/30 px-4 py-2 font-bold text-[#EAE8F5] hover:bg-[#9B87F5] hover:text-[#0D0C14] transition-colors"
-										>
-											→ Open GitHub Repo
-										</a>
-										{"homepage" in proj && proj.homepage && (
-											<a
-												href={proj.homepage}
-												target="_blank"
-												rel="noopener"
-												class="border border-[#54487A] bg-[#0D0C14] px-4 py-2 text-accent hover:border-[#9B87F5] transition-colors"
-											>
-												→ Live Demo
-											</a>
-										)}
-										<button
-											type="button"
-											data-copy-value={proj.url}
-											class="cursor-pointer border border-[#54487A] bg-[#0D0C14] px-4 py-2 text-dim hover:border-[#9B87F5] hover:text-accent transition-colors"
-										>
-											⎘ Copy URL
-										</button>
+								<div>
+									<div class="text-xs uppercase tracking-wider text-dim mb-1.5">Tech Stack</div>
+									<div class="flex flex-wrap gap-1.5 text-xs">
+										{proj.meta.stack.map((tag) => (
+											<span class="border border-border bg-bg px-2.5 py-0.5 text-fg">
+												{tag}
+											</span>
+										))}
 									</div>
 								</div>
-							);
-						})}
+
+								<div>
+									<div class="text-xs uppercase tracking-wider text-dim mb-1.5">Key Highlights</div>
+									<ul class="space-y-1.5 text-xs sm:text-sm text-fg/90 leading-relaxed">
+										{proj.meta.features.map((feat) => (
+											<li class="flex items-start gap-2">
+												<span class="text-accent font-bold">•</span>
+												<span>{feat}</span>
+											</li>
+										))}
+									</ul>
+								</div>
+
+								<div class="pt-4 border-t border-border flex flex-wrap gap-3 text-xs sm:text-sm">
+									<a
+										href={proj.url}
+										target="_blank"
+										rel="noopener"
+										class="border-2 border-accent bg-c1/30 px-4 py-1.5 font-bold text-fg hover:bg-accent hover:text-bg transition-colors"
+									>
+										→ Source Code
+									</a>
+									{"homepage" in proj && proj.homepage && (
+										<a
+											href={proj.homepage}
+											target="_blank"
+											rel="noopener"
+											class="border border-border bg-bg px-4 py-1.5 text-accent hover:border-accent transition-colors"
+										>
+											→ Live Demo
+										</a>
+									)}
+								</div>
+							</div>
+						))}
 					</div>
 				</div>
 			</div>
@@ -693,41 +894,41 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 		<div data-fs-pane="contact" hidden class="w-full my-auto">
 			<div class="w-full">
 				<div class="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-					<!-- Col 1: Direct Channels + Copy-to-Clipboard -->
-					<div class="lg:col-span-4 border-2 border-[#54487A] bg-[#0D0C14]/85 flex flex-col justify-between">
+					<!-- Col 1: Direct Channels with Clean Shortened Labels -->
+					<div class="lg:col-span-4 border-2 border-border bg-bg/90 flex flex-col justify-between">
 						<div>
-							<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-4 py-2.5 flex items-center justify-between text-sm sm:text-base">
+							<div class="border-b border-border bg-[var(--color-acme-bar)] px-4 py-2.5 flex items-center justify-between text-sm sm:text-base">
 								<span class="text-accent font-bold">mutt -f /usr/dev/contact</span>
 								<span class="text-dim">{contact.inbox.length} links</span>
 							</div>
 
 							<div class="p-5 sm:p-6 space-y-4 text-sm sm:text-base">
 								{contact.inbox.map((item) => {
+									const channelLabel = "label" in item && item.label ? item.label : item.from;
 									const cleanValue = item.href.startsWith("mailto:")
 										? item.href.replace(/^mailto:/, "")
 										: item.href;
 									return (
-										<div class="border border-[#54487A] bg-[#151320] p-4 space-y-2">
+										<div class="border border-border bg-panel p-4 space-y-2.5">
 											<div class="flex items-center justify-between gap-2">
-												<span class="text-xs uppercase tracking-wider text-accent font-bold">
-													{"label" in item && item.label ? item.label : "Channel"}
+												<span class="text-sm uppercase tracking-wider text-accent font-bold">
+													{channelLabel}
 												</span>
-												<span class="text-xs sm:text-sm text-dim">{item.date}</span>
+												<span class="text-xs text-dim">{item.date}</span>
 											</div>
-											<div class="text-fg font-medium break-all">{item.from}</div>
-											<div class="flex flex-wrap items-center gap-3 pt-1">
+											<div class="flex flex-wrap items-center gap-3 pt-1 text-xs sm:text-sm">
 												<a
 													href={item.href}
 													target={item.href.startsWith("mailto:") ? undefined : "_blank"}
 													rel={item.href.startsWith("mailto:") ? undefined : "noopener"}
-													class="border border-[#54487A] bg-[#0D0C14] px-3 py-1 text-accent hover:border-[#9B87F5] transition-colors"
+													class="border border-border bg-bg px-3 py-1 text-accent hover:border-accent transition-colors"
 												>
-													→ Open
+													→ {channelLabel}
 												</a>
 												<button
 													type="button"
 													data-copy-value={cleanValue}
-													class="cursor-pointer border border-[#54487A] bg-[#0D0C14] px-3 py-1 text-dim hover:border-[#9B87F5] hover:text-fg transition-colors"
+													class="cursor-pointer border border-border bg-bg px-3 py-1 text-dim hover:border-accent hover:text-fg transition-colors"
 												>
 													⎘ Copy
 												</button>
@@ -738,14 +939,14 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 							</div>
 						</div>
 
-						<div class="border-t border-[#54487A] bg-[var(--color-acme-bar)] px-4 py-2.5 text-xs sm:text-sm text-dim">
+						<div class="border-t border-border bg-[var(--color-acme-bar)] px-4 py-2.5 text-xs sm:text-sm text-dim">
 							q:Restore · y:Send · c:Copy · ESC:Close
 						</div>
 					</div>
 
 					<!-- Col 2: Interactive mutt Message Composer -->
-					<div class="lg:col-span-4 border-2 border-[#54487A] bg-[#0D0C14]/85 flex flex-col">
-						<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-4 py-2.5 flex items-center justify-between text-sm sm:text-base">
+					<div class="lg:col-span-4 border-2 border-border bg-bg/90 flex flex-col">
+						<div class="border-b border-border bg-[var(--color-acme-bar)] px-4 py-2.5 flex items-center justify-between text-sm sm:text-base">
 							<span class="text-accent font-bold">compose :: mail</span>
 							<span id="mutt-compose-status" class="text-xs sm:text-sm text-accent">ready</span>
 						</div>
@@ -755,12 +956,12 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 							data-recipient-email={contact.email}
 							class="p-5 sm:p-6 space-y-4 text-sm sm:text-base flex-1 flex flex-col"
 						>
-							<div class="flex items-center gap-3 border-b border-[#54487A]/50 pb-2">
+							<div class="flex items-center gap-3 border-b border-border/50 pb-2">
 								<span class="text-accent font-bold w-20 sm:w-24 shrink-0">To:</span>
-								<span class="text-fg truncate">liamneosalcedo@gentoo</span>
+								<span class="text-fg truncate">Liam Neo C. Salcedo</span>
 							</div>
 
-							<label class="flex items-center gap-3 border-b border-[#54487A]/50 pb-2">
+							<label class="flex items-center gap-3 border-b border-border/50 pb-2">
 								<span class="text-accent font-bold w-20 sm:w-24 shrink-0">From:</span>
 								<input
 									type="text"
@@ -770,7 +971,7 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 								/>
 							</label>
 
-							<label class="flex items-center gap-3 border-b border-[#54487A]/50 pb-2">
+							<label class="flex items-center gap-3 border-b border-border/50 pb-2">
 								<span class="text-accent font-bold w-20 sm:w-24 shrink-0">Subject:</span>
 								<input
 									type="text"
@@ -785,22 +986,22 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 								<textarea
 									name="body"
 									rows="5"
-									placeholder="Hi Liam, I checked out your Gentoo + Plan 9 rio portfolio..."
-									class="w-full flex-1 min-h-[150px] border border-[#54487A] bg-[#151320] p-3 text-fg placeholder:text-dim/60 focus:border-[#9B87F5] focus:outline-none resize-y"
+									placeholder="Hi Liam, I checked out your developer portfolio..."
+									class="w-full flex-1 min-h-[150px] border border-border bg-panel p-3 text-fg placeholder:text-dim/60 focus:border-accent focus:outline-none resize-y"
 								></textarea>
 							</label>
 
 							<div class="pt-1 flex flex-wrap items-center gap-3">
 								<button
 									type="submit"
-									class="cursor-pointer border-2 border-[#9B87F5] bg-[#6E56AF]/30 px-4 py-2 font-bold text-[#EAE8F5] hover:bg-[#9B87F5] hover:text-[#0D0C14] transition-colors"
+									class="cursor-pointer border-2 border-accent bg-c1/30 px-4 py-2 font-bold text-fg hover:bg-accent hover:text-bg transition-colors"
 								>
 									✉ Mailto
 								</button>
 								<button
 									type="button"
 									id="mutt-copy-msg"
-									class="cursor-pointer border border-[#54487A] bg-[#151320] px-4 py-2 text-accent hover:border-[#9B87F5] transition-colors"
+									class="cursor-pointer border border-border bg-panel px-4 py-2 text-accent hover:border-accent transition-colors"
 								>
 									⎘ Copy Message
 								</button>
@@ -809,14 +1010,14 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 					</div>
 
 					<!-- Col 3: Visitor's Note / Guestbook (localStorage persisted) -->
-					<div class="lg:col-span-4 border-2 border-[#54487A] bg-[#0D0C14]/85 flex flex-col">
-						<div class="border-b border-[#54487A] bg-[var(--color-acme-bar)] px-4 py-2.5 flex items-center justify-between text-sm sm:text-base">
+					<div class="lg:col-span-4 border-2 border-border bg-bg/90 flex flex-col">
+						<div class="border-b border-border bg-[var(--color-acme-bar)] px-4 py-2.5 flex items-center justify-between text-sm sm:text-base">
 							<span class="text-accent font-bold">/var/log/guestbook</span>
 							<span id="guestbook-count" class="text-xs sm:text-sm text-dim">3 notes</span>
 						</div>
 
 						<div class="p-5 sm:p-6 flex-1 flex flex-col gap-4 text-sm sm:text-base min-h-0">
-							<form id="guestbook-form" class="space-y-3 border-b border-[#54487A]/60 pb-4">
+							<form id="guestbook-form" class="space-y-3 border-b border-border/60 pb-4">
 								<label class="block">
 									<span class="text-xs uppercase tracking-wider text-dim">Handle / Name</span>
 									<input
@@ -824,8 +1025,8 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 										name="handle"
 										required
 										maxlength="36"
-										placeholder="guest@gentoo"
-										class="mt-1 w-full border border-[#54487A] bg-[#151320] px-3 py-2 text-fg placeholder:text-dim/60 focus:border-[#9B87F5] focus:outline-none"
+										placeholder="guest@dev"
+										class="mt-1 w-full border border-border bg-panel px-3 py-2 text-fg placeholder:text-dim/60 focus:border-accent focus:outline-none"
 									/>
 								</label>
 								<label class="block">
@@ -836,12 +1037,12 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 										rows="2"
 										maxlength="180"
 										placeholder="Leave a quick note for Liam..."
-										class="mt-1 w-full border border-[#54487A] bg-[#151320] px-3 py-2 text-fg placeholder:text-dim/60 focus:border-[#9B87F5] focus:outline-none resize-none"
+										class="mt-1 w-full border border-border bg-panel px-3 py-2 text-fg placeholder:text-dim/60 focus:border-accent focus:outline-none resize-none"
 									></textarea>
 								</label>
 								<button
 									type="submit"
-									class="w-full cursor-pointer border-2 border-[#9B87F5] bg-[#6E56AF]/30 px-4 py-2 font-bold text-[#EAE8F5] hover:bg-[#9B87F5] hover:text-[#0D0C14] transition-colors"
+									class="w-full cursor-pointer border-2 border-accent bg-c1/30 px-4 py-2 font-bold text-fg hover:bg-accent hover:text-bg transition-colors"
 								>
 									[ Sign Guestbook ]
 								</button>
@@ -858,41 +1059,38 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 		</div>
 
 		<!-- ═══════════════════════════════════════════════════════════════
-		     6. USES PANE -> Expanded btop++ Workstation & Stack Monitor
+		     6. USES PANE -> Dev Stack & Workflow + Merged Workstation Box
 		     ═══════════════════════════════════════════════════════════════ -->
 		<div data-fs-pane="uses" hidden class="w-full my-auto">
-			<div class="w-full max-w-[1440px] mx-auto border-2 border-[#54487A] bg-[#0D0C14]/85 p-6 sm:p-8 space-y-6 text-sm sm:text-base leading-relaxed">
-				<div class="flex items-center justify-between border-b border-[#54487A] pb-3">
-					<span class="text-base sm:text-xl text-accent font-bold">btop++ :: {uses.command}</span>
-					<span class="text-dim text-xs sm:text-sm">{uses.hardware.os} · {uses.hardware.ram}</span>
+			<div class="w-full max-w-[1440px] mx-auto border-2 border-border bg-bg/90 p-6 sm:p-8 space-y-6 text-sm sm:text-base leading-relaxed">
+				<div class="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+					<span class="text-base sm:text-xl text-accent font-bold">[dev stack &amp; workflow]</span>
+					<span class="text-dim text-xs sm:text-sm">/usr/dev/uses.conf</span>
 				</div>
 
 				<div class="space-y-4">
-					{uses.cpu.usage.map((u) => (
-						<div class="grid grid-cols-12 items-center gap-4">
-							<span class="col-span-3 sm:col-span-2 font-bold text-accent">{u.label}</span>
-							<div class="col-span-9 sm:col-span-5 h-5 bg-[#151320] border border-[#54487A]">
-								<div class="h-full bg-[#9B87F5]" style={`width: ${u.percent}%;`} />
+					{devStackRows.map((row) => (
+						<div class="border border-border bg-panel p-4 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+							<span class="font-bold text-accent sm:min-w-[120px] shrink-0">{row.key}:</span>
+							<div class="flex-1 min-w-0">
+								<span class="text-fg font-semibold">{row.stack}</span>
+								<span class="text-border mx-2">—</span>
+								<span class="text-dim">{row.desc}</span>
 							</div>
-							<span class="col-span-12 sm:col-span-5 text-fg">
-								{u.detail} {"note" in u && u.note ? <span class="text-dim">{u.note}</span> : null}
-							</span>
 						</div>
 					))}
 				</div>
 
-				<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5 border-t border-[#54487A]">
-					<div class="border border-[#54487A] bg-[#151320] p-5 sm:p-6">
-						<div class="text-dim text-xs uppercase">Processor</div>
-						<div class="text-fg font-bold mt-2">{current.cpu}</div>
-					</div>
-					<div class="border border-[#54487A] bg-[#151320] p-5 sm:p-6">
-						<div class="text-dim text-xs uppercase">Graphics</div>
-						<div class="text-fg font-bold mt-2">{current.gpu}</div>
-					</div>
-					<div class="border border-[#54487A] bg-[#151320] p-5 sm:p-6">
-						<div class="text-dim text-xs uppercase">Memory</div>
-						<div class="text-fg font-bold mt-2">{uses.memory.used} / {uses.memory.total} GB DDR4</div>
+				<div class="border border-border bg-panel p-5 space-y-2">
+					<div class="text-xs uppercase tracking-wider text-accent font-bold">[workstation]</div>
+					<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:text-base">
+						<span><span class="text-dim">cpu:</span> <span class="text-fg font-bold">AMD Ryzen 5 5600GT</span></span>
+						<span class="text-border">·</span>
+						<span><span class="text-dim">gpu:</span> <span class="text-fg font-bold">NVIDIA GeForce GTX 970</span></span>
+						<span class="text-border">·</span>
+						<span><span class="text-dim">ram:</span> <span class="text-fg font-bold">16 GB DDR4</span></span>
+						<span class="text-border">·</span>
+						<span><span class="text-dim">os:</span> <span class="text-accent font-bold">Linux</span></span>
 					</div>
 				</div>
 			</div>
@@ -903,13 +1101,23 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 
 <style is:global>
 	#rio-fs-grid-backdrop {
-		background-color: #0d0c14;
+		background-color: var(--bg);
 		background-image:
-			linear-gradient(to right, rgba(155, 135, 245, 0.09) 1px, transparent 1px),
-			linear-gradient(to bottom, rgba(155, 135, 245, 0.09) 1px, transparent 1px),
-			linear-gradient(to right, rgba(155, 135, 245, 0.045) 1px, transparent 1px),
-			linear-gradient(to bottom, rgba(155, 135, 245, 0.045) 1px, transparent 1px);
+			linear-gradient(to right, color-mix(in srgb, var(--accent) 11%, transparent) 1px, transparent 1px),
+			linear-gradient(to bottom, color-mix(in srgb, var(--accent) 11%, transparent) 1px, transparent 1px),
+			linear-gradient(to right, color-mix(in srgb, var(--accent) 5%, transparent) 1px, transparent 1px),
+			linear-gradient(to bottom, color-mix(in srgb, var(--accent) 5%, transparent) 1px, transparent 1px);
 		background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
 		background-position: 0 0;
+	}
+
+	.rio-fs-tick-x {
+		color: color-mix(in srgb, var(--accent) 30%, transparent);
+		border-left: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+	}
+
+	.rio-fs-tick-y {
+		color: color-mix(in srgb, var(--accent) 30%, transparent);
+		border-top: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
 	}
 </style>

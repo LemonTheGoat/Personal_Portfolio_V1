@@ -31,7 +31,7 @@ const distroVisibilityCss = [
 const themeColorsCss = config.systems
 	.map(
 		(s) =>
-			`[data-theme="${s.slug}"]{--color-bg:${s.colors.bg};--color-panel:${s.colors.panel};--color-border:${s.colors.border};--color-fg:${s.colors.fg};--color-dim:${s.colors.dim};--color-accent:${s.colors.accent};--color-c1:${s.colors.c1};--color-c2:${s.colors.c2};--color-c3:${s.colors.c3};--font-mono:${fontStack("JetBrains Mono")};}`,
+			`[data-theme="${s.slug}"]{--color-bg:${s.colors.bg};--color-panel:${s.colors.panel};--color-border:${s.colors.border};--color-fg:${s.colors.fg};--color-dim:${s.colors.dim};--color-accent:${s.colors.accent};--color-c1:${s.colors.c1};--color-c2:${s.colors.c2};--color-c3:${s.colors.c3};--bg:${s.colors.bg};--panel:${s.colors.panel};--border:${s.colors.border};--accent:${s.colors.accent};--accent-dim:${s.colors.c1};--font-mono:${fontStack("JetBrains Mono")};}`,
 	)
 	.join("");
 ---
@@ -102,7 +102,7 @@ const themeColorsCss = config.systems
 								data-rio-reset
 								class="hidden lg:inline-block cursor-pointer border border-border bg-bg px-2 py-1 text-dim hover:border-accent hover:text-accent transition-colors"
 							>
-								reset rio
+								reset layout
 							</button>
 							<DistroToggle />
 						</div>
@@ -119,12 +119,12 @@ const themeColorsCss = config.systems
 
 <style is:global>
 	#rio-cement-backdrop {
-		background-color: #0d0c14;
+		background-color: var(--bg);
 		background-image:
-			radial-gradient(ellipse at 50% 45%, transparent 42%, rgba(7, 6, 12, 0.72) 100%),
-			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='grit' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='4' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%231E1A30' surfaceScale='1.8' result='lit'%3E%3CfeDistantLight azimuth='45' elevation='58'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer in='lit'%3E%3CfeFuncA type='linear' slope='0.34'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grit)'/%3E%3C/svg%3E"),
-			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='paint' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.032' numOctaves='5' stitchTiles='stitch' result='p'/%3E%3CfeDiffuseLighting in='p' lighting-color='%231E1A30' surfaceScale='3.4' result='plaster'%3E%3CfeDistantLight azimuth='135' elevation='42'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer in='plaster'%3E%3CfeFuncA type='linear' slope='0.44'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paint)'/%3E%3C/svg%3E"),
-			linear-gradient(155deg, #13111e 0%, #0d0c14 54%, #110f1b 100%);
+			radial-gradient(ellipse at 50% 45%, transparent 42%, rgba(0, 0, 0, 0.55) 100%),
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='grit' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='4' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23FFFFFF' surfaceScale='1.8' result='lit'%3E%3CfeDistantLight azimuth='45' elevation='58'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer in='lit'%3E%3CfeFuncA type='linear' slope='0.06'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grit)'/%3E%3C/svg%3E"),
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='paint' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.032' numOctaves='5' stitchTiles='stitch' result='p'/%3E%3CfeDiffuseLighting in='p' lighting-color='%23FFFFFF' surfaceScale='3.4' result='plaster'%3E%3CfeDistantLight azimuth='135' elevation='42'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer in='plaster'%3E%3CfeFuncA type='linear' slope='0.07'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paint)'/%3E%3C/svg%3E"),
+			linear-gradient(155deg, color-mix(in srgb, var(--panel) 85%, var(--bg) 15%) 0%, var(--bg) 54%, color-mix(in srgb, var(--panel) 60%, var(--bg) 40%) 100%);
 		background-size: 100% 100%, 240px 240px, 480px 480px, 100% 100%;
 		background-repeat: no-repeat, repeat, repeat, no-repeat;
 	}
