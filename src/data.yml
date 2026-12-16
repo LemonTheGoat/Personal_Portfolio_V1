@@ -49,11 +49,11 @@ about:
     - icon: M
       text: Built a front-end banking mobile app and a full-stack allowance tracker from design to deployment.
     - icon: M
-      text: Daily-driving systemd-free Linux systems (Gentoo and Devuan) with custom terminal workflows.
+      text: Daily-driving Linux distributions (Gentoo and Devuan) with custom terminal workflows.
     - icon: M
       text: Studying networking and systems fundamentals alongside modern JavaScript, Vue/Nuxt, Astro, and SQL.
     - icon: '??'
-      text: Outside the terminal, I compete as a national-level raw powerlifter.
+      text: I also compete as a national-level raw powerlifter.
   skills:
   - TypeScript / JavaScript
   - Vue / Nuxt

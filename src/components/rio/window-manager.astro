@@ -861,23 +861,16 @@
 	}
 
 	const GUESTBOOK_KEY = "gentoo_guestbook_notes_v2";
-	const DEFAULT_GUESTBOOK_NOTES: GuestbookNote[] = [
-		{
-			handle: "caeil@bsit",
-			note: "Clean terminal layout! The window transitions and interactive UI feel super smooth.",
-			timestamp: "Dec 11 · 21:14",
-		},
-		{
-			handle: "kenji@dev",
-			note: "Nice work on the full-stack projects and responsive grid. Solid IT 110 finals portfolio!",
-			timestamp: "Dec 12 · 14:38",
-		},
-		{
-			handle: "mika@csu",
-			note: "Love the 3-column project inspector and the retro desktop aesthetic.",
-			timestamp: "Dec 13 · 09:05",
-		},
-	];
+	const LEGACY_GUESTBOOK_KEY = "gentoo_guestbook_notes";
+	const SEEDED_HANDLES = new Set([
+		"caeil@bsit",
+		"caeilan@bsit",
+		"kenji@dev",
+		"kenji@arch",
+		"mika@csu",
+		"mika@devuan",
+	]);
+	const DEFAULT_GUESTBOOK_NOTES: GuestbookNote[] = [];
 
 	const guestbookForm = document.getElementById("guestbook-form") as HTMLFormElement | null;
 	const guestbookEntriesEl = document.getElementById("guestbook-entries");
@@ -885,11 +878,18 @@
 
 	function loadGuestbookNotes(): GuestbookNote[] {
 		try {
+			localStorage.removeItem(LEGACY_GUESTBOOK_KEY);
 			const raw = localStorage.getItem(GUESTBOOK_KEY);
 			if (raw) {
 				const parsed = JSON.parse(raw);
-				if (Array.isArray(parsed) && parsed.length > 0) {
-					return parsed as GuestbookNote[];
+				if (Array.isArray(parsed)) {
+					const cleaned = (parsed as GuestbookNote[]).filter(
+						(item) => item && !SEEDED_HANDLES.has(item.handle),
+					);
+					if (cleaned.length !== parsed.length) {
+						localStorage.setItem(GUESTBOOK_KEY, JSON.stringify(cleaned));
+					}
+					return cleaned;
 				}
 			}
 		} catch {}
@@ -907,6 +907,14 @@
 		guestbookEntriesEl.innerHTML = "";
 		if (guestbookCountEl) {
 			guestbookCountEl.textContent = `${notes.length} note${notes.length === 1 ? "" : "s"}`;
+		}
+
+		if (notes.length === 0) {
+			const empty = document.createElement("div");
+			empty.className = "border border-border/60 bg-panel/60 p-4 text-xs sm:text-sm text-dim text-center";
+			empty.textContent = "No visitor notes yet — leave a message above.";
+			guestbookEntriesEl.appendChild(empty);
+			return;
 		}
 
 		for (const entry of notes) {
