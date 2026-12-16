@@ -511,24 +511,25 @@ const yTicks = Array.from({ length: 26 }, (_, i) => i * 96);
 					</div>
 				</div>
 
-				<!-- Right: Philosophy + Interactive Quick Commands -->
+				<!-- Right: Site Architecture & Quick Commands -->
 				<div class="lg:col-span-5 flex flex-col gap-6">
 					<div class="border-2 border-border bg-bg/85 p-6 sm:p-8">
 						<div class="text-base sm:text-xl font-bold text-accent uppercase tracking-wider mb-4">
-							cat ~/.config/rio/philosophy.txt
+							SITE ARCHITECTURE // STACK &amp; ORIGIN
 						</div>
 						<ul class="space-y-3 text-sm sm:text-base text-fg/90 leading-relaxed">
 							<li>
 								<span class="text-accent font-bold">[01]</span>{" "}
-								<strong>Zero Bloat Geometry:</strong> Strictly 0px corners, crisp 2px–3px borders, high-contrast dark surfaces synced with live theme tokens.
+								<strong>Upstream Base &amp; Fork:</strong> Forked from the open-source{" "}
+								<code class="text-accent">astro-distro</code> template and customized into a multi-pane desktop workspace with interactive window tiling, live theme switching, and persistent layout controls.
 							</li>
 							<li>
 								<span class="text-accent font-bold">[02]</span>{" "}
-								<strong>Systems &amp; Data Clarity:</strong> Clean relational schemas, transparent Linux tooling, and structured REST APIs.
+								<strong>Core Tech Stack:</strong> Built with Astro, TypeScript, and Tailwind CSS using modular components, Markdown content collections, and CSS custom properties for instant multi-theme synchronization.
 							</li>
 							<li>
 								<span class="text-accent font-bold">[03]</span>{" "}
-								<strong>Web Craft:</strong> Static-first Astro &amp; modern React/Vue/Nuxt engineering with 60fps native browser APIs instead of heavy runtime bloat.
+								<strong>Interactive Modules &amp; Deployment:</strong> Features a 3-column project inspector with screenshot previews, an HTML5 audio turntable player, a visitor guestbook, and static deployment on Vercel.
 							</li>
 						</ul>
 					</div>
