@@ -149,15 +149,15 @@ projects_ui:
 
 projects:
   - url: https://github.com/Caeilanlightwood77/it109_emfv1/tree/emfv1-error404-fullcrud
-    name: Full-Stack CRUD Web App (IT 109)
+    name: Student Allowance Tracker
     branch: emfv1-error404-fullcrud
-    description: Full-stack CRUD web application built for IT 109, implementing create, read, update, and delete workflows with structured backend integration.
+    description: Full-stack Student Allowance Tracker built for IT 109, featuring a mobile Dashboard for monthly funds, quick expense/income/budget actions, recent expenses, and user authentication.
   - url: https://github.com/LemonTheGoat/bank-frontend
     name: SecureBank Mobile Web App
-    description: Modern banking web interface focused on responsive account dashboards, transaction views, and clean component-driven frontend architecture.
+    description: Digital banking web platform with an interactive rewards calculator landing page and a mobile app hub featuring balance tracking, interest simulation, quick actions, and recent activity.
   - url: https://github.com/LemonTheGoat/firstnuxtapplication
-    name: Nuxt Component Web App
-    description: Nuxt and Vue web application built with file-based routing, reusable components, and reactive state management.
+    name: My First Nuxt Project - ITE 18
+    description: Nuxt 3 and Vue 3 profile web application featuring dark/light theme switching, a Home intro view with an interactive assistant widget, and a Profile page with personal and educational details.
   - url: https://github.com/LemonTheGoat/Personal_Portfolio_V1
     name: Personal Developer Portfolio
-    description: Interactive desktop-inspired developer portfolio built with Astro, TypeScript, and Tailwind CSS featuring modular TUI panels and dynamic theming.
+    description: Interactive desktop-inspired developer portfolio built with Astro, TypeScript, and Tailwind CSS featuring modular TUI panels, a spinning vinyl player, live spectrum visualizer, and dynamic theming.
