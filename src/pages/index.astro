@@ -472,11 +472,20 @@ const info: {
 		transform: none;
 	}
 
-	.portrait-theme-duotone {
+	html[data-theme="gentoo"] .portrait-theme-duotone {
+		filter: none;
+	}
+
+	html[data-theme="gentoo"] .portrait-theme-tint {
+		display: none;
+	}
+
+	html:not([data-theme="gentoo"]) .portrait-theme-duotone {
 		filter: grayscale(1) contrast(1.1);
 	}
 
-	.portrait-theme-tint {
+	html:not([data-theme="gentoo"]) .portrait-theme-tint {
+		display: block;
 		background-color: var(--accent);
 		mix-blend-mode: color;
 		opacity: 0.85;
