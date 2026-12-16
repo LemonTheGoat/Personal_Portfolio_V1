@@ -161,3 +161,6 @@ projects:
   - url: https://github.com/LemonTheGoat/Personal_Portfolio_V1
     name: Personal Developer Portfolio
     description: Interactive desktop-inspired developer portfolio built with Astro, TypeScript, and Tailwind CSS featuring modular TUI panels, a spinning vinyl player, live spectrum visualizer, and dynamic theming.
+  - url: https://github.com/LemonTheGoat/devuan-xfce-rice
+    name: Linux Desktop Dotfiles & Environment
+    description: Custom desktop configuration repository for a lightweight XFCE Linux environment, featuring modular dotfiles, automated setup scripts, custom terminal themes, and keyboard-driven window workflows.

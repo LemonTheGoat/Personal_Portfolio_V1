@@ -210,6 +210,21 @@ const projectCatalog: ProjectMeta[] = [
 			{ src: "/projects/portfolio-2.jpg", caption: "Lower Workspace (uses.conf, Turntable & cava)" },
 		]),
 	},
+	{
+		title: "Linux Desktop Dotfiles & Environment",
+		subtitle: "Modular Dotfiles, Shell Automation & UI Configuration",
+		mode: "drwxr-xr-x  dotfiles",
+		stack: ["Linux CLI", "Bash & Lua Scripting", "XFCE Desktop", "GTK / CSS Theming", "Git"],
+		features: [
+			"Custom XFCE 4.20 top panel with text clock, 10-workspace switcher, and minimalist status tray.",
+			"Themed translucent terminal setup featuring system fetch (fastfetch & pfetch), matrix visualization, and custom color schemes.",
+			"Modular dotfiles and automated setup scripts maintained under Git version control.",
+		],
+		shots: makeShots([
+			{ src: "/projects/dotfiles-1.jpg", caption: "XFCE Multi-Terminal Workspace & System Fetch" },
+			{ src: "/projects/dotfiles-2.jpg", caption: "Minimalist Desktop, Top Panel & pfetch" },
+		]),
+	},
 ];
 
 const projects = sections.projects.projects.map((proj, idx) => {
