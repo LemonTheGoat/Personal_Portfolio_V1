@@ -587,6 +587,10 @@ const BTN =
 			void play();
 		});
 
+		window.addEventListener("portfolio:audio-mute", () => {
+			setMuted(true);
+		});
+
 		// Session already booted: the first gesture outside the player starts index 0.
 		// Gestures inside the player only unlock audio, so the pressed control decides.
 		let booted = false;

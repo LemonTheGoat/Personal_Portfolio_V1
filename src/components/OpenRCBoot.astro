@@ -72,17 +72,17 @@
 								aria-selected="true"
 								class="grub-entry w-full text-left px-1.5 py-0.5 cursor-pointer bg-[#D4D4D8] text-[#000000] font-normal focus:outline-none"
 							>
-								*Gentoo GNU/Linux (6.18.40-cachyos) [OpenRC]
+								*Personal Portfolio — Full Boot (Audio &amp; Intro Enabled)
 							</button>
 							<button
 								type="button"
 								data-grub-index="1"
-								data-grub-action="boot"
+								data-grub-action="silent"
 								role="option"
 								aria-selected="false"
 								class="grub-entry w-full text-left px-1.5 py-0.5 cursor-pointer text-[#D4D4D8] focus:outline-none"
 							>
-								&nbsp;Advanced options for Gentoo GNU/Linux
+								&nbsp;Personal Portfolio — Silent Boot (Launch Muted)
 							</button>
 							<button
 								type="button"
@@ -92,7 +92,7 @@
 								aria-selected="false"
 								class="grub-entry w-full text-left px-1.5 py-0.5 cursor-pointer text-[#D4D4D8] focus:outline-none"
 							>
-								&nbsp;Personal Portfolio V1 (Direct Boot — Skip Compile)
+								&nbsp;Personal Portfolio — Quick Boot (Skip Intro Animations)
 							</button>
 							<button
 								type="button"
@@ -102,7 +102,7 @@
 								aria-selected="false"
 								class="grub-entry w-full text-left px-1.5 py-0.5 cursor-pointer text-[#D4D4D8] focus:outline-none"
 							>
-								&nbsp;UEFI Firmware Settings
+								&nbsp;System Info &amp; Theme Preset Options
 							</button>
 						</div>
 
@@ -695,10 +695,10 @@
 		}
 
 		const GRUB_LABELS = [
-			"Gentoo GNU/Linux (6.18.40-cachyos) [OpenRC]",
-			"Advanced options for Gentoo GNU/Linux",
-			"Personal Portfolio V1 (Direct Boot — Skip Compile)",
-			"UEFI Firmware Settings",
+			"Personal Portfolio — Full Boot (Audio & Intro Enabled)",
+			"Personal Portfolio — Silent Boot (Launch Muted)",
+			"Personal Portfolio — Quick Boot (Skip Intro Animations)",
+			"System Info & Theme Preset Options",
 		];
 		let grubSelected = 0;
 
@@ -720,8 +720,11 @@
 		function executeGrubEntry(idx) {
 			const btn = grubEntries[idx];
 			const action = btn ? btn.dataset.grubAction : "boot";
-			if (action !== "uefi") {
+			if (action === "boot" || action === "direct") {
 				window.dispatchEvent(new CustomEvent("portfolio:audio-unlock"));
+			}
+			if (action === "silent") {
+				window.dispatchEvent(new CustomEvent("portfolio:audio-mute"));
 			}
 			if (action === "direct") {
 				gateEl.classList.add("hidden");
@@ -731,7 +734,7 @@
 			if (action === "uefi") {
 				if (grubStatus) {
 					grubStatus.textContent =
-						"fwsetup: UEFI firmware setup unavailable in web TTY — select another entry or press Esc.";
+						"System: Astro + TypeScript · Switch themes anytime via the bottom-right distro: menu after boot.";
 				}
 				return;
 			}
