@@ -20,11 +20,11 @@ const { mails } = Astro.props;
 
 <Container>
 	<Label>contact [mutt]</Label>
-	<Content class="px-2.5 pt-3.5 pb-2">
-		<div class="font-mono divide-y divide-border/40 text-xs">
+	<Content class="min-w-0 px-2.5 pt-3.5 pb-2">
+		<div class="w-full min-w-0 font-mono divide-y divide-border/40 text-xs">
 			{mails.map(({ from, label, date, href }) => (
 				<a
-					class="flex items-center justify-between gap-2 py-1.5 px-1.5 group hover:bg-c1/25 transition-colors"
+					class="flex w-full min-w-0 items-center justify-between gap-2 py-1.5 px-1.5 group hover:bg-c1/25 transition-colors"
 					href={href}
 					target={href.startsWith("mailto:") ? undefined : "_blank"}
 					rel={href.startsWith("mailto:") ? undefined : "noopener"}
@@ -34,7 +34,7 @@ const { mails } = Astro.props;
 							{label ?? from}
 						</span>
 					</span>
-					<span class="text-[11px] text-dim shrink-0 tabular-nums">
+					<span class="text-[11px] text-dim shrink-0 whitespace-nowrap tabular-nums">
 						→ {date}
 					</span>
 				</a>
