@@ -123,15 +123,15 @@ contact:
   command: mutt -f /usr/dev/contact
   email: salcedoliamneo@gmail.com
   inbox:
-    - from: GitHub
+    - from: github.com/LemonTheGoat
       label: GitHub
       date: active
       href: https://github.com/LemonTheGoat
-    - from: Email
+    - from: salcedoliamneo@gmail.com
       label: Email
       date: inbox
       href: mailto:salcedoliamneo@gmail.com
-    - from: LinkedIn
+    - from: linkedin.com/in/liam-salcedo-351557410
       label: LinkedIn
       date: connect
       href: https://www.linkedin.com/in/liam-salcedo-351557410/

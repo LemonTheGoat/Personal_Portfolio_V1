@@ -29,9 +29,14 @@ const { mails } = Astro.props;
 					target={href.startsWith("mailto:") ? undefined : "_blank"}
 					rel={href.startsWith("mailto:") ? undefined : "noopener"}
 				>
-					<span class="min-w-0 flex items-center gap-2">
+					<span class="min-w-0 flex flex-col">
+						{label && (
+							<span class="text-[10px] uppercase tracking-wider text-dim leading-tight">
+								{label}
+							</span>
+						)}
 						<span class="truncate text-c2 group-hover:text-accent font-medium">
-							{label ?? from}
+							{from}
 						</span>
 					</span>
 					<span class="text-[11px] text-dim shrink-0 whitespace-nowrap tabular-nums">
