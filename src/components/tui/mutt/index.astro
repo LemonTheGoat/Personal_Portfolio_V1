@@ -7,6 +7,10 @@ import Inbox from "./inbox.astro";
 const { command, inbox, hints } = config.sections.contact;
 ---
 
-<Prompt cmd={command} class="mb-3" />
-<Inbox mails={inbox} />
-<Hints hints={hints} />
+<div class="flex flex-col h-full">
+	<Prompt cmd={command} class="mb-3 shrink-0" />
+	<div class="flex-1 min-h-0">
+		<Inbox mails={inbox} />
+	</div>
+	<Hints hints={hints} />
+</div>
