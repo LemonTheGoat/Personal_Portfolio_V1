@@ -136,12 +136,12 @@ contact:
       date: connect
       href: https://www.linkedin.com/in/liam-salcedo-351557410/
   hints:
-    - key: enter
-      action: open
-    - key: click
-      action: focus
-    - key: q
-      action: fold
+    - key: 
+      action: 
+    - key: 
+      action: 
+    - key: 
+      action:
 
 projects_ui:
   command: ranger /home/liamneosalcedo/projects
